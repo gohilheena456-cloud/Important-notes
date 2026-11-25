@@ -1,0 +1,2284 @@
+Q) Kubernetes Cluster Diagram
+
+-------------------------------------------------+  
+             CONTROL PLANE (MASTER)          |
+              (The "Brain" / Orchestration)   
++---------------------+-------------------+-------
+ API Server         | Scheduler         | etcd  
+  (Front End)        | (Pod Placement)   | (DB)  
++---------------------+-------------------+-------+
+
++--------------------------------------+   
+|         Worker Node 1                
+|         (The "Muscle" / Runtime)     
++------------------+-------------------+  
+|  Kubelet              | Kube-Proxy            
+|  (Node Agent)    | (Networking)     
++------------------+-------------------+   
+| +-----------+  +-----------+  +-----------+
+| | Pod 1     |  | Pod 2     |  | Pod 3     
+| | (Container)|  | (Container)|  | (Container)|
+| +-----------+  +-----------+  +-----------+
+
+
+-----------------------------------------------------
+Q) Kubernetes Deployment Strategies
+
+Rolling Update : The default strategy that gradually replaces old Pods with new ones, ensuring minimal downtime by controlling maximum availability and surge.
+
+Blue/Green : Two identical environments (Blue=old, Green=new) are maintained, and traffic is instantly switched from the old environment to the new one after successful testing.
+
+Canary : A progressive delivery approach that exposes a new version to a small percentage of users (a "canary" group) before gradually rolling it out to everyone.
+
+Shadow : The new version (shadow) receives a copy of real production traffic, but its responses are discarded, allowing for performance testing without affecting end-users.
+
+-----------------------------------------------------------------------------------------
+
+Q) Kubernetes Service Types
+
+ClusterIP: The default service type that provides a stable internal IP address for communication between services within the cluster only.
+
+NodePort: Exposes the application externally by opening a static port on every Worker Node's IP address.
+
+LoadBalancer: Leverages the cloud provider (like AWS in your EKS setup) to automatically provision an external load balancer and assign it a public IP.
+
+ExternalName: Maps a service to an external DNS name using a CNAME record, acting as a proxy to an external dependency.
+
+Headless: A service that does not allocate a ClusterIP and is used for scenarios (like databases) where you need to communicate directly with specific Pods.
+
+--------------------------------------------------------------------------------------------------------------------------------
+Q) Set a ResourceQuota for the namespace
+
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ns-quota
+  namespace: my-namespace
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+    pods: "20"
+
+kubectl apply -f quota.yaml
+
+Q) Kinds used 
+
+Pod: The smallest deployable unit; encapsulates one or more containers that share networking and storage.
+Deployment: Provides declarative updates for Pods and ReplicaSets; used to manage rolling updates and track application versions.
+ReplicaSet: Ensures a specified number of Pod replicas are running at all times, handling self-healing and scaling.
+DaemonSet: Ensures that one copy of a Pod runs on every selected Worker Node (e.g., for logging agents or monitoring).
+StatefulSet: Manages Pods that require stable, persistent storage and unique network identities (used for databases or Kafka).
+Job: Creates one or more Pods and ensures that the tasks inside the Pods run to successful completion (e.g., batch processing).",
+
+CronJob: Creates Jobs on a repeating schedule (e.g., nightly backups or scheduled cleanup scripts).
+
+--------------------------------------------------------------------------------------------------------------------------
+
+Q) Networking and Service Discovery
+
+
+Service: Defines a logical set of Pods and a policy to access them (the stable IP/DNS name for the application).
+Ingress: Manages external access to services within a cluster, typically providing HTTP/HTTPS routing and load balancing.
+Endpoint: Automatically populated by Kubernetes, listing the current IP addresses of the Pods backing a Service.
+
+-------------------------------------------------------------------------------------------
+
+Q) Configuration and Storage
+
+ConfigMap: Stores non-sensitive configuration data in key-value pairs to be injected into Pods as environment variables or files.
+Secret: Stores sensitive data (like passwords, tokens, keys) and provides mechanisms to securely inject them into Pods.
+PersistentVolume (PV): A piece of network storage (e.g., AWS EBS) provisioned in the cluster, independent of a Pod's lifecycle.
+PersistentVolumeClaim (PVC): A request by a Pod for a specific amount and type of storage, which binds to an available PV.
+StorageClass: Provides a way for administrators to define different tiers of storage available in the cluster (e.g., fast SSD vs. standard HDD).
+
+---------------------------------------------------------------------------------------------------------------
+
+Q) Cluster-Level Resources
+
+Node: Represents a worker machine (VM or physical) in the cluster where Pods are deployed.
+
+Namespace: Provides a way to virtually partition cluster resources into non-overlapping groups (e.g., separating Dev, QA, and Prod environments).
+
+------------------------------------------------------------------------------------------------------------------------------------
+k8s commands
+
+kubectl apply -f xyz.yaml
+kubectl get pod
+kubectl describe pod 
+kubectl delete
+kubectl logs
+kubectl exec
+kubectl top	(Shows CPU and memory usage for Nodes or Pods)
+kubectl rollout (Checks the status, pauses, resumes, undoes, or views the history of a Deployment rollout.)
+kubectl create configmap app-config-literal \  --from-literal=log_level=INFO \ --from-literal=feature_flag=true
+kubectl create configmap app-config-file \ --from-file=app.properties
+
+-----------------------------------------------------------------------------------------------------------------------------------
+
+k8s yaml example
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-web-deployment
+  labels:
+    app: web-app
+spec:
+  # Ensure 3 copies (replicas) of the Pod are always running
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-app
+  template:
+    metadata:
+      labels:
+        app: web-app
+    spec:
+      containers:
+      - name: nginx-container
+        # Use a public image (Nginx web server)
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+        resources:
+          # Define resource requests and limits (essential for EKS stability)
+          limits:
+            cpu: "500m"  # 0.5 CPU core
+            memory: "256Mi"
+          requests:
+            cpu: "250m"  # 0.25 CPU core
+            memory: "128Mi"
+---
+# 2. Service: Exposes the Deployment internally for communication
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-web-service
+spec:
+  # This selector matches the 'app: web-app' label on the Pods managed by the Deployment
+  selector:
+    app: web-app
+  # Service Type: ClusterIP means it's only accessible from within the cluster
+  type: ClusterIP
+  ports:
+    - protocol: TCP
+      # The port the service itself exposes (e.g., 80)
+      port: 80
+      # The port the target container is listening on (must match containerPort above)
+      targetPort: 80
+	  
+	  
+	----------------------------------------------------------------------
+	
+Q1. Describe the K8s Master/Worker Architecture.
+A: K8s uses a Control Plane (Master) and Worker Nodes. The Control Plane manages the cluster (scheduling, desired state). Worker Nodes run the actual Pods and container workloads.
+
+Q2. What is the role of etcd?
+A: etcd is the highly available, distributed key-value store. It acts as the single source of truth for the entire cluster, storing the complete configuration and the current state of all objects (Pods, Deployments, Services).
+
+Q3. What is the difference between a Deployment and a StatefulSet?
+A: Deployment manages stateless applications (all Pods are interchangeable). StatefulSet manages stateful applications (databases); its Pods have stable network identities, ordered scaling/termination, and unique Persistent Volumes.
+
+Q4. How does a Service connect to Pods?
+A: A Service uses Labels and Selectors. The Service configuration defines a selector (e.g., app: my-app) that matches the labels attached to the target Pods, dynamically directing traffic to them.
+
+Q5. Explain the purpose of a Namespace.
+A: A Namespace provides a mechanism for virtual clustering within a single physical cluster. It is used to logically divide cluster resources among different teams, applications, or environments (Dev/QA/Prod), providing scope for resource quotas and access control (RBAC).
+
+Q6. What is a Pod? Why not run a container directly?
+A: A Pod is the smallest deployable unit. It encapsulates one or more containers, sharing a single network namespace and storage. We use Pods because they allow closely related containers (like an application and a logging sidecar) to communicate via localhost.
+
+Q7. How does an external request reach a Pod (via LoadBalancer Service)?
+A: External traffic hits the Cloud Load Balancer (provisioned by the LoadBalancer Service type), which forwards traffic to the NodePort opened on the Worker Nodes, which then forwards the traffic to the correct Pod via Kube-proxy rules.
+
+Q8. What is the purpose of a ConfigMap and a Secret?
+A: ConfigMap stores non-sensitive configuration data (e.g., application settings, command-line arguments). Secret stores sensitive data (e.g., passwords, API keys). Both inject this data into Pods as environment variables or files.
+
+Q9. What is the difference between a RollingUpdate and a Recreate deployment strategy?
+A: RollingUpdate (default) gradually replaces old Pods with new ones, maintaining service availability (zero-downtime). Recreate terminates all old Pods before creating any new ones, resulting in a brief downtime.
+
+Q10. What is RBAC?
+A: Role-Based Access Control (RBAC) is the standard Kubernetes security mechanism. It regulates access by defining Roles (sets of permissions) and then using RoleBindings to grant those roles to specific users, groups, or Service Accounts.
+
+
+
+Q) How to upgarde the k8s cluster in production (k8s v:1.30 --> v1.31)
+
+Pre-checks:
+
+1. We can have multiple environment in the organizations like unit,stage,pre and Prod
+2. Before upgrading the k8s cluster below pre-requisites we need to follow
+a) cordon nodes (Cordon nodes means marking a node as unschedulable, so no new workloads are placed on it, while existing workloads keep running.) so inform team regarding the same.
+b) Read new release notes 
+c) Make sure that you are sure about the new k8s release upgrade as if you upgrade the cluster you cannot downgrade it back , you need to do then fresh deployment of cluster. So before procceding for upgrade in production make sure to test the release in other environments (unit,stage,pre) before going on production.
+d) Control plain and nodes should be on same version
+e) Cluster auto scaller version should be same as control plain and nodes
+f) Alleast 5 availabile Ip address (subnet) ,during k8s cluster creation
+g) kubelet should match version of control plain
+
+
+Q) Liveness vs Readiness 
+
+Liveness probe checks whether the application is still running.
+If it fails, Kubernetes restarts the container.
+It’s used to recover from deadlocks or hung processes.
+
+Readiness probe checks whether the application is ready to serve traffic.
+If it fails, the pod is removed from service endpoints, but not restarted.
+It’s used when the app depends on external services or needs warm-up time.
+
+Liveness decides restart, readiness decides traffic routing.
+
+Both are health checks defined on a container, but they answer different questions.
+
+🔁 Liveness Probe – “Should this container be restarted?”
+
+Checks if the app is alive
+
+If it fails → Kubernetes restarts the container
+
+Use when the app can get stuck or deadlocked
+
+Example
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+
+Typical use cases
+
+App is running but not responding
+
+Infinite loop / deadlock
+
+JVM or Node app frozen
+
+🚦 Readiness Probe – “Can this container receive traffic?”
+
+Checks if the app is ready to serve requests
+
+If it fails → pod is removed from Service endpoints
+
+Container is NOT restarted
+
+Example
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+Typical use cases
+
+App waiting for DB connection
+
+Cache warming
+
+Startup still in progress
+
+Temporary overload
+
+ --------------------------------------
+ 
+Q) init container
+
+An init container runs before the main application container starts.
+It must complete successfully before the pod becomes ready.
+It’s used for setup tasks like waiting for dependencies or running migrations.
+
+initContainers:
+- name: wait-for-db
+  image: busybox
+  command:
+    - sh
+    - -c
+    - |
+      until nc -z db 5432; do
+        echo "Waiting for DB..."
+        sleep 5
+      done
+
+One-line real example (interview bonus)
+
+“We use an init container to wait for the database, readiness probe to stop traffic during DB outages, and liveness probe to restart stuck pods.”
+
+---
+Blue-Green Deployments
+
+Blue-green deployment is a software release management strategy that involves maintaining two separate environments, typically referred to as "blue" and "green." At any given time, one environment is live and handling production traffic, while the other is idle and used for staging and testing.
+Key Principles
+In a blue-green deployment, the live environment (e.g., blue) serves all incoming requests. When a new version of the application is ready, it is deployed to the idle environment (e.g., green). This new version is thoroughly tested in the green environment to ensure it works as expected. Once verified, traffic is switched from the blue environment to the green environment, making the new version live.
+Benefits
+Reduced Downtime: Since traffic is switched instantly between environments, there is minimal to no downtime during deployment.
+Quick Rollback: If any issues arise with the new version, traffic can be quickly routed back to the previous environment, ensuring a swift rollback.
+Improved Testing: The idle environment allows for thorough testing of the new version before it goes live, reducing the risk of introducing defects into production.
+
+
+What Are Deployment Strategies in Kubernetes?
+A deployment strategy defines how new versions of an application are released (or rolled out) to users — whether you replace, gradually update, or run both old and new versions together.
+Kubernetes uses these strategies to ensure:
+•	High availability
+•	Zero downtime (ideally)
+•	Safe rollouts and easy rollbacks
+________________________________________
+🚀 2. Main Kubernetes Deployment Strategies
+Strategy	Downtime	Speed	Risk	Description
+Recreate	Yes	Fast	High	Stop old version, then start new one
+Rolling Update	❌ No	Medium	Low	Gradually replace pods with new version
+Blue-Green	❌ No	Fast	Low	Run two environments (old = blue, new = green) and switch traffic
+Canary	❌ No	Slow	Very Low	Roll out to a small subset of users first
+A/B Testing	❌ No	Slow	Very Low	Route traffic based on user segments
+Shadow	❌ No	Slow	Very Low	Mirror traffic to new version (not user-visible)
+Let’s understand each in detail 👇
+________________________________________
+⚙️ 3. Recreate Strategy
+Process:
+1.	Stop all existing Pods.
+2.	Deploy the new version.
+Manifest Example:
+strategy:
+  type: Recreate
+Pros:
+•	Simple and fast.
+Cons:
+•	Downtime between stopping old Pods and starting new ones.
+Use when downtime is acceptable or environment is non-production.
+________________________________________
+⚙️ 4. Rolling Update Strategy (Default)
+Process:
+1.	Gradually replace old Pods with new ones.
+2.	Ensures that some instances are always up.
+Manifest Example:
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 1
+    maxSurge: 1
+Explanation:
+•	maxUnavailable: How many pods can be down during the update.
+•	maxSurge: How many extra pods can be created temporarily.
+Pros:
+•	No downtime.
+•	Easy rollback.
+Cons:
+•	Harder to test both versions simultaneously.
+Default and safest strategy for most use cases.
+________________________________________
+⚙️ 5. Blue-Green Deployment
+Process:
+1.	Run two separate environments:
+o	Blue = current version
+o	Green = new version
+2.	Switch traffic (via Service or Ingress) from blue → green.
+Steps:
+•	Deploy new version alongside old one.
+•	Test the new environment.
+•	Update the Service selector to point to the green pods.
+Pros:
+•	Zero downtime.
+•	Easy rollback (switch traffic back).
+Cons:
+•	Requires double resources temporarily.
+Ideal for production environments needing zero downtime.
+________________________________________
+⚙️ 6. Canary Deployment
+Process:
+1.	Deploy a small number of new version pods.
+2.	Gradually increase traffic to them while monitoring performance.
+Example:
+•	90% traffic → old version
+•	10% traffic → new version
+•	If stable, gradually shift more traffic.
+Pros:
+•	Minimizes risk.
+•	Allows real-world testing before full rollout.
+Cons:
+•	Requires traffic splitting setup (Ingress, Istio, etc.).
+Common in progressive delivery and cloud-native CI/CD setups.
+________________________________________
+⚙️ 7. A/B Testing
+Process:
+•	Route users to different versions based on specific rules (e.g., headers, cookies, user IDs).
+Example:
+•	Version A → users in India
+•	Version B → users in the US
+Pros:
+•	Great for testing user experience and business metrics.
+•	Fine-grained control.
+Cons:
+•	Complex setup (usually needs a service mesh like Istio or NGINX Ingress).
+Used for experimentation and UX validation.
+________________________________________
+⚙️ 8. Shadow (Mirroring) Deployment
+Process:
+•	All production traffic is duplicated to the new version (without affecting users).
+Use case:
+•	Validate new app performance and behavior with real data.
+Pros:
+•	Real traffic testing.
+•	No user impact.
+Cons:
+•	Complex setup.
+•	Consumes more resources.
+Excellent for load testing or pre-production validation.
+________________________________________
+🧠 9. Quick Summary Table
+Strategy	Downtime	Rollback	Resources Needed	Ideal Use Case
+Recreate	✅	✅	Low	Non-critical apps
+Rolling Update	❌	✅	Medium	Standard updates
+Blue-Green	❌	✅	High	Production apps
+Canary	❌	✅	Medium	Gradual safe rollout
+A/B Testing	❌	✅	High	UX/feature testing
+Shadow	❌	✅	High	Performance validation
+________________________________________
+💡 10. Common Tools Used
+•	Kubernetes Deployments → Built-in RollingUpdate
+•	Argo Rollouts → Advanced Canary & Blue-Green strategies
+•	Flagger (with Istio, Linkerd, NGINX) → Progressive delivery
+•	Helm → Manage deployment templates
+Difference between deployment and service
+1. Kubernetes Deployment
+A Deployment is responsible for managing Pods (your application instances).
+What it does:
+•	Creates and manages ReplicaSets
+•	Ensures the desired number of Pods are running
+•	Supports rolling updates and rollbacks
+•	Handles scaling (up/down)
+•	Ensures Pods restart if they fail
+Think of Deployment as:
+“How my application should run”
+Example responsibilities of Deployment:
+•	Run 3 replicas of your app
+•	Update pods with new images (rolling update)
+•	Replace crashed pods
+Sample YAML:
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      containers:
+      - name: my-app
+        image: my-image:v1
+________________________________________
+2. Kubernetes Service
+A Service provides a stable network endpoint to access Pods.
+What it does:
+•	Gives a fixed IP and DNS name (pods may change)
+•	Distributes traffic across Pods (load balancing)
+•	Enables communication inside or outside the cluster
+•	Automatically tracks Pods using labels
+Think of Service as:
+“How to access my application”
+Service Types:
+•	ClusterIP → internal access inside cluster
+•	NodePort → exposes app on node IP and port
+•	LoadBalancer → exposes app externally (cloud LB)
+•	Headless Service → direct pod-to-pod communication
+Sample YAML:
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-app-service
+spec:
+  selector:
+    app: my-app
+  ports:
+  - port: 80
+    targetPort: 8080
+  type: ClusterIP
+________________________________________
+Quick Summary Table
+Feature	Deployment	Service
+Purpose	Run and manage Pods	Provide network access to Pods
+Handles scaling	Yes	No
+Load balancing	No	Yes
+Has stable IP/DNS	No	Yes
+Supports rolling updates	Yes	No
+Manages Pod lifecycle	Yes	No
+Used for internal/external traffic	No	Yes
+
+
+Type of services 
+Service Types:
+•	ClusterIP → internal access inside cluster
+•	NodePort → exposes app on node IP and port
+•	LoadBalancer → exposes app externally (cloud LB)
+•	Headless Service → direct pod-to-pod communication
+Kubernetes Service Types Explained
+1. ClusterIP (Default)
+Use case: Access service inside the cluster only.
+•	A stable internal IP is assigned.
+•	Not accessible from outside the cluster.
+•	Used for communication between microservices.
+Example
+type: ClusterIP
+When to use
+•	Backend services
+•	DB connections
+•	Internal API communication
+________________________________________
+2. NodePort
+Use case: Expose the application outside the cluster using the node’s IP address.
+•	Opens a port (30000–32767) on every worker node.
+•	Traffic → NodePort → Service → Pods.
+•	Static but limited external access.
+Example
+type: NodePort
+ports:
+  - port: 80
+    targetPort: 8080
+    nodePort: 32000
+When to use
+•	Simple external access without a cloud load balancer
+•	Local clusters (Minikube, on-prem, dev environment)
+________________________________________
+3. LoadBalancer
+Use case: Expose service to the internet via cloud provider Load Balancer.
+•	Available in AWS, Azure, GCP, DigitalOcean, etc.
+•	Automatically creates an external Load Balancer → routes traffic to NodePort → Pods.
+Example
+type: LoadBalancer
+ports:
+  - port: 80
+    targetPort: 8080
+When to use
+•	Public-facing applications
+•	Production services on cloud
+•	Needs high availability + external access
+________________________________________
+4. Headless Service
+Use case: Direct access to individual pod IPs — no load balancing, no ClusterIP.
+•	Service does not assign a cluster IP.
+•	DNS responds with pod IPs directly.
+•	Useful for stateful apps that need direct pod identity.
+Example
+type: ClusterIP
+clusterIP: None
+When to use
+•	StatefulSets
+•	Databases like Cassandra, MongoDB, Kafka
+•	Applications needing pod-to-pod communication
+________________________________________
+Quick Comparison Table
+Service Type	Internal Access	External Access	Load Balancing	Use Case
+ClusterIP	✔️	❌	✔️	Internal microservice communication
+NodePort	✔️	✔️ (limited)	✔️	Simple external access
+LoadBalancer	✔️	✔️ (via LB)	✔️	Cloud production apps
+Headless	✔️	❌	❌	Stateful apps, direct pod discovery
+
+---
+
+Rolling Update
+•	Zero downtime
+•	Safe gradual rollout
+•	Easy rollback
+Blue-Green
+•	Fast rollback
+•	Allows full testing of new version before switching traffic
+Canary
+•	Low-risk rollout
+•	Good for testing in production
+
+
+--
+
+1. Pod is not starting. What will you check?
+Steps
+1. Check pod status
+2. Describe pod
+3. Check logs
+kubectl get pods
+kubectl describe pod 
+kubectl logs 
+2. Pod is in CrashLoopBackOff. Why?
+Possible reasons:
+• Application error
+• Wrong environment variables
+• Port conflict
+• Dependency service not running
+3. ImagePullBackOff error?
+Reasons:
+• Wrong image name
+• Private registry authentication failure
+• Image does not exist
+4. Pod stuck in Pending state?
+Reasons:
+• No available resources
+• Node selector mismatch
+• Persistent volume not available
+5. Service not accessible?
+Check:
+• Service type
+• Endpoints
+• Pod labels
+kubectl get svc
+kubectl get endpoints
+6. How to check cluster nodes?
+kubectl get nodes
+7. Pod logs not showing?
+Check:
+• Correct container name
+• Multiple containers in pod
+kubectl logs -c 
+8. Pod restarting frequently?
+Check:
+• Application errors
+• Liveness probe failures
+9. Node is NotReady. What to check?
+• Node resources
+• Kubelet service
+• Network issues
+10. How to debug inside a pod?
+kubectl exec -it -- /bin/bash
+11. Deployment failed?
+Check rollout status:
+kubectl rollout status deployment 
+12. How to rollback deployment?
+kubectl rollout undo deployment 
+13. How to scale pods?
+kubectl scale deployment app --replicas=5
+14. How to check events?
+kubectl get events
+15. How to check pod resource usage?
+kubectl top pods
+16. Container not responding?
+Check:
+• Health probes
+• Application logs
+17. Service DNS not resolving?
+Check:
+• CoreDNS
+• Service name
+18. PVC not binding?
+Check:
+• Storage class
+• Persistent volume availability
+19. Node memory issue?
+Check:
+kubectl top nodes
+20. Network issue between pods?
+Check:
+• Network policy
+• Pod IP connectivity
+21. ConfigMap not updated?
+Pods must be restarted.
+22. Secret not loading?
+Check volume mount or environment variable configuration.
+23. Pod scheduling issue?
+Check:
+• Node selectors
+• Taints and tolerations
+24. Cluster slow?
+Check:
+• CPU
+• Memory
+• Pod count
+25. How to check pod IP?
+kubectl get pods -o wide
+26. How to restart a pod?
+kubectl delete pod 
+27. How to check deployment history?
+kubectl rollout history deployment app
+28. How to debug network?
+kubectl exec -it pod -- ping service-name
+29. How to see container logs of previous crash?
+kubectl logs --previous
+30. How to check cluster information?
+kubectl cluster-info
+---
+
+Basics – Kubernetes
+
+1. What is Kubernetes? Kubernetes is a container orchestration system used to deploy, manage, and scale containerized applications.
+2. What is a Pod? A Pod is the smallest deployable unit in Kubernetes containing one or more containers.
+3. What is a Node? A node is a machine (physical or virtual) where Kubernetes runs pods.
+4. What is a Deployment? A deployment manages replica sets and ensures the desired number of pods are running.
+5. What is a Service? A service exposes a set of pods to the network.
+6. Types of Kubernetes services
+• ClusterIP
+• NodePort
+• LoadBalancer
+• ExternalName
+7. What is ConfigMap? ConfigMap stores configuration data separately from container images.
+8. What are Secrets? Secrets store sensitive data like passwords and API keys.
+9. What is Ingress? Ingress manages external access to services in a cluster.
+10. What is ReplicaSet? ReplicaSet ensures a specific number of pod replicas are running
+
+
+-----
+
+
+Pod crashback
+CrashLoopBackOff means a container repeatedly starts, crashes, and Kubernetes attempts to restart it with increasing delays.
+I first identify why the container is terminating rather than blindly restarting the pod."
+Step 1: Check pod status
+bash
+kubectl get pods -n production
+Step 2: Describe the pod
+bash
+kubectl describe pod myapp-pod -n production
+Look for:
+•	Last termination reason.
+•	Exit code.
+•	OOMKilled.
+•	Failed probes.
+•	Volume mount failures.
+•	Configuration errors.
+Step 3: Check previous container logs
+This is very important.
+bash
+kubectl logs myapp-pod -n production --previous
+Also:
+bash
+kubectl logs myapp-pod -n production
+Common root causes
+Root cause	What I check
+Application error	Container logs
+OOMKilled	Memory limits and usage
+Wrong command	Dockerfile / entrypoint
+Missing environment variable	ConfigMap / Secret
+Database unavailable	Application connectivity
+Liveness probe failure	Probe configuration
+Permission issue	File permissions and security context
+Example: OOMKilled
+Suppose the pod requires 1 GB memory, but its memory limit is 512 MiB.
+The container may get killed because it exceeds its memory limit.
+Check:
+bash
+kubectl top pod myapp-pod -n production
+Then review resource requests and limits.
+yaml
+resources:
+  requests:
+    memory: "512Mi"
+    cpu: "250m"
+  limits:
+    memory: "1Gi"
+    cpu: "1000m"
+Step 4: Fix and validate
+After fixing the actual issue:
+bash
+kubectl rollout restart deployment myapp -n production
+Then:
+bash
+kubectl rollout status deployment myapp -n production
+kubectl get pods -n production
+Strong closing statement:
+"I always investigate previous container logs, exit codes, and pod events first. CrashLoopBackOff is a symptom, not the root cause.
+
+Pod pending
+Pending means Kubernetes has not successfully scheduled the pod onto a node, or the pod has not completed its startup preparation.
+I start with the pod events because they usually tell us why scheduling is failing."
+Step 1: Check pod
+bash
+kubectl get pods -n production
+Step 2: Describe pod
+bash
+kubectl describe pod myapp-pod -n production
+Look at the Events section.
+Common reasons
+1.	Insufficient CPU or memory.
+2.	Node selector mismatch.
+3.	Taints and tolerations mismatch.
+4.	PersistentVolumeClaim not bound.
+5.	Node affinity rules not satisfied.
+6.	No available nodes.
+7.	Pod topology constraints.
+Example: Insufficient CPU
+Suppose a pod requests 4 CPUs, but no node has 4 CPUs available for scheduling.
+Kubernetes cannot schedule the pod.
+Check:
+bash
+kubectl describe nodes
+kubectl top nodes
+Example: Node selector mismatch
+Pod configuration:
+yaml
+spec:
+  nodeSelector:
+    environment: production
+If no node has this label, the pod remains Pending.
+Check:
+bash
+kubectl get nodes --show-labels
+Example: PVC issue
+bash
+kubectl get pvc -n production
+If the PVC is Pending, check:
+•	StorageClass.
+•	PV availability.
+•	CSI driver.
+•	EBS volume availability and topology.
+Closing statement:
+"I don't immediately delete a pending pod. I identify whether the issue is compute capacity, scheduling constraints, or storage, fix the underlying problem, and verify successful scheduling."
+
+Node down then live setup wht you check 
+When a Kubernetes node is in a NotReady state, it means the master node has lost communication with it or the node's container agent is failing. This halts pod scheduling and risks application stability. [1, 2, 3]
+Follow this systematic troubleshooting guide to diagnose and fix the issue:
+1. Inspect the Node Status from the Cluster
+Run the following commands from your local machine to check the status details and event logs: [1, 2]
+bash
+# Check the status of all nodes
+kubectl get nodes
+
+# Get a detailed description of the problematic node
+kubectl describe node <node-name>
+Use code with caution.
+What to look for in the output:
+•	Conditions Section: Check fields like MemoryPressure, DiskPressure, PIDPressure, or NetworkUnavailable. If any of these are True, the node is resource-starved or experiencing network detachment. [1, 2]
+•	Events Section: Look at the bottom of the output for explicit error codes, PLEG (Pod Lifecycle Event Generator) issues, or heartbeat timeouts. [1, 2, 3]
+________________________________________
+2. Log In and Check Node Daemons
+If the cluster commands do not point to a clear answer, SSH directly into the failing worker node to check the internal system services. [1, 2, 3]
+Step A: Check the Container Runtime
+If your runtime (like containerd or CRI-O) is dead, the node cannot run pods. [1, 2]
+bash
+sudo systemctl status containerd
+# Or for CRI-O: sudo systemctl status crio
+Use code with caution.
+•	Fix: If it is stopped or failing, try running sudo systemctl restart containerd. [1, 2]
+Step B: Check the Kubelet Service
+The kubelet acts as the node's primary bridge to the control plane. [1, 2]
+bash
+sudo systemctl status kubelet
+Use code with caution.
+•	Fix: If the service is inactive, restart it: [1, 2]
+bash
+sudo systemctl restart kubelet
+Use code with caution.
+Step C: Analyze Kubelet Logs
+If kubelet won't start or stays broken, pull the system logs to identify the exact culprit: [1, 2, 3]
+bash
+sudo journalctl -u kubelet -n 100 --no-pager
+Use code with caution.
+________________________________________
+3. Common Culprits & Their Solutions
+Root Cause	Diagnostic Sign	Direct Fix
+Resource Exhaustion	MemoryPressure or DiskPressure is True	Clear disk space (docker/crictl system prune), scale down running pods, or upgrade the VM instance size.
+Swap Space Active	Kubelet logs show: "running with swap is not supported"	Disable swap immediately by running sudo swapoff -a. (To make it permanent, comment out the swap line inside /etc/fstab).
+CNI / Network Failure	NetworkUnavailable is True	Verify that core CNI pods (like Flannel, Calico, or AWS-VPC) are running smoothly on that node using kubectl get pods -n kube-system -o wide. Restart the failing CNI pod if necessary.
+Expired TLS Certificates	Kubelet logs show x509 certificate/authentication errors	Renew your cluster certificates via kubeadm certs renew all (or according to your managed cloud provider's guide).
+Or 
+If a Kubernetes node goes down, I first identify whether the node is NotReady, unreachable, or completely terminated.
+Then I check the impact on workloads running on that node."
+Step 1: Check nodes
+bash
+kubectl get nodes -o wide
+Step 2: Describe affected node
+bash
+kubectl describe node node-1
+Check:
+•	Ready condition.
+•	MemoryPressure.
+•	DiskPressure.
+•	PIDPressure.
+•	Node heartbeat.
+•	Kubelet status.
+•	Node events.
+Step 3: Identify pods running on the node
+bash
+kubectl get pods -A -o wide
+Step 4: Check infrastructure
+If using EKS:
+•	Check EC2 instance status checks.
+•	Check Auto Scaling Group.
+•	Check EC2 system and instance status.
+•	Check node group health.
+•	Check networking and security groups.
+•	Check EBS volumes if workloads use persistent storage.
+Step 5: Understand workload recovery
+•	Deployments and ReplicaSets can create replacement pods.
+•	StatefulSets require additional care because of persistent storage and identity.
+•	DaemonSet pods are tied to nodes.
+•	Pods managed by controllers may be rescheduled after Kubernetes determines the old node is unavailable.
+Step 6: Validate
+bash
+kubectl get nodes
+kubectl get pods -A
+kubectl get events -A --sort-by=.lastTimestamp
+Important interview point:
+"Node failure does not mean all workloads immediately move to another node. Kubernetes uses node health monitoring and pod eviction mechanisms. Recovery depends on failure detection, controller behavior, available capacity, storage, and workload configuration."
+
+
+
+----
+
+
+
+
+Certificate rotation
+Certificate rotation means replacing an existing SSL/TLS certificate before expiration or when it is compromised.
+My approach is to avoid downtime by introducing the new certificate before removing the old one."
+In AWS environments
+If the application uses an Application Load Balancer:
+1.	Identify the certificate attached to the ALB listener.
+2.	Check certificate expiry in AWS Certificate Manager.
+3.	Request or import the replacement certificate.
+4.	Validate the domain and certificate chain.
+5.	Attach the new certificate to the HTTPS listener.
+6.	Verify the application using HTTPS.
+7.	Remove unused old certificates when safe.
+ 
+In Kubernetes
+If using cert-manager:
+bash
+kubectl get certificates -A
+kubectl get certificaterequests -A
+kubectl get challenges -A
+kubectl describe certificate myapp-cert -n production
+Check the TLS secret:
+bash
+kubectl get secret myapp-tls -n production
+The certificate lifecycle can be automated using cert-manager.
+What if a certificate expires?
+•	Browser may show certificate errors.
+•	API integrations may fail TLS validation.
+•	Service-to-service communication may fail.
+•	Mutual TLS authentication may fail.
+Closing statement:
+"I prefer automated certificate management using ACM or cert-manager, along with expiration monitoring and alerts, rather than relying on manual certificate replacement."
+
+
+
+K8 cluster upgrade steps
+Before upgrading a Kubernetes cluster, I check the current version, compatibility, workloads, add-ons, and backup strategy. I prefer a controlled upgrade with proper validation rather than upgrading everything at once."
+Step-by-step EKS upgrade
+Step 1: Check current version
+bash
+kubectl version
+
+kubectl get nodes
+
+aws eks describe-cluster \
+  --name production-cluster \
+  --query 'cluster.version'
+Step 2: Pre-upgrade checks
+•	Check Kubernetes version compatibility.
+•	Check deprecated APIs.
+•	Check EKS add-on compatibility.
+•	Check CoreDNS, kube-proxy and VPC CNI.
+•	Check Helm charts and ingress controllers.
+•	Check PodDisruptionBudgets.
+•	Check available node capacity.
+•	Back up critical Kubernetes configurations and persistent data.
+Step 3: Upgrade control plane
+bash
+aws eks update-cluster-version \
+  --name production-cluster \
+  --kubernetes-version <target-version>
+Wait until the control plane upgrade completes.
+Step 4: Upgrade add-ons
+Upgrade compatible versions of:
+•	VPC CNI.
+•	CoreDNS.
+•	kube-proxy.
+•	EBS CSI driver, if applicable.
+Step 5: Upgrade worker nodes
+For managed node groups, I generally prefer creating or upgrading to a compatible node group, validating new nodes, and gradually draining old nodes.
+Step 6: Validate
+bash
+kubectl get nodes
+
+kubectl get pods -A
+
+kubectl get deployments -A
+
+kubectl get events -A
+Check:
+•	Application availability.
+•	Pod restarts.
+•	Networking.
+•	Storage mounts.
+•	Ingress and load balancer.
+•	Monitoring and logs.
+Strong closing statement:
+"I perform upgrades in a lower environment first, follow Kubernetes version-skew policies, maintain sufficient capacity, and upgrade production using a controlled rollout with a rollback or recovery plan."
+
+Or 
+
+K8
+
+# Kubernetes Cluster Upgrade Steps Using kubeadm
+
+Upgrading a Kubernetes cluster using `kubeadm` generally involves upgrading the control plane first, followed by worker nodes.
+
+For example, upgrading a cluster from Kubernetes v1.28 to v1.29.
+
+Recommended upgrade sequence
+
+1. Check cluster health and current version
+2. Backup etcd and Kubernetes configuration
+3. Upgrade kubeadm on the first control-plane node
+4. Run `kubeadm upgrade plan`
+5. Apply the control-plane upgrade
+6. Upgrade kubelet and kubectl
+7. Upgrade additional control-plane nodes
+8. Drain and upgrade worker nodes one by one
+9. Validate cluster health and workloads
+
+## 1. Pre-upgrade checks
+
+Check the Kubernetes version:
+
+bash
+
+```bash
+kubectl get nodes -o wide
+kubectl version
+kubeadm version
+kubelet --version
+```
+
+Check cluster health:
+
+bash
+
+```bash
+kubectl get nodes
+kubectl get pods -A
+kubectl get componentstatuses
+```
+
+Check workloads and available resources:
+
+bash
+
+```bash
+kubectl get deployments -A
+kubectl get statefulsets -A
+kubectl get pvc -A
+kubectl get pdb -A
+```
+
+Check etcd health if using stacked etcd.
+
+## 2. Backup etcd
+
+For a stacked etcd cluster, take an etcd snapshot before upgrading.
+
+Example:
+
+bash
+
+```bash
+ETCDCTL_API=3 etcdctl snapshot save \
+  /backup/etcd-snapshot.db \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key
+```
+
+Verify the snapshot:
+
+bash
+
+```bash
+ETCDCTL_API=3 etcdctl snapshot status \
+  /backup/etcd-snapshot.db
+```
+
+Also back up `/etc/kubernetes`, kubeadm configuration, and relevant certificates.
+
+## 3. Upgrade the first control-plane node
+
+### Step 1: Upgrade kubeadm
+
+For Ubuntu/Debian-based systems, first check the available Kubernetes package versions.
+
+bash
+
+```bash
+sudo apt-get update
+apt-cache madison kubeadm
+```
+
+Install the desired version:
+
+bash
+
+```bash
+sudo apt-mark unhold kubeadm
+sudo apt-get install -y kubeadm=<TARGET_PACKAGE_VERSION>
+sudo apt-mark hold kubeadm
+```
+
+### Step 2: Check upgrade plan
+
+bash
+
+```bash
+sudo kubeadm upgrade plan
+```
+
+This shows available Kubernetes upgrade versions and component upgrade information.
+
+### Step 3: Apply the upgrade
+
+bash
+
+```bash
+sudo kubeadm upgrade apply v1.29.x
+```
+
+Replace `v1.29.x` with the exact supported patch version.
+
+### Step 4: Upgrade kubelet and kubectl
+
+bash
+
+```bash
+sudo apt-mark unhold kubelet kubectl
+
+sudo apt-get install -y \
+  kubelet=<TARGET_PACKAGE_VERSION> \
+  kubectl=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubelet kubectl
+```
+
+Restart kubelet:
+
+bash
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+## 4. Upgrade additional control-plane nodes
+
+For HA clusters with multiple control-plane nodes, perform the upgrade one node at a time.
+
+On each additional control-plane node:
+
+bash
+
+```bash
+sudo apt-mark unhold kubeadm
+
+sudo apt-get update
+sudo apt-get install -y kubeadm=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubeadm
+```
+
+Run:
+
+bash
+
+```bash
+sudo kubeadm upgrade node
+```
+
+Then drain the node from a machine with working cluster access:
+
+bash
+
+```bash
+kubectl drain <control-plane-node> \
+  --ignore-daemonsets
+```
+
+Upgrade kubelet and kubectl:
+
+bash
+
+```bash
+sudo apt-mark unhold kubelet kubectl
+
+sudo apt-get install -y \
+  kubelet=<TARGET_PACKAGE_VERSION> \
+  kubectl=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubelet kubectl
+
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+Bring the node back:
+
+bash
+
+```bash
+kubectl uncordon <control-plane-node>
+```
+
+Repeat for remaining control-plane nodes.
+
+## 5. Upgrade worker nodes
+
+Perform these steps on each worker node individually.
+
+Step 1: Drain the worker node
+
+Run from a control-plane node:
+
+bash
+
+```bash
+kubectl drain <worker-node> --ignore-daemonsets
+```
+
+Step 2: Upgrade kubeadm
+
+On the worker:
+
+bash
+
+```bash
+sudo apt-mark unhold kubeadm
+
+sudo apt-get update
+sudo apt-get install -y kubeadm=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubeadm
+```
+
+Step 3: Upgrade node configuration
+
+bash
+
+```bash
+sudo kubeadm upgrade node
+```
+
+Step 4: Upgrade kubelet and kubectl
+
+bash
+
+```bash
+sudo apt-mark unhold kubelet kubectl
+
+sudo apt-get install -y \
+  kubelet=<TARGET_PACKAGE_VERSION> \
+  kubectl=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubelet kubectl
+```
+
+Step 5: Restart kubelet
+
+bash
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+Step 6: Uncordon worker
+
+From the control-plane node:
+
+bash
+
+```bash
+kubectl uncordon <worker-node>
+```
+
+Repeat for all worker nodes.
+
+## 6. Validate the cluster after upgrade
+
+Check node versions:
+
+bash
+
+```bash
+kubectl get nodes -o wide
+```
+
+Check all pods:
+
+bash
+
+```bash
+kubectl get pods -A
+```
+
+Check deployments:
+
+bash
+
+```bash
+kubectl get deployments -A
+```
+
+Check system components:
+
+bash
+
+```bash
+kubectl get pods -n kube-system
+```
+
+Check kubelet:
+
+bash
+
+```bash
+sudo systemctl status kubelet
+```
+
+Check cluster events:
+
+bash
+
+```bash
+kubectl get events -A --sort-by=.metadata.creationTimestamp
+```
+
+Expected result- All nodes should show `Ready`.
+- All nodes should run the intended Kubernetes version.
+- CoreDNS and kube-proxy should be healthy.
+- Applications should be running.
+- No unexpected pod restarts or scheduling failures.
+
+## 7. Important upgrade considerations
+
+| Area | Recommendation |
+| --- | --- |
+| Version upgrade | Never skip minor versions |
+| etcd | Take a verified snapshot |
+| Control plane | Upgrade before workers |
+| Worker nodes | Upgrade one at a time |
+| CNI plugin | Follow vendor upgrade procedure |
+| Container runtime | Verify compatibility |
+| PDB | Check before draining |
+| Applications | Validate after each node |
+| Rollback | Prepare recovery procedure before starting |
+
+Important: Kubernetes minor-version upgrades must be sequential. For example:
+
+text
+
+```text
+1.28 → 1.29 → 1.30 → 1.31
+```
+
+Do not jump directly from 1.28 to 1.31. Also, `kubeadm upgrade` does not automatically upgrade your CNI plugin.
+
+Kubernetes
+
++1
+
+## 8. Official Kubernetes documentation
+
+- [Kubeadm cluster upgrade documentation](<https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/?utm_source=chatgpt.com>)
+- [kubeadm upgrade command reference](<https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-upgrade/?utm_source=chatgpt.com>)
+- [Kubeadm administration guide](<https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/?utm_source=chatgpt.com>)
+
+## 9. Let me prepare your exact cluster upgrade procedure
+
+To give you production-ready commands, I need your current cluster details.
+
+Operating system
+
+Ubuntu 22.04 Ubuntu 22.04
+
+Ubuntu 24.04
+
+RHEL / Rocky Linux
+
+Other Linux
+
+Current Kubernetes version
+
+1.28
+
+Target Kubernetes version
+
+1.29
+
+Cluster topology
+
+Single control plane
+
+HA - 3 control planes HA - 3 control planes
+
+HA - 2 control planes
+
+Container runtime
+
+containerd containerd
+
+CRI-O
+
+Docker with cri-dockerd
+
+CNI plugin
+
+Calico Calico
+
+Flannel
+
+Cilium
+
+Weave
+
+Other / Unknown
+
+ Generate my upgrade runbook
+
+-----
+
+
+
+
+
+Container stuck 
+When a container is stuck, I first identify whether it is stuck during image pulling, container creation, application startup, or runtime execution."
+Docker troubleshooting
+bash
+docker ps -a
+
+docker inspect <container-id>
+
+docker logs <container-id>
+
+docker stats
+
+docker events
+Common reasons
+Problem	What I investigate
+Container stuck in Created	Runtime and container configuration
+Image pull stuck	Registry and network connectivity
+Container exits immediately	Application logs and entrypoint
+Application hangs	CPU, memory, dependencies
+Health check unhealthy	Health-check endpoint
+Disk full	Docker storage and host disk
+Port conflict	Port mapping
+Check disk:
+bash
+df -h
+
+docker system df
+Kubernetes container troubleshooting
+bash
+kubectl get pods -A
+
+kubectl describe pod <pod-name>
+
+kubectl logs <pod-name>
+
+kubectl get events -A --sort-by=.lastTimestamp
+Strong 
+"I identify the container lifecycle stage first, then check events, logs, image availability, resources, runtime, and dependencies. I don't restart it blindly because that can hide the original problem."
+
+
+----
+
+Part 1: Kubernetes – Technical Questions
+1. Explain Kubernetes architecture.
+
+Kubernetes is a container orchestration platform used to deploy, manage, scale and monitor containerized applications.
+Kubernetes architecture has two main components:
+1. Control Plane
+API Server: Entry point for all Kubernetes requests.
+
+
+Scheduler: Assigns pods to suitable worker nodes.
+
+
+Controller Manager: Maintains the desired state of the cluster.
+
+
+etcd: Stores cluster configuration and state.
+
+
+2. Worker Nodes
+Kubelet: Communicates with the API Server and ensures containers are running.
+
+
+Kube-proxy: Handles service networking rules, depending on the cluster networking implementation.
+
+
+Container Runtime: Runs containers, such as containerd.
+
+
+When we deploy an application, we create a deployment YAML. The API Server receives the request, etcd stores the cluster state, the scheduler assigns the pod to a worker node, and kubelet ensures the pod is running.
+2. What happens when a pod goes into CrashLoopBackOff?
+
+CrashLoopBackOff means a container repeatedly starts, crashes and Kubernetes waits before restarting it again.
+I would troubleshoot it using:
+kubectl get pods -n namespace
+kubectl describe pod pod-name -n namespace
+kubectl logs pod-name -n namespace
+kubectl logs pod-name --previous -n namespace
+I would check:
+Application startup errors.
+
+
+Incorrect environment variables.
+
+
+Missing ConfigMaps or Secrets.
+
+
+Database connectivity.
+
+
+Incorrect container commands.
+
+
+Memory limits and OOMKilled events.
+
+
+Dependency failures.
+
+
+After identifying the root cause, I would fix the configuration or application issue and verify that the pod becomes healthy.
+3. How do you troubleshoot a pod stuck in Pending state?
+
+A Pending pod means Kubernetes has not successfully scheduled or started the pod.
+First, I check:
+kubectl get pods
+kubectl describe pod pod-name
+kubectl get nodes
+kubectl describe node node-name
+Common reasons:
+Insufficient CPU or memory.
+
+
+NodeSelector mismatch.
+
+
+Taints and tolerations mismatch.
+
+
+PVC not bound.
+
+
+Node is unavailable.
+
+
+Resource quota exceeded.
+
+
+I would check Kubernetes events to identify the exact reason and resolve the scheduling or storage issue.
+4. Difference between Deployment, StatefulSet and DaemonSet?
+Component
+Purpose
+Example
+Deployment
+Manages stateless applications
+Web application
+StatefulSet
+Manages stateful applications with stable identity and storage
+Database
+DaemonSet
+Runs a pod on every eligible node
+Log collector
+Interview tip: Deployment is generally used for stateless applications, while StatefulSet is used when applications require stable network identities and persistent storage.
+5. Explain Kubernetes Ingress and Egress.
+
+Ingress and Egress describe the direction of network traffic.
+Ingress: Incoming traffic to a service or application.
+
+
+Egress: Outgoing traffic from a pod or application.
+
+
+For example, when a user accesses an application through a browser, the request enters through the Ingress Controller, which routes traffic to the appropriate Kubernetes service.
+When a pod communicates with an external database or API, that is egress traffic.
+NetworkPolicies can control ingress and egress traffic at the pod level, provided the cluster's CNI supports them.
+6. How does Kubernetes service discovery work?
+
+Kubernetes uses Services and internal DNS for service discovery.
+For example, if one microservice needs to communicate with another microservice, it can use the Kubernetes service DNS name instead of the pod IP.
+Example:
+payment-service.default.svc.cluster.local
+CoreDNS resolves the service name to the appropriate service IP, and Kubernetes networking forwards traffic to the backend pods.
+7. How do you troubleshoot HTTP 503 errors?
+
+HTTP 503 means the service is currently unavailable or cannot serve the request.
+My troubleshooting approach would be:
+Check whether the application pods are running.
+
+
+Check pod readiness status.
+
+
+Check Kubernetes service configuration.
+
+
+Check service endpoints.
+
+
+Check Ingress Controller logs.
+
+
+Check load balancer health.
+
+
+Check application logs.
+
+
+Verify database and dependent services.
+
+
+Commands:
+kubectl get pods
+kubectl get svc
+kubectl get endpoints
+kubectl describe ingress
+kubectl logs pod-name
+If the service has no healthy endpoints, I would investigate why the pods are not ready or why the service selector is not matching the pods.
+8. What happens when a Kubernetes worker node goes down?
+
+When a worker node goes down, the control plane detects that the node is unhealthy through node heartbeats.
+The node condition can change to NotReady.
+If the affected pods are managed by a Deployment or StatefulSet, Kubernetes may recreate or reschedule them on healthy nodes, subject to scheduling constraints and storage availability.
+I would:
+Check node status.
+
+
+Check node events.
+
+
+Verify pod distribution.
+
+
+Check available cluster capacity.
+
+
+Confirm application availability.
+
+
+Investigate the failed node.
+
+
+kubectl get nodes
+kubectl describe node node-name
+kubectl get pods -A -o wide
+9. How do you upgrade a Kubernetes cluster without downtime?
+
+I would follow a controlled upgrade process.
+Check the current Kubernetes version and compatibility.
+
+
+Take etcd and critical application backups.
+
+
+Review release notes and deprecated APIs.
+
+
+Upgrade the control plane.
+
+
+Upgrade worker nodes one by one.
+
+
+Cordon and drain each node.
+
+
+Upgrade the node components.
+
+
+Uncordon the node.
+
+
+Validate pods and application health.
+
+
+Commands:
+kubectl cordon node-name
+kubectl drain node-name --ignore-daemonsets
+kubectl uncordon node-name
+To maintain application availability, I would ensure sufficient replicas, PodDisruptionBudgets and capacity on remaining nodes.
+10. What is etcd? How do you take its backup?
+
+etcd is a distributed key-value store used by Kubernetes to maintain cluster state and configuration.
+It stores information such as:
+Pods.
+
+
+Deployments.
+
+
+Services.
+
+
+Secrets.
+
+
+Configurations.
+
+
+For backup, I use the etcd snapshot mechanism with appropriate certificates and endpoint details.
+Example:
+ETCDCTL_API=3 etcdctl snapshot save backup.db \
+--endpoints=https://127.0.0.1:2379 \
+--cacert=ca.crt \
+--cert=server.crt \
+--key=server.key
+I would also verify the snapshot and securely store it outside the cluster.
+11. How do you rotate Kubernetes certificates?
+
+Kubernetes certificates authenticate communication between cluster components.
+I would:
+Identify certificates approaching expiration.
+
+
+Check certificate validity.
+
+
+Generate or renew certificates using the cluster's supported certificate-management process.
+
+
+Update relevant certificates.
+
+
+Restart affected components if required.
+
+
+Verify communication between components.
+
+
+Commands:
+kubeadm certs check-expiration
+kubeadm certs renew all
+The exact renewal procedure depends on how the cluster was installed and whether certificates are managed by kubeadm or an external CA.
+12. Explain readiness, liveness and startup probes.
+
+Liveness probe: Checks whether the application is alive. If it fails repeatedly, Kubernetes restarts the container.
+
+
+Readiness probe: Checks whether the application is ready to receive traffic. If it fails, the pod is removed from service endpoints.
+
+
+Startup probe: Gives slow-starting applications additional time to initialize before liveness and readiness checks take effect.
+
+
+Example:
+livenessProbe:
+ httpGet:
+   path: /health
+   port: 8080
+ initialDelaySeconds: 30
+ periodSeconds: 10
+13. Difference between requests and limits in Kubernetes?
+
+Requests define the minimum resources Kubernetes uses for scheduling a container.
+Limits define the maximum resources a container can consume.
+For example:
+resources:
+ requests:
+   memory: "256Mi"
+   cpu: "250m"
+ limits:
+   memory: "512Mi"
+   cpu: "500m"
+If a container exceeds its memory limit, it can be terminated with OOMKilled. If it exceeds its CPU limit, it may be throttled.
+14. Explain Persistent Volume and Persistent Volume Claim.
+
+Persistent Volume (PV) is the storage resource available in the cluster.
+
+
+Persistent Volume Claim (PVC) is a request made by an application for storage.
+
+
+A pod uses a PVC to access persistent storage.
+Even if a pod is deleted or recreated, the underlying persistent storage can retain application data, provided the storage lifecycle and reclaim policy are configured correctly.
+15. How do you troubleshoot communication between two pods?
+
+First, I check whether both pods are running.
+kubectl get pods -o wide
+kubectl describe pod pod-name
+Then I check:
+Pod IP connectivity.
+
+
+Service name resolution.
+
+
+Service endpoints.
+
+
+NetworkPolicy restrictions.
+
+
+CNI networking.
+
+
+Firewall and routing rules.
+
+
+I can also test connectivity from one pod:
+kubectl exec -it pod1 -- sh
+nslookup service-name
+curl -v http://service-name:8080
+
+-----
+
+
+
+
+
+1. Can we edit an existing PersistentVolume (PV) or PersistentVolumeClaim (PVC) in Kubernetes?
+In Kubernetes, most specifications of a bound PV and PVC are immutable once created because changing storage backends, access modes, or volume IDs on the fly would corrupt active data or break the storage driver contract.
+What CAN be edited:
+Volume Expansion: You can increase the storage size (spec.resources.requests.storage) on an existing PVC, provided the underlying StorageClass has allowVolumeExpansion: true and the CSI (Container Storage Interface) driver supports online resizing. You can never shrink a PVC.
+Reclaim Policy: On a PV, you can edit spec.persistentVolumeReclaimPolicy (e.g., changing it from Delete to Retain before deleting a PVC so your underlying cloud disk is not wiped).
+Metadata: Labels and annotations can always be edited.
+What CANNOT be edited: accessModes (ReadWriteOnce, ReadWriteMany), storageClassName, or the underlying volume source (csi, nfs).
+How to handle immutable changes: Take a VolumeSnapshot or database backup, scale down the Pod/StatefulSet to 0, delete the PVC, recreate the PVC with the new specs, and restore the data.
+
+
+
+2. If you need to deploy a new application on Kubernetes, what details and prerequisites will you ask from the development team?
+Before writing manifests or Helm charts, a DevOps engineer must gather complete runtime, networking, security, and resource requirements:
+Image & Registry Details: Container image repository URL, tagging strategy (e.g., Git commit SHA vs. SemVer), and whether it is a private registry requiring imagePullSecrets.
+Networking & Ports: The exact containerPort the application listens on, whether it speaks HTTP, HTTPS, or gRPC, and whether it needs internal access only (ClusterIP) or external public exposure (Ingress domain name and TLS/SSL certificate requirements).
+Configuration & Secrets: Non-sensitive config parameters (for ConfigMaps) vs. sensitive credentials like DB passwords, API keys, or JWT secrets (for Secrets or External Secrets Operator/Vault), and whether the app reads them as environment variables or mounted config files.
+Health Checks (Probes): Dedicated HTTP endpoints or TCP ports for Startup, Liveness (when to restart a stuck container), and Readiness (when the container is ready to accept traffic), along with expected startup time.
+Resource Sizing & Scaling: Baseline and peak CPU/Memory requirements (to set requests and limits), whether the app is stateless or stateful, and target metrics for Horizontal Pod Autoscaling (CPU, memory, or custom queue depth).
+Dependencies & Storage: External services it connects to (databases, Kafka, Redis—needed for NetworkPolicies/Security Groups) and whether it needs persistent disk storage (PVC).
+
+
+
+3. How do you manage and deploy a Kubernetes application across multiple environments (Dev, QA, Staging, Prod)?
+The golden rule in DevOps is "Build once, deploy everywhere." You use the exact same immutable container image across all environments and separate only the configuration.
+Environment Isolation:
+Separate Kubernetes Clusters for Production vs. Non-Production (for strict security, blast-radius isolation, and independent cluster upgrades).
+Separate Namespaces (app-dev, app-qa, app-staging) within the Non-Prod cluster.
+Templating & Configuration Management:
+Helm: Package the deployment, service, ingress, and HPA into a single Helm chart. Maintain environment-specific overrides in values-dev.yaml, values-qa.yaml, and values-prod.yaml(e.g., replicaCount: 1 in Dev vs. replicaCount: 5 in Prod, higher CPU/memory limits in Prod).
+Kustomize: Keep common YAML files in a base/ directory and use overlays/dev and overlays/prod to patch resource limits, replica counts, and ConfigMaps.
+GitOps Promotion Workflow (ArgoCD / Flux): Store environment configurations in Git. When a build passes in Dev, update the image tag in values-qa.yaml via a Pull Request; once QA passes, promote that exact image tag to values-prod.yaml.
+
+
+
+4. What storage solutions and volume types have you used in Kubernetes?
+Kubernetes storage is abstracted through the CSI (Container Storage Interface), allowing pods to request storage dynamically without knowing the underlying hardware.
+Cloud Provider Storage:
+AWS EBS (Elastic Block Store): High-performance block storage. Supports ReadWriteOnce(RWO)—can only be attached to a single node/Pod at a time. Ideal for single-instance databases (PostgreSQL, MySQL).
+AWS EFS (Elastic File System): Managed NFS file storage. Supports ReadWriteMany (RWX)—multiple Pods across different nodes and Availability Zones can read/write simultaneously. Ideal for shared assets, CMS media, or ML datasets.
+Azure Disk / Azure Files and GCP Persistent Disk / Filestore serve the exact same RWO and RWX roles respectively.
+On-Premises / Bare-Metal Storage:
+Rook-Ceph: Enterprise-grade distributed storage inside K8s providing block (RWO), file (RWX), and object storage.
+Longhorn / OpenEBS: Lightweight cloud-native block storage that replicates data across worker node local disks.
+NFS Subdir External Provisioner: Connects K8s dynamic PVCs to an existing corporate NAS/NFS server.
+Ephemeral Volumes: emptyDir (temporary scratch space shared between containers in the same Pod; wiped when the Pod dies) and configMap/secret volume mounts.
+
+
+
+5. What tools and stack have you used for monitoring and logging in a Kubernetes cluster?
+Observability in Kubernetes relies on three pillars: Metrics, Logs, and Traces.
+Metrics & Alerting (Prometheus + Grafana Stack):
+Prometheus: Scrapes time-series metrics from kube-state-metrics (cluster object states like deployment replicas), cAdvisor (built into Kubelet for container CPU/memory), and Node Exporter (OS-level disk, network, and CPU metrics).
+Grafana: Connects to Prometheus to visualize cluster health, node capacity, and application dashboards.
+Alertmanager: Deduplicates and routes alerts (e.g., PodCrashLooping, NodeDiskFull, HighMemoryUsage) to Slack, Microsoft Teams, or PagerDuty.
+Centralized Logging:
+EFK Stack (Elasticsearch, Fluent Bit, Kibana): Fluent Bit runs as a DaemonSet on every node, tails /var/log/containers/*.log, enriches logs with K8s metadata (namespace, pod name, labels), and ships them to Elasticsearch for querying in Kibana.
+PLG Stack (Promtail, Loki, Grafana): A lighter-weight alternative to EFK where Loki indexes only labels rather than full log text, significantly reducing storage costs.
+Managed / Enterprise Tools: Datadog, New Relic, or AWS CloudWatch Container Insights.
+
+
+
+6. How do you perform a Kubernetes cluster version upgrade with minimal or zero downtime?
+Kubernetes supports upgrading only one minor version at a time (e.g., 1.30 → 1.31, never skipping 1.31 to jump to 1.32).
+Pre-Upgrade Checks:
+Take a full snapshot backup of etcd.
+Check release notes for deprecated APIs (using tools like pluto or kubent) so existing deployments don't break after the API server upgrades.
+Ensure PodDisruptionBudgets (PDBs) are configured for critical apps so draining nodes never takes all replicas offline simultaneously.
+Step 1: Upgrade the Control Plane:
+Managed (EKS/AKS/GKE): Trigger the control plane upgrade via Terraform or the cloud console. The cloud provider upgrades the API servers and etcd in a rolling fashion without downtime.
+Self-Managed (kubeadm): Upgrade kubeadm on the first control plane node, run kubeadm upgrade apply v1.31.x, drain the node, upgrade kubelet and kubectl, restart kubelet, and uncordon. Repeat on secondary control plane nodes using kubeadm upgrade node.
+Step 2: Upgrade Worker Nodes (Blue/Green Node Group Strategy):
+Managed: Provision a new Node Group running the new Kubernetes version, cordon the old nodes (kubectl cordon), gracefully drain workloads (kubectl drain --ignore-daemonsets --delete-emptydir-data), verify all Pods are healthy on the new nodes, and terminate the old Node Group.
+Self-Managed: Cordon, drain, upgrade kubeadm/kubelet/kubectl, restart kubelet, and uncordon one worker node at a time.
+
+
+
+7. Which Java versions have you worked with for Java / Spring Boot applications, especially when containerizing them?
+LTS Versions in Production:
+Java 17 and Java 21: The standard Long-Term Support (LTS) versions for modern Spring Boot 3.x microservices. Java 21 is heavily favored in newer cloud-native apps for Virtual Threads (Project Loom), which drastically improves throughput for I/O-bound microservices.
+Java 8 and Java 11: Commonly seen in legacy enterprise applications running Spring Boot 2.x.
+Critical Kubernetes / Containerization Tuning for Java:
+Older JVM versions were unaware of Linux cgroups (container limits) and tried to allocate 25% of the host worker node's RAM, triggering immediate OOMKilled errors.
+In Java 11/17/21, the JVM is container-aware (+UseContainerSupport is enabled by default). You configure -XX:MaxRAMPercentage=75.0 so the JVM heap scales dynamically to 75% of the Kubernetes Pod's memory limit, leaving 25% for metaspace, thread stacks, and native OS overhead.
+Use slim, secure base images like eclipse-temurin:21-jre-alpine or Google Distroless images to reduce attack surface and pull times.
+
+
+
+8. Where and in what type of project did you use Ansible?
+While Terraform is used for provisioning infrastructure (creating VMs, VPCs, load balancers), Ansible excels at configuration management and OS-level automation because it is agentless (uses SSH) and idempotent.
+Use Case 1: Golden Image & Base Server Hardening: Running playbooks to install Docker/containerd, configure sysctl kernel parameters, set up NTP, disable root SSH login, and install security/monitoring agents (Node Exporter, CrowdStrike) across fleets of RHEL/Ubuntu servers.
+Use Case 2: Self-Managed Kubernetes Bootstrapping: Automating multi-node cluster setup using kubeadm (or Kubespray)—installing container runtimes, disabling swap, initializing the control plane, and joining worker nodes reliably.
+Use Case 3: Legacy / Non-Containerized App Deployments: Deploying Java .jar/.war files or Python apps onto traditional VMs—pulling artifacts from Nexus/Artifactory, templating application.properties using Jinja2 templates, performing rolling restarts of systemd services behind a load balancer, and running health checks.
+
+
+
+9. If a server has no internet access (an air-gapped environment), how do you install MySQL on it?
+In air-gapped data centers or isolated private subnets without NAT Gateways, you use a bastion/staging host with internet access and the exact same OS version and architecture.
+Method A: Offline OS Package Bundle (RPM / DEB)
+On the internet-connected machine:
+RHEL/CentOS/Rocky: Run dnf download --resolve mysql-server (or yumdownloader --resolve mysql-server) to download mysql-server and every dependency .rpm into a folder.
+Ubuntu/Debian: Run apt-get download $(apt-cache depends --recurse --no-recommends --no-suggests --no-conflicts --no-breaks --no-replaces --no-enhances mysql-server | grep "^\w" | sort -u) to grab all .deb files.
+Compress the folder (tar -czvf mysql-offline.tar.gz), transfer it to the air-gapped server via scp or a jump host, extract it, and install locally (rpm -ivh *.rpm or dpkg -i *.deb).
+Method B: Pre-compiled Generic Linux Binary Tarball
+Download the official mysql-8.x-linux-glibc2.28-x86_64.tar.xz archive, transfer it, extract to /usr/local/mysql, create the mysql system user, initialize the data directory (mysqld --initialize), and register the systemd service.
+Method C: Internal Artifact Repository / Container Image
+If running Docker/K8s, pull the image online (docker pull mysql:8.0), export it (docker save -o mysql-8.tar mysql:8.0), transfer the .tar file, and load it (docker load -i mysql-8.tar) or push it to a local Harbor/Nexus registry.
+
+
+
+10. How does MySQL replication work under the hood?
+MySQL replication allows data from one database server (Primary / Source) to be copied automatically to one or more servers (Replicas) for high availability, read scaling, and backups.
+The Three Core Components:
+Binary Log (binlog) on Primary: Every time data is modified (INSERT, UPDATE, DELETE, ALTER), the Primary writes the event sequentially into its Binary Log.
+I/O Thread & Relay Log on Replica: The Replica starts an I/O Thread that connects to the Primary, reads new events from the Primary's binlog, and writes them locally into the Replica's Relay Log.
+SQL Thread on Replica: A second thread on the Replica (SQL Thread) continuously reads events from the local Relay Log and executes them against the Replica's database.
+Replication Formats:
+Row-Based Replication (RBR - Recommended): Logs the actual changed row data rather than the raw SQL query, preventing non-deterministic issues (like UUID() or NOW()).
+GTID (Global Transaction Identifiers): Assigns a unique ID to every transaction across the cluster, making failover and promoting a Replica to Primary vastly simpler without manually tracking log file names and byte positions.
+Replication Modes:
+Asynchronous (Default): Primary commits a transaction and responds to the client immediately without waiting for Replicas. Fastest, but risks minor data loss if Primary crashes before Replicas fetch the binlog.
+Semi-Synchronous: Primary waits until at least one Replica confirms it has received and written the event to its Relay Log before committing to the client.
+
+
+
+11. If a cloud LoadBalancer is not available (on-premises), how do you expose Kubernetes applications to external traffic?
+In bare-metal or on-premises clusters, creating a Service of type: LoadBalancer stays stuck in <pending>state because there is no cloud API (like AWS ELB) to provision an external IP. You have three standard solutions:
+MetalLB (Best Practice for Bare-Metal):
+MetalLB runs inside your cluster and gives you native type: LoadBalancer support. You assign it a pool of unused IP addresses from your local network subnet. Using Layer 2 mode (ARP/NDP)or BGP mode, MetalLB assigns a real external IP to your Ingress Controller or Service and routes external traffic directly to it.
+External Reverse Proxy (HAProxy / NGINX) + NodePort:
+Expose your Ingress Controller using type: NodePort (e.g., port 30080 for HTTP and 30443 for HTTPS). Set up an external HAProxy or NGINX server outside the cluster with a static VIP (Virtual IP via Keepalived) that load-balances incoming port 80/443 traffic across WorkerNodeIP:30080and WorkerNodeIP:30443.
+Ingress Controller with hostNetwork: true:
+Dedicate 2–3 worker nodes as "Edge/Ingress Nodes" and deploy the NGINX Ingress Controller on them with hostNetwork: true. This binds the controller directly to ports 80 and 443 on those nodes' physical network interfaces, allowing external DNS to point directly to those node IPs.
+
+
+
+12. What types of issues and errors have you faced during Kubernetes application deployments, and how did you troubleshoot them?
+Here is the systematic troubleshooting workflow and common failure states:
+CrashLoopBackOff:
+Cause: The container starts, encounters a fatal error, and exits repeatedly. Common culprits include missing environment variables, wrong DB credentials, port conflicts, or a failing Liveness probe killing a slow-starting Java app.
+Fix: Check kubectl logs <pod> --previous to see the exact stack trace before the crash, and inspect kubectl describe pod <pod> for exit codes (Exit Code 1 = app error; Exit Code 137 = killed by OOM/SIGKILL).
+OOMKilled (Out Of Memory):
+Cause: The container exceeded its resources.limits.memory ceiling, and the Linux kernel OOM killer terminated it.
+Fix: Analyze actual memory usage in Grafana/Prometheus, check for application memory leaks, and increase the Pod's memory limit (or tune JVM heap flags).
+ImagePullBackOff / ErrImagePull:
+Cause: Typo in image name/tag, image was never pushed to the registry, missing imagePullSecrets, or network/firewall blocking access to DockerHub/ECR.
+Fix: Run kubectl describe pod <pod> and check the Events section at the bottom for the exact registry error message.
+Pending Pods:
+Cause: The kube-scheduler cannot find a suitable node. Reasons include insufficient CPU/RAM in the cluster, a PVC stuck in Pending (no StorageClass or available disk), or mismatched nodeSelector/taints.
+Fix: Run kubectl describe pod <pod>—the FailedScheduling event explains exactly why nodes were rejected (e.g., 0/5 nodes are available: 3 Insufficient cpu, 2 node(s) had untolerated taint).
+Service / Networking Issues (502 Bad Gateway / Connection Refused):
+Cause: Service selector labels do not match the Pod template labels, targetPort doesn't match the port the app actually listens on, or Pods are failing their readinessProbe (so kubectl get endpoints <svc> shows <none>).
+
+
+
+13. What is a ConfigMap in Kubernetes, and how is it used?
+A ConfigMap is an API object used to store non-confidential configuration data in key-value pairs, allowing you to separate environment-specific settings from your container image.
+Three Ways to Consume a ConfigMap in a Pod:
+Individual Environment Variables: Inject specific keys using env.valueFrom.configMapKeyRef.
+Bulk Environment Variables: Load all key-value pairs at once using envFrom.configMapRef.
+Mounted Configuration Files (Volume): Mount the ConfigMap as a directory inside the container (e.g., /etc/nginx/conf.d/default.conf).
+Important Operational Nuance: When mounted as a Volume, Kubernetes automatically updates the mounted file inside the running container within ~60 seconds if you edit the ConfigMap. However, if injected as Environment Variables, the Pod will not see updates until the Pod is restarted (tools like Stakater Reloader automate rolling restarts when a ConfigMap changes).
+
+
+
+14. How do you restrict a Kubernetes application so that its Pods are scheduled only on a specific node and never move to other nodes?
+To strictly guarantee that an application runs only on a designated node (or set of nodes) and is never scheduled elsewhere—even if that node goes down—you use Hard Scheduling Constraints:
+Label the Target Node:bash
+
+kubectl label nodes worker-node-03 app-tier=payment-processing
+
+
+
+Use code with caution.
+
+
+
+
+
+Option A: nodeSelector (Simple Exact Match):
+Add nodeSelector to the Pod/Deployment spec. If worker-node-03 is unavailable, the Pod stays Pending rather than moving to another node.yaml
+
+spec:
+ nodeSelector:
+   app-tier: payment-processing
+
+
+
+Use code with caution.
+
+
+
+
+
+Option B: Hard Node Affinity (requiredDuringSchedulingIgnoredDuringExecution):
+Provides expressive matching (In, NotIn, Exists) while enforcing a strict hard rule that prevents scheduling on any non-matching node.yaml
+
+affinity:
+ nodeAffinity:
+   requiredDuringSchedulingIgnoredDuringExecution:
+     nodeSelectorTerms:
+     - matchExpressions:
+       - key: app-tier
+         operator: In
+         values:
+         - payment-processing
+
+
+
+Use code with caution.
+
+
+
+
+
+(Note: If you also want to prevent other applications from landing on worker-node-03, pair this with a Tainton the node and a Toleration on your app).
+
+
+
+15. What is the difference between Taints/Tolerations and a Node Selector?
+They work in opposite directions and are often combined to achieve complete node isolation:
+
+Feature
+Node Selector (and Node Affinity)
+Taints and Tolerations
+Direction / Behavior
+Attraction: Pulls specific Pods ontonodes with matching labels.
+Repulsion: Pushes all Pods away from a node unless they have a matching toleration.
+Applied To
+Labels are placed on Nodes; nodeSelector is configured on Pods.
+Taints are placed on Nodes; Tolerations are configured on Pods.
+Exclusivity
+Does not stop other unrelated Pods from being scheduled on that same node.
+Does not guarantee your tolerated Pod will land on that tainted node (it could still land on an untainted node unless paired with nodeSelector).
+Eviction Capability
+Only affects initial scheduling.
+With effect: NoExecute, a taint can actively evict already-running Pods from a node.
+Best Practice Combination: To dedicate a GPU node exclusively to an ML workload, apply a Taint to the GPU node (to keep other apps out) AND add both a Toleration and nodeSelector to the ML Pod (to force the ML Pod onto that GPU node).
+
+
+
+16. What is a DaemonSet in Kubernetes, and what are its common use cases?
+A DaemonSet is a workload controller that ensures every worker node (or a targeted subset of nodes via nodeSelector) runs a single copy of a specific Pod.
+How it Works: Unlike a Deployment where you specify replicas: 3, a DaemonSet dynamically scales based on cluster size. When you add a new worker node to the cluster, the DaemonSet automatically schedules its Pod onto that new node. When a node is removed, the Pod is garbage-collected.
+Common Real-World Use Cases:
+Cluster Networking (CNI): Calico, Cilium, Flannel, and AWS VPC CNI run as DaemonSets to manage node networking and IP routing.
+Log Collection: Fluent Bit, Fluentd, or Promtail to read container logs from /var/log/containerson every node's local disk.
+Node Monitoring: Prometheus Node Exporter or Datadog Agent to collect host-level CPU, memory, and disk I/O metrics.
+Storage Daemons: CSI node plugins (e.g., EBS CSI node driver, Ceph OSD) that mount storage volumes onto the host OS.
+
+
+
+17. What is the difference between Stateful and Stateless applications in Kubernetes?
+
+Dimension
+Stateless Applications (Deployment)
+Stateful Applications (StatefulSet)
+Architecture
+Any Pod can serve any client request. Session state is stored externally (e.g., in Redis or a DB).
+Each Pod maintains its own persistent state/data on disk and has a distinct role (e.g., Primary vs. Replica).
+Pod Naming
+Random hash suffixes (api-6c8f9b7d4-x9k2p).
+Predictable, ordinal index names (mysql-0, mysql-1, mysql-2).
+Network Identity
+Reached via a single load-balanced Service IP; individual Pod DNS names change on restart.
+Combined with a Headless Service (clusterIP: None), each Pod gets a stable, permanent DNS record (mysql-0.mysql-hl.default.svc.cluster.local).
+Storage Handling
+All replicas share one PVC (if RWX) or use ephemeral storage.
+Uses volumeClaimTemplates so each Pod automatically gets its own dedicated PVC. If mysql-1 restarts on a new node, its original disk reattaches to mysql-1.
+Scaling & Rollouts
+Fast and parallel—all Pods create, update, or terminate simultaneously.
+Strict sequential order—scales up 0 → 1 → 2 and scales down in reverse 2 → 1 → 0 to protect cluster quorum.
+
+
+
+18. Which database does Kubernetes use internally for cluster management, and which databases have you deployed as workloads in Kubernetes?
+Internal Cluster Database: Kubernetes uses etcd as its single source of truth for all cluster state and configuration data.
+Application Databases Deployed as Workloads:
+PostgreSQL / MySQL: Deployed using StatefulSets backed by high-IOPS SSD block storage (gp3 on AWS EBS), or managed via Kubernetes Operators (such as CloudNativePG or Percona XtraDB Cluster Operator) which automate backups, failover, and replication.
+Redis / MongoDB: Deployed for caching and document storage using StatefulSets with Headless Services and PodDisruptionBudgets.
+(Production Caveat to Mention in Interviews): While Kubernetes runs stateful databases well using Operators, in cloud environments (AWS/GCP/Azure), best practice is often to use managed database services (AWS RDS / Aurora) for critical production data to offload automated patching, multi-AZ failover, and point-in-time recovery.
+
+
+
+19. What is etcd, and what kind of data does it store?
+etcd is an open-source, distributed, strongly consistent key-value store written in Go that uses the Raft consensus algorithm to replicate data reliably across multiple control plane nodes.
+What etcd Stores:
+Every Kubernetes API object and the entire cluster state under the /registry key prefix:
+Workloads: Deployments, StatefulSets, DaemonSets, Pods, Jobs.
+Configuration & Secrets: ConfigMaps and Secrets (stored base64-encoded by default; encrypted at rest when EncryptionConfiguration is enabled).
+Networking & Access: Services, Endpoints, Ingresses, NetworkPolicies, RBAC Roles, RoleBindings, and ServiceAccounts.
+Cluster Topology: Nodes, Namespaces, PersistentVolumes, PersistentVolumeClaims, and Custom Resource Definitions (CRDs).
+What etcd Does NOT Store: Container images (stored in container registries), application logs (stored on node disks / log aggregators), or application database records (stored on PersistentVolumes).
+Why etcd Performance Matters: Because every kubectl command and controller reconciliation loop reads/writes to etcd, it is extremely sensitive to disk I/O latency (always run etcd on dedicated fast NVMe/SSD disks) and must be backed up regularly using etcdctl snapshot save.
+
+-------
+
+10. Explain Kubernetes Architecture.
+Rephrased question: Can you explain Kubernetes architecture and the responsibilities of its control plane and worker nodes?
+Interview 
+Kubernetes is a container orchestration platform used to deploy, manage, scale, and monitor containerized applications.
+Kubernetes architecture consists of two major components:
+Control Plane
+Worker Nodes
+A. Control Plane components
+Component
+Responsibility
+API Server
+Entry point for Kubernetes requests
+etcd
+Stores cluster configuration and state
+Scheduler
+Assigns pods to suitable worker nodes
+Controller Manager
+Maintains desired cluster state
+Cloud Controller Manager
+Integrates Kubernetes with cloud infrastructure
+B. Worker Node components
+Component
+Responsibility
+Kubelet
+Communicates with API Server and manages pods on the node
+Kube-proxy
+Implements Service networking and traffic forwarding
+Container Runtime
+Runs containers, such as containerd or CRI-O
+Pods
+Smallest deployable units in Kubernetes
+How it works:
+Developer applies a deployment YAML file using kubectl.
+Request goes to the API Server.
+API Server validates the request and stores cluster state in etcd.
+Scheduler selects a suitable worker node.
+Kubelet receives the instructions.
+Container runtime starts the containers.
+Kubernetes controllers continuously monitor and maintain the desired state.
+Useful commands:
+kubectl get nodes
+kubectl get pods -A
+kubectl get deployments
+kubectl get services
+kubectl get componentstatuses
+Note: kubectl get componentstatuses is deprecated in modern Kubernetes versions; use appropriate health endpoints and monitoring instead.
+11. What happens if a proxy server goes down?
+Rephrased question: What will happen to application connectivity and traffic if a proxy server becomes unavailable?
+Interview 
+A proxy server acts as an intermediary between clients and backend servers.
+If the proxy server goes down, the impact depends on the proxy architecture and whether high availability is configured.
+Possible impacts:
+Users may not be able to access the application.
+Incoming requests may fail.
+API communication may stop.
+Applications using that proxy for internet access may fail to download dependencies.
+Jenkins builds may fail if they need to access external repositories.
+Kubernetes applications may face connectivity issues if their traffic depends on that proxy.
+How would I troubleshoot?
+systemctl status nginx
+systemctl restart nginx
+Check proxy connectivity:
+curl -I http://proxy-server:8080
+Check logs:
+journalctl -u nginx
+How would I prevent this?
+Configure multiple proxy servers.
+Use a load balancer.
+Configure health checks.
+Implement automatic failover.
+Monitor proxy availability through Prometheus and Grafana.
+Real-time example: If Nginx is acting as a reverse proxy and it goes down, users may receive 502 or 503 errors because requests cannot reach the backend through that proxy.
+12. Have you worked with Kubernetes DaemonSets? What is their purpose?
+Rephrased question: What is a DaemonSet in Kubernetes, and where would you use it in a production environment?
+Interview 
+A DaemonSet ensures that a particular pod runs on every eligible worker node in a Kubernetes cluster.
+Whenever a new eligible worker node joins the cluster, Kubernetes automatically schedules the DaemonSet pod on that node.
+Common use cases:
+Log collection using Fluentd or Fluent Bit.
+Monitoring using Node Exporter.
+Network plugins.
+Security and node-level agents.
+Example YAML:
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+ name: node-exporter
+ namespace: monitoring
+spec:
+ selector:
+   matchLabels:
+     app: node-exporter
+ template:
+   metadata:
+     labels:
+       app: node-exporter
+   spec:
+     containers:
+       - name: node-exporter
+         image: prom/node-exporter:latest
+         ports:
+           - containerPort: 9100
+             hostPort: 9100
+Useful commands:
+kubectl get daemonsets -A
+kubectl describe daemonset node-exporter -n monitoring
+kubectl get pods -o wide -n monitoring
+Difference between Deployment and DaemonSet:
+Deployment
+DaemonSet
+Runs a specified number of replicas
+Runs a pod on every eligible node
+Used for application workloads
+Used for node-level services
+Pods can run on selected nodes
+Automatically covers eligible nodes
+13. Which monitoring tools have you used in Kubernetes?
+Rephrased question: Which monitoring and observability tools do you use to monitor Kubernetes clusters, pods, nodes, and application performance?
+Interview 
+For Kubernetes monitoring, I would use Prometheus and Grafana.
+Prometheus: Collects metrics from Kubernetes nodes, pods, and applications.
+Grafana: Creates dashboards to visualize metrics and monitor cluster health.
+Node Exporter: Collects infrastructure-level metrics such as CPU, memory, disk, and network utilization.
+Kube State Metrics: Provides information about Kubernetes objects such as deployments, pods, and services.
+Alertmanager: Sends alerts when configured thresholds or alerting rules are triggered.
+ELK Stack: Used for centralized log collection, searching, and analysis.
+Useful Kubernetes commands:
+kubectl top nodes
+kubectl top pods -A
+kubectl get pods -A
+kubectl describe pod <pod-name>
+kubectl logs <pod-name>
+kubectl get events -A
+Real-time example:
+Suppose an application pod is consuming 90% CPU.
+I check pod CPU utilization using kubectl top pods.
+I open Grafana to check CPU and memory trends.
+I check Prometheus metrics.
+I investigate pod logs and events.
+If necessary, I check resource requests and limits.
+I scale the application or troubleshoot the underlying issue.
+Monitoring architecture:
+Kubernetes Cluster
+Nodes • Pods • Deployments • Services
+Prometheus
+Metrics collection and storage
+Grafana
+Dashboards and visualization
+Alertmanager
+Alerts and notifications
+

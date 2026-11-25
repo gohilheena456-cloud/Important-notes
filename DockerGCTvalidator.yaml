@@ -1,0 +1,763 @@
+# Author: Hemanth R Shankar <Hemanth1.Shankar@ril.com> 
+# Version: 1.0
+# Date: 2023-07-30
+
+- hosts: all
+  ignore_errors: yes
+  become: true
+  vars: 
+    default_user: "root"
+    docker_version_required: "20.10.5"  
+    docker_storageDriver: overlay2
+    docker_Live_Restore: "false"
+    selinux_status: disabled
+    firewalld: disabled
+    Storage_Server_IP: 2405:200:5501:2:3902:0:66:2
+    docker_repo_url: production-repo.cn.tn.jionfvmano
+    docker_port: 5000
+    NTP_enabled: yes
+    NTP_synchronized: yes
+    Time_zone: "Asia/Kolkata (IST, +0530)"
+    req_max_size: "10m"
+    req_max_file: "10"
+    net_ipv4_ip_forward: "1"
+    net_ipv6_conf_all_forwarding: "1"
+    net_ipv6_conf_default_forwarding: "1"
+    Failed_status: "FAILED"
+    Passed_status: "PASS"
+    tcp_port: 2375
+    docker_plugins:
+      - vieux/sshfs:latest
+    DSA_IPs: 
+      - 56.5.68.16
+      - 56.5.68.12
+    mntpermission: 755
+
+
+
+
+
+
+
+  tasks:
+##########################################################To check the Top IP######################################################################
+
+#    - name: To check the Top IP 
+#      shell: ip -o -6 addr show {{ interface }} | sed -e 's/^.*inet6 \([^ ]\+\).*/\1/' | cut -d/ -f1 | head -n 1
+#      register: topipcheck
+#    - name: set topipcheck with stdout
+#      set_fact: 
+#        topipcheck: "{{ topipcheck.stdout }}"
+#    - debug:
+#        var: topipcheck
+#    - debug:
+#        var: ansible_host
+#
+#    - debug: 
+#        msg: "TOP IP is different from the ip {{ topipcheck }} passed in inventory file on host (IP: {{ ansible_host }}) {{ Failed_status }}"
+#      when:  topipcheck != ansible_host
+#    - debug: 
+#        msg: "TOP IP is same as the ip {{ topipcheck }} passed in inventory file on host (IP: {{ ansible_host }}) {{ Passed_status }}"
+#      when:  topipcheck == ansible_host
+
+#######################################################Hostname check##############################################################################################
+
+    - debug:
+        msg: "Hostname on {{ ansible_host }} is different from inventory file. current Hostname is: {{ ansible_hostname }}{{ Failed_status }}"
+      when: ansible_hostname != hostname
+    - debug:
+        msg: "Hostname on {{ ansible_host }} is same as inventory file and current Hostname is: {{ ansible_hostname }} {{ Passed_status }}"
+      when: ansible_hostname == hostname
+
+##############################################################################UPF DP CPU COUNT CHECK###################################################
+##########################################################user_sudo_privileges##################################################################### 
+
+    - name: To check if User "{{ user | default(default_user)}}" is having sudo privileged
+      shell: |
+        sudo -l -U "{{ user | default(default_user) }}" | grep User
+      register: sudo_check_result
+      failed_when: sudo_check_result.rc != 0
+      #ignore_errors: yes
+
+    - debug:
+        msg: "User '{{ user | default('default_user') }}' have sudo privileges on host (IP: {{ ansible_host }}). {{ Passed_status }}"
+      when: sudo_check_result.rc == 0
+
+    - debug:
+        msg: "User '{{ user | default(default_user) }}' does not have sudo privileges on host (IP: {{ ansible_host }}) {{ Failed_status }}"
+      when: sudo_check_result.rc != 0
+
+##############################################################################################################################
+
+    - name: To check if User "{{ user | default(default_user)}}" is having all privileged
+      shell: |
+        sudo grep '{{ user }}.*NOPASSWD' /etc/sudoers | grep {{ user }} | grep 'ALL=(ALL)' | grep 'NOPASSWD:*ALL'
+      register: sudo_check_all_result
+      ignore_errors: yes
+
+    - debug:
+        msg: "User '{{ user }}' have sudo privileges with all NOPASSWD on host (IP: {{ ansible_host }}). {{ Passed_status }}"
+      when: sudo_check_all_result.rc == 0
+      
+    - debug:
+        msg: "User '{{ user | default(default_user) }}' does not have sudo with all NOPASSWD  privileges on host (IP: {{ ansible_host }}) {{ Failed_status }}"
+      when: sudo_check_all_result.rc != 0
+      
+##########################################################checking os installation mount path is unmounted on host##################################################################### 
+    - name: checking /mnt permission
+      shell: |
+        #!/bin/bash
+
+        if [ ! -perm 755 "/mnt"]; then
+            echo "/mnt doesn't have write permission on host (IP: {{ ansible_host }}) {{ Failed_status }}"
+        else
+            echo "/mnt does have write permission on host (IP: {{ ansible_host }}). {{ Passed_status }}"
+        fi
+      register: result
+    - debug:
+        var: result
+    - debug:
+        msg: "{{result.stdout}}"
+
+#############################################################docker_version_check##########################################################################
+
+    - name: To check docker version & docker info live status
+      shell: |
+        docker --version
+      register: docker_info_output
+      #ignore_errors: yes
+
+    - name: Extract Docker version from the output
+      set_fact:
+        docker_version_actual: "{{ docker_info_output.stdout_lines[0].split(' ')[2]|regex_replace('[,\\s]+$', '') }}"
+    - debug:
+        msg: " Docker version check : DONE on host (IP: {{ ansible_host }}). {{ Passed_status }} "
+      when: docker_info_output.rc == 0 and docker_version_required == docker_version_actual
+
+    - debug:
+        msg: "Docker version is not same as Expected version: {{ docker_version_required }} but Actual version: {{ docker_version_actual | default('Not installed or not running') }} on host (IP: {{ ansible_host }}). {{ Failed_status }}"
+      when: docker_info_output.rc == 0 and docker_version_required != docker_version_actual
+
+    - debug:
+        msg: " Docker is Not installed or not running {{ Failed_status }}"
+      when: docker_info_output.rc != 0 
+#############################################################################################################################################
+
+    - name: check docker containers 
+      shell: |
+        #!/bin/bash
+        containers=$(docker ps -q)
+
+        if [ -z "$containers" ]; then
+          echo "No containers are currently running on host (IP: {{ ansible_host }}) .{{ Passed_status }}"
+        else
+          echo "There are running containers on host (IP: {{ ansible_host }}) {{ Failed_status }}"
+          docker ps -a --format "Container Name: {{ '{{' }}.Names{{ '}}' }} | Container ID: {{ '{{' }}.ID{{ '}}' }} | Image: {{ '{{' }}.Image{{ '}}' }} | Status: {{ '{{' }}.Status{{ '}}' }} {{ Failed_status }}"
+        fi
+      register: docker_ps_output
+      ignore_errors: yes
+    - debug:
+        msg: "{{ docker_ps_output.stdout }}"  
+
+    - name: check docker images
+      shell: |
+        #!/bin/bash
+        images=$(docker images -q)
+
+        if [ -z "$images" ]; then
+          echo "No images are currently present on host (IP: {{ ansible_host }}) .{{ Passed_status }}"
+        else
+          echo "There are images present on host (IP: {{ ansible_host }}). {{ Failed_status }}"
+          docker images --format "Image Name: {{ '{{' }}.Repository{{ '}}' }} | Image Tag: {{ '{{' }}.Tag{{ '}}' }} | Image Size: {{ '{{' }}.Size{{ '}}' }} {{ Failed_status }}"
+        fi
+      register: docker_images_output
+      ignore_errors: yes
+    - debug:
+        msg: "{{ docker_images_output.stdout }}"  
+
+#############################################################check_systemctl_docker_status#######################################################################
+
+    - name: To check systemctl docker status
+      shell: systemctl status docker | grep Active
+      register: docker_status
+    - debug: 
+        msg: " Docker is active on host (IP: {{ ansible_host }}). {{ Passed_status }} "
+      when: docker_status.rc == 0
+
+    - debug: 
+        msg: "Docker is not active on host (IP: {{ ansible_host }}) {{ Failed_status }}"
+      when: docker_status.rc != 0
+
+######################################################Docker_service_is_enabled###################################################################################
+   
+
+    - name: To check systemctl docker enable
+      shell: systemctl is-enabled docker
+      register: docker_enable
+      #ignore_errors: yes
+    - debug:
+        msg: "Docker service is not enabled on host (IP: {{ ansible_host }}) {{ Failed_status }}"
+      when: docker_enable.rc != 0
+    - debug:
+        msg: "Docker service is enabled on host (IP: {{ ansible_host }}) {{ Passed_status }}"
+      when: docker_enable.rc == 0
+################################################################check_docker_repo#####################################################################
+
+    - name: To check docker repo url
+      shell: |
+        #!/bin/bash
+
+        docker info | grep {{ docker_repo_url ~ ':' ~ docker_port}} > /dev/null 2>&1
+
+        if [ $? -eq 0 ]; then
+            echo "Repository URL {{ docker_repo_url ~ ':' ~ docker_port}} found in docker info.{{ Passed_status }} "
+        else
+            echo "Repository URL not found in docker info. Trying Insecure Registries..."
+            
+            insecure_registries=$(docker info | grep -A 2 "Insecure Registries:")
+            
+            if [ $? -eq 0 ]; then
+                echo "Insecure Registries found: $insecure_registries {{ Failed_status }}"
+            else
+                echo "Neither Repository URL nor Insecure Registries found. {{ Failed_status }}"
+            fi
+        fi        
+      register: docker_repo_url_port
+      #ignore_errors: yes
+    - debug:
+        msg: " current repo url {{ docker_repo_url_port.stdout }}"
+      when: docker_repo_url_port.rc == 0
+
+################################################################check DSA IPs in iptables#####################################################################
+
+    - name: Check Docker plugins
+      shell: iptables -L INPUT -v | grep anywhere | grep -E 'tcp dpt:2375|tcp dpt:docker'| grep "{{ item }}"
+      loop: "{{ DSA_IPs }}"
+      register: DSA_IP_status
+      #ignore_errors: yes
+
+    - debug:
+        msg: "DSA IP {{ item.item }} is added to iptable on host (IP: {{ ansible_host }}){{ Passed_status }}"
+      when: item.rc == 0
+      loop: "{{ DSA_IP_status.results }}"
+      loop_control:
+        label: "{{ item.item }}"  
+
+    - debug:
+        msg: "DSA IP {{ item.item }} is not added to iptable on host (IP: {{ ansible_host }}){{ Failed_status }}"
+      when: item.rc != 0
+      loop: "{{ DSA_IP_status.results }}"
+      loop_control:
+        label: "{{ item.item }}"  
+
+################################################################check_docker_live restore#####################################################################
+
+    - name: To check docker Storage Driver
+      shell: |
+       docker info | grep -m 1 "Live Restore Enabled: {{docker_Live_Restore}}"
+      register: docker_Live_Restore_current
+      #ignore_errors: yes
+    - debug:
+        var: docker_Live_Restore_current
+    - debug: 
+        msg: "docker_Live_Restore is different from requried and current docker_Live_Restore is True on host (IP: {{ ansible_host }}).{{ Failed_status }}"
+      when: docker_Live_Restore_current.rc != 0
+    - debug: 
+        msg: "docker_Live_Restore is same as requried docker_Live_Restore on host (IP: {{ ansible_host }}).{{ Passed_status }}"
+      when: docker_Live_Restore_current.rc == 0 
+
+################################################################check_docker_Storage_Driver#####################################################################
+
+    - name: To check docker Storage Driver
+      shell: docker info | grep -m 1 "Storage Driver"
+      register: docker_storageDriver_current
+      #ignore_errors: yes
+    - name: Extract Docker storage driver from the output
+      set_fact:
+        docker_storageDriver_current: "{{ docker_storageDriver_current.stdout.split(':')[1] | trim }}"
+      when: docker_storageDriver_current.rc == 0
+    - debug: 
+        msg: "Storage Driver is different from requried and current docker_storageDriver is {{ docker_storageDriver_current }} on host (IP: {{ ansible_host }}).{{ Failed_status }}"
+      when: docker_storageDriver_current != docker_storageDriver
+    - debug: 
+        msg: "Storage Driver is same as requried docker_storageDriver {{ docker_storageDriver_current }} on host (IP: {{ ansible_host }}).{{ Passed_status }}"
+      when: docker_storageDriver_current == docker_storageDriver 
+
+###########################################docker volume ls############################################################
+
+    - name: Run docker volume ls command and store output in a variable
+      shell: docker volume ls
+      register: docker_volume_ls_output
+      #ignore_errors: yes
+    - debug:
+        msg: "docker volume ls command is working on host (IP: {{ ansible_host }}) {{ Passed_status }}"     
+      when: docker_volume_ls_output.rc == 0
+    - debug:
+        msg: "docker volume ls command is not working on host (IP: {{ ansible_host }}) {{ Failed_status }}"     
+      when: docker_volume_ls_output.rc != 0
+
+#############################################################################Check Docker plugins#######################################################################
+
+    - name: Check Docker plugins
+      shell: docker plugin ls | grep "{{ item }}"
+      loop: "{{ docker_plugins }}"
+      register: plugin_status
+      #ignore_errors: yes
+
+    - debug:
+        msg: "Plugin {{ item.item }} is installed on host (IP: {{ ansible_host }}){{ Passed_status }}"
+      when: item.rc == 0
+      loop: "{{ plugin_status.results }}"
+      loop_control:
+        label: "{{ item.item }}"  
+
+    - debug:
+        msg: "Plugin {{ item.item }} is not installed on host (IP: {{ ansible_host }}){{ Failed_status }}"
+      when: item.rc != 0
+      loop: "{{ plugin_status.results }}"
+      loop_control:
+        label: "{{ item.item }}"  
+
+########################################################To check docker service file######################################################################################
+
+#    - name: setting the tcp address using regex_search
+#      set_fact:
+#        tcp_add_req1: "tcp://[{{topipcheck}}]:{{tcp_port}}"
+#    - name: /etc/sysconfig/network-scripts/ifcfg-{{interface}} for ip
+#      shell: grep -oP 'IPV6ADDR=\K[^/]+' /etc/sysconfig/network-scripts/ifcfg-{{interface}} | tr -d '[:space:]'
+#      register: ifcfg_output
+#    - name: setting the tcp address using regex_search
+#      set_fact:
+#        tcp_add_req2: "tcp://[{{ifcfg_output.stdout}}]:{{tcp_port}}"
+#    - name: setting the tcp address using hostfile
+#      set_fact:
+#        tcp_add_req3: "tcp://[{{ansible_host}}]:{{tcp_port}}"
+#    - debug:
+#        msg: "{{ tcp_add_req1 }}"
+#    - debug:
+#        msg: "{{ tcp_add_req2 }}"
+#    - debug:
+#        msg: "{{ tcp_add_req3 }}"
+#    - name: Read the docker.service file
+#      #become: true
+#      shell: grep -v '^#' /lib/systemd/system/docker.service | grep "ExecStart" | tail -n 1
+#      register: docker_service_exec_start1
+#      #ignore_errors: yes
+#
+#    - name: Extract the tcp address using regex_search
+#      set_fact:
+#        tcp_add_current1: "{{ docker_service_exec_start1.stdout | regex_search('tcp://\\[.+\\]:\\d+') }}"
+#      when: docker_service_exec_start1.rc == 0
+#    - debug:
+#        var:  tcp_add_current1
+#
+#    - debug:
+#        msg: "current tcp url is {{ docker_service_exec_start1.stdout }} and it is worng on host (IP: {{ ansible_host }}). {{ Failed_status }}"
+#      when: docker_service_exec_start1.rc == 0 and tcp_add_current1 != tcp_add_req1 and tcp_add_current1 != tcp_add_req2 and tcp_add_current1 != tcp_add_req3
+#    - debug:
+#        msg: "current tcp url is {{ tcp_add_current1 }} is same as requried tcp url {{ tcp_add_req1 }} or {{ tcp_add_req2 }} on host (IP: {{ ansible_host }}).  {{ Passed_status }} "
+#      when: docker_service_exec_start1.rc == 0 and tcp_add_current1 == tcp_add_req1 or tcp_add_current1 == tcp_add_req2 or tcp_add_current1 == tcp_add_req3
+
+
+
+
+
+
+
+#####################################################################To check docker repo url in  host file#######################################################
+
+    - name: check docker repo url in  host file
+      shell:
+        grep -v '^#' /etc/hosts | grep '{{Storage_Server_IP}} {{ docker_repo_url }}'
+      register: docker_repo_url_check
+      #ignore_errors: yes
+    - debug:
+        msg: " Docker repo URL {{Storage_Server_IP}} {{ docker_repo_url }} is present in /etc/hosts for host (IP: {{ ansible_host }}).{{ Passed_status }} "
+      when: docker_repo_url_check.rc == 0
+    - debug:
+        msg: " Docker repo URL {{Storage_Server_IP}} {{ docker_repo_url }} is absent in /etc/hosts for host (IP: {{ ansible_host }}).{{ Failed_status }} "
+      when: docker_repo_url_check.rc != 0
+#####################################################################To check docker repo url in  host file#######################################################
+
+    - name: check old docker repo url in host file
+      shell:
+        grep -v '^#' /etc/hosts | grep ':3496::18'
+      register: old_storage_check
+      #ignore_errors: yes
+    - debug:
+        msg: "Old Storage 2405:200:5518:0:3496::18 is absent/commented(#) in /etc/hosts for host (IP: {{ ansible_host }}).{{ Passed_status }} "
+      when: old_storage_check.rc != 0
+    - debug:
+        msg: "Old Storage 2405:200:5518:0:3496::18 is present in /etc/hosts for host (IP: {{ ansible_host }}).{{ Failed_status }} "
+      when: old_storage_check.rc == 0
+###################################################################To Check the hostname entry wrto ip in /etc/hosts file###############################################
+
+    - name: check hostname entry in  host file
+      shell: |
+        HostPattern=("crm" "tce" "probe" "se[0-9]" "uap" "jdif" "epc")
+        for hostName in ${HostPattern[@]}
+        do
+          if [[ $HOSTNAME =~ "$hostName" ]];then
+             cat /etc/hosts |grep -v '^#'| grep -w "$HOSTNAME" >/dev/null
+             if [[ $? -eq 0 ]];then
+                 echo "Entry is presnt in hostfile ENTRY:  `cat /etc/hosts | grep -w $HOSTNAME` .{{ Passed_status }}"
+             else
+                 echo "Entry is Absent kindly check once .{{ Failed_status }} "
+             fi
+          fi
+         done
+      register: docker_hostname_entry
+      #ignore_errors: yes
+    - name: Display comparison result
+      debug:
+        var: docker_hostname_entry.stdout_lines
+    - debug:
+        msg: "{{docker_hostname_entry.stdout}} on host (IP: {{ ansible_host }})"
+      when: docker_hostname_entry.rc == 0
+
+##################################################################Check SELinux status################################################################################
+
+
+
+
+    - name: Check SELinux status
+      shell: sestatus
+      register: selinux_status_output
+      #ignore_errors: yes
+
+    - name: Extract SELinux status from the output
+      set_fact:
+        current_selinux_status: "{{ selinux_status_output.stdout | regex_findall('SELinux status:\\s+(\\S+)', '\\1') | first }}"
+      when: selinux_status_output.rc == 0
+
+    - debug:
+        msg: "SELinux status: {{ current_selinux_status }} on host (IP: {{ ansible_host }}). {{ Passed_status }}"
+      when: selinux_status_output.rc == 0
+
+    - debug:
+        msg: "SELinux status is different from expected and current status is ({{ current_selinux_status }}) on host (IP: {{ ansible_host }}).{{ Failed_status }}"
+      when: selinux_status_output.rc == 0 and current_selinux_status != selinux_status
+
+    - debug:
+        msg: "SELinux status is same as expected and current status is ({{ current_selinux_status }}) on host (IP: {{ ansible_host }}) {{ Passed_status }}"
+      when: selinux_status_output.rc == 0 and current_selinux_status == selinux_status
+
+
+##############################################################################Check if firewalld is enabled##############################################
+
+    - name: Check if firewalld is enabled
+      shell: systemctl is-enabled firewalld
+      register: firewalld_status
+      #ignore_errors: yes
+
+    - set_fact:
+        current_firewalld_status: "{{ firewalld_status.stdout | trim }}"
+    
+    - debug:
+        msg: "Firewalld status is different from expected and current status is {{ current_firewalld_status }} on host (IP: {{ ansible_host }}).{{ Failed_status }}"
+      when: current_firewalld_status != firewalld
+
+    - debug:
+        msg: "Firewalld status is same as expected and current status is {{ current_firewalld_status }} on host (IP: {{ ansible_host }}).{{ Passed_status }}"
+      when: current_firewalld_status == firewalld
+
+###############################################NTP enabled value and NTP synchronized value ######################
+
+
+    - name: Run timedatectl command
+      shell: timedatectl
+      register: timedate_output
+
+    - debug:
+        msg: "NTP is enabled .on host (IP: {{ ansible_host }}) {{ Passed_status }}"
+      when: 
+        - "'NTP enabled: yes' in timedate_output.stdout or 'NTP service: active' in timedate_output.stdout"
+    - debug:
+        msg: "NTP is synchronized.on host (IP: {{ ansible_host }}) {{ Passed_status }}"
+      when: 
+        - "'NTP synchronized: yes' in timedate_output.stdout or 'System clock synchronized: yes' in timedate_output.stdout"
+
+    - debug:
+        msg: "NTP is not enabled .on host (IP: {{ ansible_host }})  {{ Failed_status }} "
+      when: 
+        - "'NTP enabled: no' in timedate_output.stdout or 'NTP service: inactive' in timedate_output.stdout"
+    - debug:
+        msg: "NTP is not  synchronized.on host (IP: {{ ansible_host }})  {{ Failed_status }} "
+      when: 
+        - "'NTP synchronized: no' in timedate_output.stdout or 'System clock synchronized: no' in timedate_output.stdout"
+
+
+    # - name: Run timedatectl command and store output in a variable
+    #   shell: timedatectl
+    #   register: timedatectl_output
+    # - debug:
+    #     var: timedatectl_output.stdout
+    #   #ignore_errors: yes
+
+    # - name: Extract NTP enabled value using regex_search filter
+    #   set_fact:
+    #     NTP_service_current: "{{ timedatectl_output.stdout | regex_findall('NTP service: (.*)', '\\1') | first | default('N/A') }}"
+    # - name: Extract NTP synchronized value using regex_search filter
+    #   set_fact:
+    #     System_clock_synchronized_current: "{{ timedatectl_output.stdout | regex_findall('System clock synchronized: (.*)', '\\1') | first | default('N/A') }}"
+    - name: Extract Time zone
+      set_fact:
+        Time_zone_current: "{{ timedate_output.stdout | regex_findall('Time zone: (\\S+ \\(\\S+, [+-]\\d{4}\\))') | first | default('N/A') }}"
+    #- debug:
+    #     var: NTP_service_current
+    # - debug:
+    #     var: NTP_synchronized_current
+    # - debug:
+    #     var: Time_zone_current
+    # - debug:
+    #     msg: " NTP service value is same as requried and current status{{ NTP_service_current }} on host (IP: {{ ansible_host }}) {{ Passed_status }}"
+    #   when: NTP_service_current == NTP_service
+    # - debug:
+    #     msg: " NTP service value is different from requried and current status {{ NTP_service_current }} on host (IP: {{ ansible_host }}) {{ Failed_status }} "
+    #   when: NTP_service_current != NTP_service
+    # - debug:
+    #     msg: " System_clock_synchronized value is same as requried and current status {{ System_clock_synchronized_current }} on host (IP: {{ ansible_host }}) {{ Passed_status }}"
+    #   when: System_clock_synchronized_current == System_clock_synchronized
+    # - debug:
+    #     msg: " System_clock_synchronized is different from requried and current status {{ System_clock_synchronized_current }} on host (IP: {{ ansible_host }}) {{ Failed_status }}"
+    #   when: System_clock_synchronized_current != System_clock_synchronized 
+    - debug:
+        msg: " Time_zone value is same as requried and current Time_zone{{ Time_zone_current }} on host (IP: {{ ansible_host }}) {{ Passed_status }}"
+      when: Time_zone_current == Time_zone
+    - debug:
+        msg: " Time_zone value is different from requried and Time_zone {{ Time_zone_current }} on host (IP: {{ ansible_host }}) {{ Failed_status }} "
+      when: Time_zone_current != Time_zone
+
+#################################################Check volume paths####################################################
+
+    - name: Check paths
+      shell: ls -lR "{{ item }}"
+      loop: "{{ paths_to_check }}"
+      register: ls_output
+      when: (user | default('default_user')) == 'tceuser' or (user | default('default_user')) == 'vprobeuser' 
+      #ignore_errors: yes
+    - debug:
+        var: ls_output
+    - debug:
+        msg: " able to ls -lR for path: {{ item.item }} on host (IP: {{ ansible_host }}) {{ Passed_status }}"     
+      #when: (user | default('default_user')) == 'tceuser' or (user | default('default_user')) == 'vprobeuser' and item.rc == 0
+      when: item.rc == 0
+      loop: "{{ ls_output.results }}"
+      loop_control:
+        label: "{{ item.item }}"  
+
+    - debug:
+        msg: "Failed to execute ls -lR for path: {{ item.item }} on host (IP: {{ ansible_host }}) {{ Failed_status }}"     
+      #when: (user | default('default_user')) == 'tceuser' or (user | default('default_user')) == 'vprobeuser' and item.rc != 0
+      when: item.rc != 0
+      loop: "{{ ls_output.results }}"
+      loop_control:
+        label: "{{ item.item }}"  
+
+
+###########################################/etc/sysctl.conf check############################################################
+
+    - name: check /etc/sysctl.conf for net.ipv4.ip_forward 
+      shell: grep -v '^#' /etc/sysctl.conf | grep -i net.ipv4.ip_forward | tail -n 1 | awk '{print $NF}' | tr -d '[:space:]'
+      register: net_ipv4_ip_forward_current
+      #ignore_errors: yes
+    - debug:
+        var: net_ipv4_ip_forward_current
+    - debug:
+        msg: "net.ipv4.ip_forward is worng in /etc/sysctl.conf on host (IP: {{ ansible_host }}).{{ Failed_status }} "
+      when: net_ipv4_ip_forward_current.stdout != net_ipv4_ip_forward
+    - debug:
+        msg: "net.ipv4.ip_forward is correct in /etc/sysctl.conf on host (IP: {{ ansible_host }}). {{ Passed_status }}"
+      when: net_ipv4_ip_forward_current.stdout == net_ipv4_ip_forward
+
+    - name: check /etc/sysctl.conf for net.ipv6.conf.all.forwarding 
+      shell: grep -v '^#' /etc/sysctl.conf | grep -i net.ipv6.conf.all.forwarding | tail -n 1 | awk '{print $NF}' | tr -d '[:space:]'
+      register: net_ipv6_conf_all_forwarding_current
+    - debug:
+        var: net_ipv6_conf_all_forwarding_current
+    - debug:
+        msg: "net.ipv6.conf.all.forwarding is worng in /etc/sysctl.conf on host (IP: {{ ansible_host }}).{{ Failed_status }} "
+      when: net_ipv6_conf_all_forwarding_current.stdout != net_ipv6_conf_all_forwarding
+    - debug:
+        msg: "net.ipv6.conf.all.forwarding is correct in /etc/sysctl.conf on host (IP: {{ ansible_host }}). {{ Passed_status }}"
+      when: net_ipv6_conf_all_forwarding_current.stdout == net_ipv6_conf_all_forwarding
+
+    - name: check /etc/sysctl.conf for net.ipv6.conf.default.forwarding 
+      shell: grep -v '^#' /etc/sysctl.conf | grep -i net.ipv6.conf.default.forwarding | tail -n 1 | awk '{print $NF}' | tr -d '[:space:]'
+      register: net_ipv6_conf_default_forwarding_current
+    - debug:
+        var: net_ipv6_conf_default_forwarding_current
+    - debug:
+        msg: "net.ipv6.conf.default.forwarding is worng in /etc/sysctl.conf on host (IP: {{ ansible_host }}). {{ Failed_status }}"
+      when: net_ipv6_conf_default_forwarding_current.stdout != net_ipv6_conf_default_forwarding
+    - debug:
+        msg: "net.ipv6.conf.default.forwarding is correct in /etc/sysctl.conf on host (IP: {{ ansible_host }}). {{ Passed_status }}"
+      when: net_ipv6_conf_default_forwarding_current.stdout == net_ipv6_conf_default_forwarding
+
+
+#####################################################################Total RAM COUNT#######################################################
+
+    - name: Get RAM count on each server
+      shell:  docker info 2>/dev/null | grep 'Total Memory:' | awk '{print $3}' | sed 's/GiB//'| tr -d '[:space:]'
+      register: RAM_counts_raw
+     #ignore_errors: yes
+    - debug: 
+        msg: "current RAM {{ RAM_counts_raw.stdout }} is less than RAM passed in inventory file {{ ram }} for host (IP: {{ ansible_host }}).{{ Failed_status }}"
+      when: RAM_counts_raw.stdout | int < ram | int
+   
+    - debug: 
+        msg: "current RAM {{ RAM_counts_raw.stdout }} is more than RAM passed in inventory file {{ ram }} for host (IP: {{ ansible_host }}).{{ Passed_status }}"
+      when: RAM_counts_raw.stdout | int > ram | int
+      
+#   - name: Get raw RAM value from docker info
+#     shell: docker info 2>/dev/null | grep 'Total Memory:' | awk '{print $3}'
+#     register: RAM_counts_raw
+#   
+#   - name: Normalize RAM to GiB
+#     set_fact:
+#       RAM_in_GiB: >-
+#         {{ (RAM_counts_raw.stdout | regex_search('([0-9.]+)', '\1') | float) *
+#            (1024 if (RAM_counts_raw.stdout | regex_search('[A-Za-z]+')) in ['TiB','TB'] else 1) 
+#            | int }}
+#   - debug:
+#       msg: "current RAM {{ RAM_in_GiB }} is less than RAM passed in inventory file {{ ram }} for host (IP: {{ ansible_host }}). {{ Failed_status }}"
+#     when: RAM_in_GiB | int < ram | int
+#   
+#   - debug:
+#       msg: "current RAM {{ RAM_in_GiB }} is more than/equal to RAM passed in inventory file {{ ram }} for host (IP: {{ ansible_host }}). {{ Passed_status }}"
+#     when: RAM_in_GiB | int >=  ram | int
+#   
+
+    # - name: Create a list of RAM counts
+    #   set_fact:
+    #     ram_counts_list: "{{ ram_counts_raw.stdout_lines | map('int') | list }}"
+
+    # - name: Debug RAM counts
+    #   debug:
+    #     var: ram_counts_list
+
+    # - name: Calculate total RAM count
+    #   set_fact:
+    #     total_ram_count: "{{ ansible_play_hosts_all | map('extract', hostvars, 'ram_counts_list') | flatten | map('int') | sum | int }}"
+    #   run_once: true
+
+    # - name: Debug total RAM count
+    #   debug:
+    #     var: total_ram_count
+    #   run_once: true
+    # - debug:
+    #     msg: "Total RAM count is greater than or equal to ram_req {{ Passed_status }}"
+    #   when: total_ram_count | int  >= ram_req
+    #   run_once: true 
+       
+    # - debug:
+    #     msg: "Total RAM count is less then cpu_req {{ ram_req }} GiB {{ Failed_status }}"
+    #   when: total_ram_count | int < ram_req
+    #   run_once: true
+    # - debug:
+    #     msg: "RAM Count is {{ ram_counts_raw.stdout }} GiB on host (IP: {{ ansible_host }}) {{ Failed_status }}"
+    #   when: total_ram_count | int < ram_req
+    
+
+#####################################################################Total CPU COUNT#######################################################
+
+    - name: Get CPU count on each server
+      shell: docker info 2>/dev/null | grep 'CPUs:' | awk '{print $2}' | tr -d '\n' | tr -d '[:space:]'
+      register: cpu_counts_raw
+      #ignore_errors: yes
+    - debug: 
+        msg: "current cpu {{ cpu_counts_raw.stdout }} is less than cpu passed in inventory file {{ cpu }} for host (IP: {{ ansible_host }}).{{ Failed_status }}"
+      when: cpu_counts_raw.stdout | int < cpu | int
+
+    - debug: 
+        msg: "current cpu {{ cpu_counts_raw.stdout }} is more than cpu passed in inventory file {{ cpu }} for host (IP: {{ ansible_host }}).{{ Passed_status }}"
+      when: cpu_counts_raw.stdout | int >= cpu | int
+
+    - name: Execute the comparison script
+      shell: |
+        #!/bin/bash
+
+        # Define required values
+        req_max_size={{ req_max_size }}
+        req_max_file={{ req_max_file }}
+
+        # Path to the daemon.json file
+        daemon_json_path="/etc/docker/daemon.json"
+
+          # Use grep to extract the value of "max-size" and "max-file" from daemon.json
+          actual_max_size=$(grep -o -P '(?<="max-size": ")[^"]*' "$daemon_json_path" | tr '[:upper:]' '[:lower:]')
+          actual_max_file=$(grep -o -P '(?<="max-file": ")[^"]*' "$daemon_json_path")
+
+          # Convert actual_max_size to lowercase for consistent comparison
+          actual_max_size=$(echo "$actual_max_size" | tr '[:upper:]' '[:lower:]')
+
+          # Compare the extracted values with required values
+          if [ "$actual_max_size" = "$req_max_size" ] && [ "$actual_max_file" = "$req_max_file" ]; then
+            echo "Configuration matches! current max size $actual_max_size and current max file $actual_max_file {{ Passed_status }}"
+          else
+            echo "Configuration does not match. {{ Failed_status }}"
+            echo "Actual Max Size: $actual_max_size (Required: $req_max_size) {{ Failed_status }}"
+            echo "Actual Max File: $actual_max_file (Required: $req_max_file) {{ Failed_status }}"
+          fi
+      register: comparison_result
+
+    - name: Display comparison result
+      debug:
+        var: comparison_result.stdout_lines
+    - debug:
+        msg: "{{comparison_result.stdout}} on host (IP: {{ ansible_host }})"
+      when: comparison_result.rc == 0
+##################################################################################################
+    - name: check the healthcheck user presnt on the server
+      shell:
+        grep -v '^#' /etc/passwd | grep healthcheck
+      register: user_check
+      #ignore_errors: yes
+    - debug:
+        msg: " Healthcheck user is present on host (IP: {{ ansible_host }}).{{ Passed_status }} "
+      when: user_check.rc == 0
+    - debug:
+        msg: " Healthcheck user is absent on host (IP: {{ ansible_host }}).{{ Failed_status }} "
+      when: user_check.rc != 0
+      
+################################################################################################
+    - name: Test SSH Connectivity for Healthcheck user
+      shell: |
+       timeout 2 sshpass -p 'k&b04kC^Q9(d' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null healthcheck@{{ inventory_hostname }} -q echo "login from healthcheck user to IP {{ inventory_hostname }} ===PASS===" || echo "login from healthcheck user to IP {{ inventory_hostname }} ***FAILED****"
+      delegate_to: localhost
+      ignore_errors: yes
+      register: ssh_result
+
+    - debug:
+        msg: "The Server {{ ssh_result.stdout }}"
+
+##################################################################################################
+    - name: Step 1 - Check if rsyslog filter config exists
+      stat:
+        path: /etc/rsyslog.d/30-docker-swarm-gossip-filter.conf
+      register: gossip_conf
+    - name: Step 2 - Report filter config presence
+      debug:
+        msg: >
+          {% if gossip_conf.stat.exists %}
+            ✅ Gossip filter config file exists at /etc/rsyslog.d/30-docker-swarm-gossip-filter.conf for (IP: {{ ansible_host }}).{{ Passed_status }}
+          {% else %}
+            ❌ Gossip filter config file missing! for (IP: {{ ansible_host }}).{{ Failed_status }}
+          {% endif %}
+      #- name: Step 3 - Check for gossip logs in /var/log/messages
+      #shell: "tail -n 200 /var/log/messages | grep docker | grep -E '(gossip|memberlist)'"
+      #register: gossip_logs
+      #changed_when: false
+      #- debug:
+      #  msg: "No docker gossip logs found ✅ on host (IP: {{ ansible_host }}).{{ Passed_status }} "
+      #when: gossip_logs.rc != 0
+      #- debug:
+      # msg: "docker gossip logs found ❌ on host (IP: {{ ansible_host }}).{{ Failed_status }} "
+      #when: gossip_logs.rc == 0
+#######################################################end msg############################################################
+
+    - debug:
+        msg: "all task as be checked on host (IP: {{ ansible_host }})"
+
+
+

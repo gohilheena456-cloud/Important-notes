@@ -1,0 +1,280 @@
+Database mysql replication how to check
+In MySQL replication, one database server acts as the source (primary), and another server acts as the replica (secondary).
+The primary handles writes, and replication transfers changes to the replica, depending on the replication configuration."
+ 
+Step 1: Check primary server
+sql
+SHOW MASTER STATUS;
+On newer MySQL versions, the equivalent terminology is:
+sql
+SHOW BINARY LOG STATUS;
+This helps identify the binary log position or GTID information.
+Step 2: Check replica status
+sql
+SHOW REPLICA STATUS\G
+For older MySQL versions:
+sql
+SHOW SLAVE STATUS\G
+Important fields:
+Field	Expected value
+Replica_IO_Running	Yes
+Replica_SQL_Running	Yes
+Seconds_Behind_Source	Ideally 0 or low
+Last_IO_Error	Empty
+Last_SQL_Error	Empty
+Source_Host	Correct primary
+Step 3: Check replication lag
+sql
+SHOW REPLICA STATUS\G
+Check:
+text
+Seconds_Behind_Source: 0
+If it is continuously increasing, replication may be falling behind.
+Step 4: Check errors
+sql
+SHOW REPLICA STATUS\G
+Look for:
+•	Network connectivity issues.
+•	Authentication failures.
+•	Binary log problems.
+•	SQL execution errors.
+•	Disk space issues.
+•	Replication filters.
+Step 5: Check replication threads
+sql
+SHOW PROCESSLIST;
+What if replication stops?
+My approach:
+1.	Identify whether the IO thread or SQL thread has stopped.
+2.	Read the corresponding error message.
+3.	Check network connectivity and database credentials.
+4.	Check binary log availability.
+5.	Investigate the underlying SQL error.
+6.	Correct the issue and resume replication using the appropriate recovery procedure.
+Important: I don't immediately skip replication errors because that can cause data inconsistency.
+
+
+---
+
+
+Part 4: Database and Middleware
+This section is important because DevOps engineers are expected to understand database availability, backup, recovery and middleware troubleshooting.
+36. Explain MySQL replication.
+
+MySQL replication is used to maintain copies of database data across multiple database servers.
+Typically, there is:
+Primary server: Handles write operations.
+
+
+Replica server: Receives changes from the primary and can serve read operations.
+
+
+The primary records database changes in its binary log. The replica retrieves and applies those changes.
+Benefits:
+High availability.
+
+
+Read scalability.
+
+
+Disaster recovery.
+
+
+If the primary fails, we can promote a healthy replica after validating replication status and data consistency.
+37. How do you take MySQL backup and restore it?
+
+For logical backup, I can use:
+mysqldump -u root -p database_name > backup.sql
+Restore:
+mysql -u root -p database_name < backup.sql
+For large databases, physical backup tools such as Percona XtraBackup can be used.
+I would schedule regular backups, securely store them and periodically test restoration.
+38. What is a slow query, and how do you troubleshoot it?
+
+A slow query is a database query that takes longer than the expected execution time.
+I would:
+Check slow query logs.
+
+
+Identify expensive queries.
+
+
+Analyze execution plans using EXPLAIN.
+
+
+Check indexes.
+
+
+Check database CPU, memory and disk I/O.
+
+
+Work with developers or DBAs to optimize queries.
+
+
+39. Explain PostgreSQL streaming replication.
+
+PostgreSQL streaming replication continuously transfers WAL (Write-Ahead Log) records from a primary database to a standby database.
+The standby replays the WAL records to maintain a copy of the primary database.
+It is useful for high availability and disaster recovery.
+40. What is WAL and PITR in PostgreSQL?
+
+WAL stands for Write-Ahead Logging. PostgreSQL records database changes in WAL files before those changes are considered committed.
+PITR stands for Point-in-Time Recovery.
+It allows us to restore a database to a specific time using a base backup and archived WAL files.
+For example, if someone accidentally deletes production data at 2 PM, we may restore the database to a point immediately before that operation, depending on the available backups and WAL archives.
+41. Explain MongoDB replica sets.
+
+A MongoDB replica set is a group of MongoDB instances that maintain the same dataset.
+It generally contains:
+Primary: Receives write operations.
+
+
+Secondary: Replicates data from primary.
+
+
+Optional arbiter: Participates in elections but does not store data.
+
+
+If the primary goes down, eligible secondary members can elect a new primary.
+42. What is Redis Sentinel?
+
+Redis Sentinel provides monitoring, failure detection and automatic failover for Redis deployments.
+It monitors Redis instances and can promote a replica to primary if the current primary becomes unavailable.
+It helps improve Redis availability.
+43. What are Redis persistence mechanisms?
+
+Redis provides two main persistence mechanisms:
+RDB: Creates point-in-time snapshots of the dataset.
+
+
+AOF: Records write operations in an append-only file.
+
+
+RDB is useful for snapshots, while AOF can provide more granular recovery depending on its fsync configuration.
+Both can be enabled together.
+44. Explain Kafka architecture.
+
+Apache Kafka is a distributed event-streaming platform used for high-throughput message processing.
+Its main components are:
+Producer: Sends messages.
+
+
+Broker: Stores messages.
+
+
+Topic: Logical category for messages.
+
+
+Partition: Divides a topic for parallel processing.
+
+
+Consumer: Reads messages.
+
+
+Consumer Group: Allows multiple consumers to share processing.
+
+
+Zookeeper or KRaft: Manages cluster metadata, depending on Kafka architecture.
+
+
+For example, an application can publish payment events to Kafka, and another service can consume and process those events asynchronously.
+45. What are Kafka partitions and consumer groups?
+
+Partitions divide a Kafka topic into multiple parts, allowing parallel message processing.
+A consumer group is a group of consumers that work together to process topic messages.
+Within a consumer group, a partition is assigned to at most one consumer at a time.
+If there are more consumers than partitions, some consumers will remain idle.
+46. What happens if Kafka consumers stop processing messages?
+
+I would investigate:
+Consumer application health.
+
+
+Consumer logs.
+
+
+Consumer group status.
+
+
+Consumer lag.
+
+
+Broker availability.
+
+
+Network connectivity.
+
+
+Message processing exceptions.
+
+
+Commands:
+kafka-consumer-groups.sh \
+--bootstrap-server localhost:9092 \
+--describe --group my-group
+If lag is increasing, I would investigate whether consumers are slow, stopped or unable to process particular messages.
+47. Explain RabbitMQ architecture.
+
+RabbitMQ is a message broker used for asynchronous communication between applications.
+Its major components are:
+Producer: Sends messages.
+
+
+Exchange: Receives and routes messages.
+
+
+Queue: Stores messages.
+
+
+Binding: Connects exchanges to queues.
+
+
+Consumer: Processes messages.
+
+
+Routing Key: Helps determine message routing.
+
+
+RabbitMQ supports different exchange types, such as Direct, Fanout, Topic and Headers.
+48. How do you troubleshoot Redis connectivity?
+
+First, I check Redis service health:
+redis-cli ping
+Expected response:
+PONG
+Then I check:
+Redis port.
+
+
+Network connectivity.
+
+
+Authentication.
+
+
+Redis logs.
+
+
+Memory usage.
+
+
+Connection limits.
+
+
+Firewall rules.
+
+
+49. What is OpenSearch? Explain shards and replicas.
+
+OpenSearch is a distributed search and analytics engine used to store, search and analyze large amounts of data.
+Index: Logical collection of documents.
+
+
+Shard: A partition of an index.
+
+
+Replica: A copy of a primary shard.
+
+
+Replicas provide redundancy and can help distribute search traffic.
+If a cluster becomes unhealthy, I would check cluster health, unassigned shards, disk utilization and node status.

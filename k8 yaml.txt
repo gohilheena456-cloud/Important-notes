@@ -1,0 +1,63 @@
+Kubernetes Deployment
+A Deployment is responsible for managing Pods (your application instances).
+What it does:
+•	Creates and manages ReplicaSets
+•	Ensures the desired number of Pods are running
+•	Supports rolling updates and rollbacks
+•	Handles scaling (up/down)
+•	Ensures Pods restart if they fail
+Think of Deployment as:
+“How my application should run”
+Example responsibilities of Deployment:
+•	Run 3 replicas of your app
+•	Update pods with new images (rolling update)
+•	Replace crashed pods
+Sample YAML:
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      containers:
+      - name: my-app
+        image: my-image:v1
+________________________________________
+2. Kubernetes Service
+A Service provides a stable network endpoint to access Pods.
+What it does:
+•	Gives a fixed IP and DNS name (pods may change)
+•	Distributes traffic across Pods (load balancing)
+•	Enables communication inside or outside the cluster
+•	Automatically tracks Pods using labels
+Think of Service as:
+“How to access my application”
+Service Types:
+•	ClusterIP → internal access inside cluster
+•	NodePort → exposes app on node IP and port
+•	LoadBalancer → exposes app externally (cloud LB)
+•	Headless Service → direct pod-to-pod communication
+Sample YAML:
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-app-service
+spec:
+  selector:
+    app: my-app
+  ports:
+  - port: 80
+    targetPort: 8080
+  type: ClusterIP
+________________________________________
+---
+
+

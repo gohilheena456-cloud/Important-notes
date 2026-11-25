@@ -1,0 +1,1399 @@
+# What will you learn 
+
+## Introduction to EC2:
+
+What is EC2, and why is it important?
+
+```
+- Amazon Elastic Compute Cloud (Amazon EC2) is a web service that provides secure, resizable compute capacity in the cloud.
+- Access reliable, scalable infrastructure on demand. Scale capacity within minutes with SLA commitment of 99.99% availability.
+- Provide secure compute for your applications. Security is built into the foundation of Amazon EC2 with the AWS Nitro System.
+- Optimize performance and cost with flexible options like AWS Graviton-based instances, Amazon EC2 Spot instances, and AWS Savings Plans.
+```
+
+EC2 usecases
+
+```
+Deliver secure, reliable, high-performance, and cost-effective compute infrastructure to meet demanding business needs.
+Access the on-demand infrastructure and capacity you need to run HPC applications faster and cost-effectively.
+Access environments in minutes, dynamically scale capacity as needed, and benefit from AWS’s pay-as-you-go pricing.
+Deliver the broadest choice of compute, networking (up to 400 Gbps), and storage services purpose-built to optimize price performance for ML projects
+```
+
+EC2 Instance Types
+
+Recommended to follow [this](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html) page for very detailed and updated information.
+
+General purpose
+
+```
+General Purpose instances are designed to deliver a balance of compute, memory, and network resources. They are suitable for a wide range of applications, including web servers,
+small databases, development and test environments, and more.
+```
+
+Compute optimized
+
+```
+Compute Optimized instances provide a higher ratio of compute power to memory. They excel in workloads that require high-performance processing such as batch processing, 
+scientific modeling, gaming servers, and high-performance web servers.
+```
+
+Memory optimized
+
+```
+Memory Optimized instances are designed to handle memory-intensive workloads. They are suitable for applications that require large amounts of memory, such as in-memory databases,
+real-time big data analytics, and high-performance computing.
+```
+
+Storage optimized
+
+```
+Storage Optimized instances are optimized for applications that require high, sequential read and write access to large datasets. 
+They are ideal for tasks like data warehousing, log processing, and distributed file systems.
+```
+
+Accelerated computing
+
+```
+Accelerated Computing Instances typically come with one or more types of accelerators, such as Graphics Processing Units (GPUs),
+Field Programmable Gate Arrays (FPGAs), or custom Application Specific Integrated Circuits (ASICs). 
+These accelerators offload computationally intensive tasks from the main CPU, enabling faster and more efficient processing for specific workloads.
+```
+
+![image](https://github.com/iam-veeramalla/aws-devops-zero-to-hero/assets/43399466/fc8e083c-dba5-41a6-94b9-14ebef0255c1)
+
+Instance families
+
+```
+    C – Compute
+
+    D – Dense storage
+
+    F – FPGA
+
+    G – GPU
+
+    Hpc – High performance computing
+
+    I – I/O
+
+    Inf – AWS Inferentia
+
+    M – Most scenarios
+
+    P – GPU
+
+    R – Random access memory
+
+    T – Turbo
+
+    Trn – AWS Tranium
+
+    U – Ultra-high memory
+
+    VT – Video transcoding
+
+    X – Extra-large memory
+```
+
+Additional capabilities
+
+```
+    a – AMD processors
+
+    g – AWS Graviton processors
+
+    i – Intel processors
+
+    d – Instance store volumes
+
+    n – Network and EBS optimized
+
+    e – Extra storage or memory
+
+    z – High performance
+```
+
+## EC2 Instance Basics:
+
+Understanding the concept of virtual servers and instances.
+Key components of an EC2 instance: AMI (Amazon Machine Image), instance types, and instance states.
+Differentiating between On-Demand, Reserved, and Spot instances.
+
+## Launching an EC2 Instance:
+
+- Step-by-step guide on launching an EC2 instance using the AWS Management Console.
+- Configuring instance details, such as instance type, network settings, and storage options.
+- Understanding security groups and key pairs for securing instances.
+
+## Managing EC2 Instances:
+
+- Starting, stopping, and terminating instances.
+- Monitoring instance performance and utilization.
+- Basic troubleshooting and accessing instances using SSH (Secure Shell).
+
+
+# VPC
+
+Imagine you want to set up a private, secure, and isolated area in the cloud where you can run your applications and store your data. This is where a VPC comes into play.
+
+A VPC is a virtual network that you create in the cloud. It allows you to have your own private section of the internet, just like having your own network within a larger network. Within this VPC, you can create and manage various resources, such as servers, databases, and storage.
+
+Think of it as having your own little "internet" within the bigger internet. This virtual network is completely isolated from other users' networks, so your data and applications are secure and protected.
+
+Just like a physical network, a VPC has its own set of rules and configurations. You can define the IP address range for your VPC and create smaller subnetworks within it called subnets. These subnets help you organize your resources and control how they communicate with each other.
+
+To connect your VPC to the internet or other networks, you can set up gateways or routers. These act as entry and exit points for traffic going in and out of your VPC. You can control the flow of traffic and set up security measures to protect your resources from unauthorized access.
+
+With a VPC, you have control over your network environment. You can define access rules, set up firewalls, and configure security groups to regulate who can access your resources and how they can communicate.
+
+![image](https://github.com/iam-veeramalla/aws-devops-zero-to-hero/assets/43399466/12cc10b6-724c-42c9-b07b-d8a7ce124e24)
+
+By default, when you create an AWS account, AWS will create a default VPC for you but this default VPC is just to get started with AWS. You should create VPCs for applications or projects. 
+
+## VPC components 
+
+The following features help you configure a VPC to provide the connectivity that your applications need:
+
+Virtual private clouds (VPC)
+
+    A VPC is a virtual network that closely resembles a traditional network that you'd operate in your own data center. After you create a VPC, you can add subnets.
+Subnets
+
+    A subnet is a range of IP addresses in your VPC. A subnet must reside in a single Availability Zone. After you add subnets, you can deploy AWS resources in your VPC.
+IP addressing
+
+    You can assign IP addresses, both IPv4 and IPv6, to your VPCs and subnets. You can also bring your public IPv4 and IPv6 GUA addresses to AWS and allocate them to resources in your VPC, such as EC2 instances, NAT gateways, and Network Load Balancers.
+
+Network Access Control List (NACL)
+
+    A Network Access Control List is a stateless firewall that controls inbound and outbound traffic at the subnet level. It operates at the IP address level and can allow or deny traffic based on rules that you define. NACLs provide an additional layer of network security for your VPC.
+   
+Security Group
+
+    A security group acts as a virtual firewall for instances (EC2 instances or other resources) within a VPC. It controls inbound and outbound traffic at the instance level. Security groups allow you to define rules that permit or restrict traffic based on protocols, ports, and IP addresses.  
+
+Routing
+
+    Use route tables to determine where network traffic from your subnet or gateway is directed.
+Gateways and endpoints
+
+    A gateway connects your VPC to another network. For example, use an internet gateway to connect your VPC to the internet. Use a VPC endpoint to connect to AWS services privately, without the use of an internet gateway or NAT device.
+Peering connections
+
+    Use a VPC peering connection to route traffic between the resources in two VPCs.
+Traffic Mirroring
+
+    Copy network traffic from network interfaces and send it to security and monitoring appliances for deep packet inspection.
+Transit gateways
+
+    Use a transit gateway, which acts as a central hub, to route traffic between your VPCs, VPN connections, and AWS Direct Connect connections.
+VPC Flow Logs
+
+    A flow log captures information about the IP traffic going to and from network interfaces in your VPC.
+VPN connections
+
+    Connect your VPCs to your on-premises networks using AWS Virtual Private Network (AWS VPN).
+
+
+## Resources 
+
+VPC with servers in private subnets and NAT
+
+https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html
+
+![image](https://github.com/iam-veeramalla/aws-devops-zero-to-hero/assets/43399466/89d8316e-7b70-4821-a6bf-67d1dcc4d2fb)
+
+
+Security Groups:
+    Security Groups act as virtual firewalls for Amazon EC2 instances (virtual servers) at the instance level. They control inbound and outbound traffic by allowing or denying specific protocols, ports, and IP addresses.
+    Each EC2 instance can be associated with one or more security groups, and each security group consists of inbound and outbound rules.
+    Inbound rules determine the traffic that is allowed to reach the EC2 instance, whereas outbound rules control the traffic leaving the instance.
+    Security Groups can be configured using IP addresses, CIDR blocks, security group IDs, or DNS names to specify the source or destination of the traffic.
+    They operate at the instance level and evaluate the rules before allowing traffic to reach the instance.
+    Security Groups are stateful, meaning that if an inbound rule allows traffic, the corresponding outbound traffic is automatically allowed, and vice versa.
+    Changes made to security group rules take effect immediately.
+
+Network Access Control Lists (NACLs):
+    NACLs are an additional layer of security that operates at the subnet level. They act as stateless traffic filters for inbound and outbound traffic at the subnet boundary.
+    Unlike Security Groups, NACLs are associated with subnets, and each subnet can have only one NACL. However, multiple subnets can share the same NACL.
+    NACLs consist of a numbered list of rules (numbered in ascending order) that are evaluated in order from lowest to highest.
+    Each rule in the NACL includes a rule number, protocol, rule action (allow or deny), source or destination IP address range, port range, and ICMP (Internet Control Message Protocol) type.
+    NACL rules can be configured to allow or deny specific types of traffic based on the defined criteria.
+    They are stateless, which means that if an inbound rule allows traffic, the corresponding outbound traffic must be explicitly allowed using a separate outbound rule.
+    Changes made to NACL rules may take some time to propagate to all the resources using the associated subnet.
+	
+	
+bastion host login
+
+ssh -i myproj.pem ec2-user@10.0.142.90
+pem should be available on public ec2 instance 
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+   ,     #_
+   ~\_  ####_        Amazon Linux 2023
+  ~~  \_#####\
+  ~~     \###|
+  ~~       \#/ ___   https://aws.amazon.com/linux/amazon-linux-2023
+   ~~       V~' '->
+    ~~~         /
+      ~~._.   _/
+         _/ _/
+       _/m/'
+[ec2-user@ip-10-0-142-90 ~]$ 
+
+
+# Scenario Based Interview Questions on EC2, IAM and VPC
+
+
+Q: You have been assigned to design a VPC architecture for a 2-tier application. The application needs to be highly available and scalable. 
+   How would you design the VPC architecture?
+
+A: In this scenario, I would design a VPC architecture in the following way.
+   I would create 2 subnets: public and private. The public subnet would contain the load balancers and be accessible from the internet. The private subnet would host the application servers. 
+   I would distribute the subnets across multiple Availability Zones for high availability. Additionally, I would configure auto scaling groups for the application servers.
+
+Q: Your organization has a VPC with multiple subnets. You want to restrict outbound internet access for resources in one subnet, but allow outbound internet access for resources in another subnet. How would you achieve this?
+
+A: To restrict outbound internet access for resources in one subnet, we can modify the route table associated with that subnet. In the route table, we can remove the default route (0.0.0.0/0) that points to an internet gateway. 
+   This would prevent resources in that subnet from accessing the internet. For the subnet where outbound internet access is required, we can keep the default route pointing to the internet gateway.
+
+Q: You have a VPC with a public subnet and a private subnet. Instances in the private subnet need to access the internet for software updates. How would you allow internet access for instances in the private subnet?
+
+A: To allow internet access for instances in the private subnet, we can use a NAT Gateway or a NAT instance. 
+   We would place the NAT Gateway/instance in the public subnet and configure the private subnet route table to send outbound traffic to the NAT Gateway/instance. This way, instances in the private subnet can access the internet through the NAT Gateway/instance.
+
+Q: You have launched EC2 instances in your VPC, and you want them to communicate with each other using private IP addresses. What steps would you take to enable this communication?
+
+A: By default, instances within the same VPC can communicate with each other using private IP addresses. 
+  To ensure this communication, we need to make sure that the instances are launched in the same VPC and are placed in the same subnet or subnets that are connected through a peering connection or a VPC peering link. 
+  Additionally, we should check the security groups associated with the instances to ensure that the necessary inbound and outbound rules are configured to allow communication between them.
+
+Q: You want to implement strict network access control for your VPC resources. How would you achieve this?
+
+A: To implement granular network access control for VPC resources, we can use Network Access Control Lists (ACLs). 
+  NACLs are stateless and operate at the subnet level. We can define inbound and outbound rules in the NACLs to allow or deny traffic based on source and destination IP addresses, ports, and protocols. 
+  By carefully configuring NACL rules, we can enforce fine-grained access control for traffic entering and leaving the subnets.
+
+Q: Your organization requires an isolated environment within the VPC for running sensitive workloads. How would you set up this isolated environment?
+
+A: To set up an isolated environment within the VPC, we can create a subnet with no internet gateway attached. 
+   This subnet, known as an "isolated subnet," will not have direct internet connectivity. We can place the sensitive workloads in this subnet, ensuring that they are protected from inbound and outbound internet traffic. 
+   However, if these workloads require outbound internet access, we can set up a NAT Gateway or NAT instance in a different subnet and configure the isolated subnet's route table to send outbound traffic through the NAT Gateway/instance.
+
+Q: Your application needs to access AWS services, such as S3 securely within your VPC. How would you achieve this?
+
+A: To securely access AWS services within the VPC, we can use VPC endpoints. VPC endpoints allow instances in the VPC to communicate with AWS services privately, without requiring internet gateways or NAT gateways. 
+  We can create VPC endpoints for specific AWS services, such as S3 and DynamoDB, and associate them with the VPC. 
+  This enables secure and efficient communication between the instances in the VPC and the AWS services.
+
+Q: What is the difference between NACL and Security groups ? Explain with a use case ?
+
+A: For example, I want to design a security architecture, I would use a combination of NACLs and security groups. At the subnet level, I would configure NACLs to enforce inbound and outbound traffic restrictions based on source and destination IP addresses, ports, and protocols. NACLs are stateless and can provide an additional layer of defense by filtering traffic at the subnet boundary.
+  At the instance level, I would leverage security groups to control inbound and outbound traffic. Security groups are stateful and operate at the instance level. By carefully defining security group rules, I can allow or deny specific traffic to and from the instances based on the application's security requirements.
+  By combining NACLs and security groups, I can achieve granular security controls at both the network and instance level, providing defense-in-depth for the sensitive application.
+
+Q: What is the difference between IAM users, groups, roles and policies ?
+
+A: IAM User: An IAM user is an identity within AWS that represents an individual or application needing access to AWS resources. IAM users have permanent long-term credentials, such as a username and password, or access keys (Access Key ID and Secret Access Key). IAM users can be assigned directly to IAM policies or added to IAM groups for easier management of permissions.
+   IAM Role: An IAM role is similar to an IAM user but is not associated with a specific individual. Instead, it is assumed by entities such as IAM users, applications, or services to obtain temporary security credentials. IAM roles are useful when you want to grant permissions to entities that are external to your AWS account or when you want to delegate access to AWS resources across accounts. IAM roles have policies attached to them that define the permissions granted when the role is assumed.
+   IAM Group: An IAM group is a collection of IAM users. By organizing IAM users into groups, you can manage permissions collectively. IAM groups make it easier to assign permissions to multiple users simultaneously. Users within an IAM group inherit the permissions assigned to that group. For example, you can create a "Developers" group and assign appropriate policies to grant permissions required for developers across your organization.
+   IAM Policy: An IAM policy is a document that defines permissions and access controls in AWS. IAM policies can be attached to IAM users, IAM roles, and IAM groups to define what actions can be performed on which AWS resources. IAM policies use JSON (JavaScript Object Notation) syntax to specify the permissions and can be created and managed independently of the users, roles, or groups. IAM policies consist of statements that include the actions allowed or denied, the resources on which the actions can be performed, and any additional conditions.
+
+Q: You have a private subnet in your VPC that contains a number of instances that should not have direct internet access. However, you still need to be able to securely access these instances for administrative purposes. How would you set up a bastion host to facilitate this access?
+
+A: To securely access the instances in the private subnet, you can set up a bastion host (also known as a jump host or jump box). The bastion host acts as a secure entry point to your private subnet. Here's how you can set up a bastion host:
+      Create a new EC2 instance in a public subnet, which will serve as the bastion host. Ensure that this instance has a public IP address or is associated with an Elastic IP address for persistent access.
+      Configure the security group for the bastion host to allow inbound SSH (or RDP for Windows) traffic from your IP address or a restricted range of trusted IP addresses. This limits access to the bastion host to authorized administrators only.
+      Place the instances in the private subnet and configure their security groups to allow inbound SSH (or RDP) traffic from the bastion host security group.
+      SSH (or RDP) into the bastion host using your private key or password. From the bastion host, you can then SSH (or RDP) into the instances in the private subnet using their private IP addresses.
+
+
+LB Type	Default Idle Timeout	Configurable?	Notes
+ALB	60 sec	1–4000 sec	HTTP/HTTPS only
+CLB	60 sec	1–3600 sec	HTTP/HTTPS/TCP
+NLB	No fixed timeout	❌	TCP only; use OS/app keepalive
+
+
+
+---
+
+
+how to connect vpc to external environment 
+To connect an AWS VPC to an external environment (on-premises data center, another cloud, or the Internet), there are several options depending on your use case. Here’s a detailed breakdown:
+________________________________________
+1. Connecting to the Internet
+Use Internet Gateway (IGW)
+•	Public subnets can reach the Internet.
+•	Steps:
+1.	Create an Internet Gateway in your VPC.
+2.	Attach the IGW to your VPC.
+3.	Update route tables:
+	Destination 0.0.0.0/0 → target IGW
+4.	Ensure EC2 instances have:
+	Public IP or Elastic IP
+	Security group allowing outbound/inbound traffic
+•	Example use case: public web servers
+________________________________________
+2. Connecting to On-Premises (Private) Network
+Option A: AWS Site-to-Site VPN
+•	Encrypted IPsec VPN connection over the Internet.
+•	Steps:
+1.	Create Customer Gateway (your on-prem router info)
+2.	Create Virtual Private Gateway (VGW) attached to VPC
+3.	Create VPN connection between VGW and Customer Gateway
+4.	Update route tables to send traffic to VGW
+•	Pros: Secure, quick to deploy, low cost
+•	Cons: Internet bandwidth, latency
+________________________________________
+Option B: AWS Direct Connect
+•	Dedicated private connection between your data center and AWS.
+•	Steps:
+1.	Set up a Direct Connect link at a DX location
+2.	Create Virtual Interface (VIF):
+	Private VIF → VPC
+	Public VIF → AWS public services
+3.	Connect to VPC via VGW
+•	Pros: High bandwidth, low latency, more reliable
+•	Cons: Higher cost, setup time
+________________________________________
+Option C: Transit Gateway (TGW)
+•	For connecting multiple VPCs and on-premises networks
+•	Acts as a hub for routing between networks
+•	Can integrate with VPN and Direct Connect
+________________________________________
+3. Connecting to another VPC (AWS or external cloud)
+Option A: VPC Peering
+•	Direct routing between two VPCs
+•	Private IP only, no public Internet
+•	Steps:
+1.	Request peering connection
+2.	Accept connection in peer VPC
+3.	Update route tables
+Option B: Transit Gateway
+•	Central hub for multiple VPCs and on-premises networks
+•	Easier to manage at scale
+________________________________________
+4. Connecting to external cloud via VPN
+•	Create IPsec VPN from external cloud (Azure, GCP, etc.) to VPC VGW or TGW
+•	Similar setup to Site-to-Site VPN
+________________________________________
+5. Key Components Summary
+Use case	AWS Component	Notes
+Internet access	IGW	Public subnets
+On-prem secure	VGW + Site-to-Site VPN	Encrypted, over Internet
+On-prem high BW	Direct Connect	Dedicated line
+Multi-VPC + on-prem	Transit Gateway	Hub-and-spoke model
+Another VPC	VPC Peering / TGW	Private connectivity
+________________________________________
+Use of NAT Gateway in AWS
+A NAT Gateway (Network Address Translation Gateway) allows instances in private subnets to access the Internet without exposing them to inbound Internet traffic.
+________________________________________
+1. Purpose
+•	Private EC2 instances cannot have public IPs.
+•	They need to:
+o	Download updates (yum update, apt-get update)
+o	Access external APIs
+•	NAT Gateway enables outbound Internet access while keeping the instance private.
+________________________________________
+2. How it works
+1.	Launch NAT Gateway in a public subnet.
+2.	Attach an Elastic IP to the NAT Gateway.
+3.	Update route table for the private subnet:
+4.	Destination: 0.0.0.0/0 → Target: NAT Gateway
+5.	Traffic from private instances goes to NAT Gateway → Internet → Response comes back.
+________________________________________
+3. Key Features
+Feature	Notes
+Outbound access	Allowed for private instances
+Inbound access	Not allowed from Internet (secure)
+Scalability	Managed by AWS, highly available in AZ
+Cost	Charged per hour + data processed
+________________________________________
+4. Alternatives
+Alternative	Pros	Cons
+NAT Instance	Cheaper for small workloads	Manual scaling, maintenance
+NAT Gateway	Fully managed, scalable	Costlier
+________________________________________
+5. Example Use Case
+•	You have a private database server in a private subnet.
+•	It needs software updates from the Internet.
+•	Attach NAT Gateway in the public subnet and update private subnet route table.
+•	Database stays private; only outbound traffic goes through NAT.
+
+A NAT Gateway is used to enable outbound Internet access from private subnets without exposing private instances to the Internet. It’s a security best practice for AWS VPC architecture.
+
+
+---
+
+
+how to connect mutiple vpc 
+You can connect multiple VPCs in AWS using several methods depending on your architecture, scale, and whether the VPCs are in the same account or different accounts/regions. Here’s a detailed breakdown:
+________________________________________
+1. VPC Peering
+Overview
+•	Direct private connectivity between two VPCs.
+•	Traffic stays on AWS network.
+•	Supports IPv4 and IPv6.
+Pros
+•	Simple to set up
+•	Low latency
+•	No additional cost (data transfer charges may apply)
+Cons
+•	Peer-to-peer → does not scale well for many VPCs
+•	Transitive routing not supported:
+o	If VPC A peers with B, and B peers with C, A cannot reach C through B
+Setup Steps
+1.	Create peering connection in the AWS console or CLI.
+2.	Accept peering in the peer VPC.
+3.	Update route tables to point traffic to the peer VPC CIDR via the peering connection.
+4.	Update security groups to allow traffic.
+________________________________________
+2. Transit Gateway (TGW)
+Overview
+•	Central hub connecting multiple VPCs and on-premises networks.
+•	Supports transitive routing.
+•	Scales to hundreds of VPCs.
+Pros
+•	Hub-and-spoke model → easier to manage at scale
+•	Supports VPCs across accounts and regions (with inter-region TGW peering)
+•	Can connect to VPN and Direct Connect as well
+Cons
+•	Additional cost
+•	Slightly more complex to configure initially
+Setup Steps
+1.	Create a Transit Gateway.
+2.	Attach VPCs to the TGW.
+3.	Update VPC route tables to route traffic via TGW.
+4.	Update security groups/NACLs as needed.
+________________________________________
+3. AWS PrivateLink (Interface VPC Endpoint)
+Overview
+•	Connect services in one VPC to other VPCs privately via Elastic Network Interfaces (ENIs).
+•	Typically used for service consumption, not full network connectivity.
+Pros
+•	Secure service-level access
+•	Traffic does not traverse the Internet
+Cons
+•	Not suitable for full VPC-to-VPC routing
+•	Each service needs an endpoint
+________________________________________
+4. VPN Connection (Optional)
+•	Can connect multiple VPCs over IPsec VPN, especially if peering or TGW is not feasible.
+•	Usually slower and used for hybrid connections (on-premises + VPCs).
+________________________________________
+5. Comparison Table
+Method	Transitive Routing	Scale	Cost	Use Case
+VPC Peering	❌	2–10 VPCs	Low	Simple connectivity, same or different account
+Transit Gateway	✅	100s+ VPCs	Medium	Large-scale hub-and-spoke architecture
+PrivateLink	Limited	Service-level	Medium	Expose services privately
+VPN	❌	2–10 VPCs	Medium	Hybrid cloud, temporary solution
+________________________________________
+Best Practices
+1.	Small number of VPCs (≤ 5–10): VPC Peering is simplest.
+2.	Many VPCs or multi-account: Transit Gateway is recommended.
+3.	Service-specific access: Use PrivateLink.
+4.	Hybrid cloud: Use VPN or Direct Connect + TGW.
+
+
+---
+
+
+can we share excrypted Ec2 instance data to outside through AMI
+Yes, you can share an encrypted EC2 instance AMI, but there are some important limitations and steps you need to be aware of.
+Here’s a detailed explanation:
+________________________________________
+1. Understanding AMI and Encryption
+•	An AMI (Amazon Machine Image) includes:
+o	Root volume snapshot (EBS)
+o	Launch permissions
+•	If the AMI uses EBS encryption, the snapshot is encrypted with a KMS key.
+________________________________________
+2. Sharing Encrypted AMIs
+Limitations
+1.	Same AWS account only by default
+o	Encrypted AMIs cannot be shared publicly directly.
+o	You can share with specific AWS accounts.
+2.	KMS key must allow access
+o	The KMS key policy must allow the target account to use the key.
+o	Otherwise, the recipient cannot launch the AMI.
+3.	Cross-region sharing requires copy
+o	Encrypted AMIs must be copied to the destination region.
+o	The KMS key in the destination region must allow usage.
+________________________________________
+Steps to Share Encrypted AMI
+1.	Modify KMS key policy
+{
+  "Sid": "AllowUseOfKeyInOtherAccount",
+  "Effect": "Allow",
+  "Principal": {
+    "AWS": "arn:aws:iam::<target-account-id>:root"
+  },
+  "Action": [
+    "kms:DescribeKey",
+    "kms:Decrypt",
+    "kms:ReEncrypt*",
+    "kms:GenerateDataKey*"
+  ],
+  "Resource": "*"
+}
+2.	Share the AMI
+aws ec2 modify-image-attribute \
+    --image-id ami-xxxxxxxx \
+    --launch-permission "Add=[{UserId=<target-account-id>}]"
+3.	Share the snapshots
+aws ec2 modify-snapshot-attribute \
+    --snapshot-id snap-xxxxxxxx \
+    --attribute createVolumePermission \
+    --operation-type add \
+    --user-ids <target-account-id>
+4.	Recipient can launch AMI
+•	They need access to the KMS key used for encryption.
+________________________________________
+3. Notes
+•	Public sharing: AWS does not allow encrypted AMIs to be made public.
+•	Data security: The encryption ensures that only authorized accounts can access the AMI data.
+•	Alternative: Create an unencrypted copy (if security policies allow) and share that instead.
+________________________________________
+Summary Table
+Feature	Supported?	Notes
+Share encrypted AMI to another account	✅	Must grant KMS permissions
+Make encrypted AMI public	❌	AWS does not allow this
+Cross-region	✅	Copy AMI & ensure KMS key access in target region
+
+
+---
+
+
+explain for differnet region can we share
+Yes — you can share an encrypted EC2 AMI across different AWS regions, but it requires some additional steps compared to same-region sharing. Here’s a detailed explanation:
+________________________________________
+1. Key Concepts
+•	Encrypted AMI uses an EBS snapshot encrypted with a KMS key.
+•	KMS keys are region-specific:
+o	A key in us-east-1 cannot be used in us-west-2.
+•	Therefore, you cannot directly share an encrypted AMI to another region.
+•	Instead, you must copy the AMI to the target region and manage the encryption key there.
+________________________________________
+2. Steps to Share Encrypted AMI Across Regions
+Step 1: Ensure KMS Key Access
+•	If using a custom KMS key, make sure the target AWS account has permission to use it in the destination region.
+•	If you use the default AWS managed key, AWS handles it automatically.
+________________________________________
+Step 2: Copy the Encrypted AMI
+•	Use the copy-image command:
+aws ec2 copy-image \
+    --source-region us-east-1 \
+    --source-image-id ami-xxxxxxxx \
+    --region us-west-2 \
+    --name "MyCopiedEncryptedAMI" \
+    --encrypted \
+    --kms-key-id arn:aws:kms:us-west-2:<account-id>:key/<key-id>
+Notes:
+•	--encrypted ensures the copy remains encrypted.
+•	--kms-key-id specifies the key in the destination region.
+•	The copy process creates a new snapshot in the destination region.
+________________________________________
+Step 3: Share the Copied AMI with Another Account
+•	Once the AMI is copied to the target region, you can share it with a specific AWS account:
+aws ec2 modify-image-attribute \
+    --image-id ami-xxxxxxxx \
+    --region us-west-2 \
+    --launch-permission "Add=[{UserId=<target-account-id>}]"
+•	Also, share the underlying snapshot:
+aws ec2 modify-snapshot-attribute \
+    --snapshot-id snap-xxxxxxxx \
+    --region us-west-2 \
+    --attribute createVolumePermission \
+    --operation-type add \
+    --user-ids <target-account-id>
+________________________________________
+Step 4: Recipient Launches the AMI
+•	The target account can now launch the AMI in the destination region.
+•	They must have permissions to use the KMS key in that region.
+________________________________________
+3. Important Notes
+Item	Notes
+Encrypted AMI	Cannot be shared publicly across regions
+KMS key	Must exist in target region; permissions must allow target account
+Default key	AWS handles automatically if using AWS-managed keys
+Data transfer	Copying across regions incurs inter-region data transfer charges
+________________________________________
+4. Summary
+1.	Encrypted AMIs are region-specific due to KMS.
+2.	To share to another region:
+o	Copy the AMI to the destination region.
+o	Use an encryption key in the destination region.
+o	Grant launch permission to the target account.
+3.	The recipient can launch the AMI only if they have KMS key access.
+
+
+---
+
+
+AMI used cases in AWS
+In AWS, an AMI (Amazon Machine Image) is a template used to create EC2 instances. Below are the most common and practical AMI use cases, especially relevant for real-world cloud and DevOps work.
+________________________________________
+🔹 Key Use Cases of AMI in AWS
+1️⃣ Launching EC2 Instances
+•	AMI provides:
+o	Operating system (Amazon Linux, Ubuntu, Windows, etc.)
+o	Preinstalled software
+o	Configuration settings
+•	Used every time you launch an EC2 instance.
+📌 Example: Launch 100 EC2 instances from the same AMI for consistency.
+________________________________________
+2️⃣ Golden Image / Standardized Environment
+•	Create a custom AMI with:
+o	Security patches
+o	Monitoring agents
+o	Company-required software
+•	Ensures all instances are identical and compliant.
+📌 Used in enterprises to meet security and audit requirements.
+________________________________________
+3️⃣ Auto Scaling
+•	Auto Scaling Groups use AMIs to:
+o	Automatically launch instances during traffic spikes
+o	Replace unhealthy instances
+📌 AMI ensures every new instance has the same configuration.
+________________________________________
+4️⃣ Backup and Disaster Recovery
+•	Create AMI from a running EC2 instance
+•	Can relaunch instance if:
+o	Instance fails
+o	Data is corrupted
+o	Region outage (with AMI copy)
+📌 Faster recovery compared to manual rebuild.
+________________________________________
+5️⃣ Application Deployment
+•	Bake application + dependencies into an AMI
+•	Faster deployments (no install at launch time)
+📌 Common in CI/CD pipelines (immutable infrastructure).
+________________________________________
+6️⃣ Cross-Region & Cross-Account Sharing
+•	Copy AMIs:
+o	Between regions
+o	Across AWS accounts
+📌 Used for multi-region deployments and disaster recovery.
+________________________________________
+7️⃣ Security & Hardening
+•	Create hardened AMIs with:
+o	CIS benchmarks
+o	Custom firewall rules
+o	Disabled unnecessary services
+📌 Reduces attack surface.
+________________________________________
+8️⃣ Testing & Staging Environments
+•	Clone production environment using same AMI
+•	Ensures environment parity
+📌 Prevents “works on my machine” issues.
+________________________________________
+9️⃣ Marketplace AMIs
+•	Use AMIs from AWS Marketplace:
+o	Databases
+o	Web servers
+o	Security tools
+📌 Saves setup time and speeds deployment.
+________________________________________
+🔟 Cost & Performance Optimization
+•	Preinstalled software reduces:
+o	Boot time
+o	Configuration time
+📌 Ideal for high-traffic and latency-sensitive workloads.
+________________________________________
+Summary Table
+Use Case	Benefit
+EC2 launch	Quick instance creation
+Golden image	Consistency & compliance
+Auto Scaling	Reliable scaling
+Backup & DR	Fast recovery
+CI/CD	Immutable infrastructure
+Cross-region	High availability
+Security	Hardened systems
+Testing	Environment parity
+
+
+---
+
+
+how to check current process running in linux
+To check currently running processes in Linux, here are the most commonly used commands, from basic to advanced.
+________________________________________
+1️⃣ ps – Snapshot of current processes
+🔹 Show all running processes
+ps -ef
+or
+ps aux
+Key columns:
+•	PID – Process ID
+•	USER – Owner
+•	%CPU / %MEM – Resource usage
+•	CMD – Command
+________________________________________
+2️⃣ top – Real-time process monitoring
+top
+Useful keys inside top:
+•	P → sort by CPU
+•	M → sort by memory
+•	k → kill process
+•	q → quit
+________________________________________
+3️⃣ htop – User-friendly (if installed)
+htop
+Install if missing:
+sudo apt install htop      # Ubuntu/Debian
+sudo yum install htop      # RHEL/CentOS
+________________________________________
+4️⃣ pstree – Process hierarchy
+pstree
+With PIDs:
+pstree -p
+________________________________________
+5️⃣ pgrep – Find process by name
+pgrep nginx
+With full details:
+ps -ef | grep nginx
+________________________________________
+6️⃣ watch – Monitor repeatedly
+watch -n 2 "ps -ef | grep java"
+________________________________________
+7️⃣ Processes by a specific user
+ps -u username
+________________________________________
+8️⃣ Check a specific PID
+ps -p 1234
+________________________________________
+Quick Summary
+Purpose	Command
+All processes	ps -ef
+Real-time view	top
+Friendly UI	htop
+Tree view	pstree
+Search process	pgrep
+User-specific	ps -u user
+
+
+--
+can we increase disk data for the ec2 instance without down time
+Yes, in most cases you can increase disk size for an EC2 instance without downtime, but it depends on the volume type and OS steps.
+Below is the clear interview-ready explanation 👇
+________________________________________
+When can you increase disk without downtime?
+✔ EBS volumes (most common)
+•	gp2 / gp3 / io1 / io2 volumes support online resize
+•	EC2 instance can stay running
+--
+
+can you encrypt ec2 disk data without down time
+Short answer (interview-ready):
+➡️ Directly encrypting an existing unencrypted EBS volume without downtime is NOT possible.
+But you can achieve encryption with near-zero or minimal downtime using the supported AWS method.
+
+
+----
+
+What is AWS?
+AWS (Amazon Web Services) is a cloud platform that provides on-demand computing resources like servers, storage, databases, networking, and more on a pay-as-you-go basis.
+________________________________________
+2️⃣ What are the main AWS services?
+•	EC2 – Virtual servers
+•	S3 – Object storage
+•	RDS – Managed databases
+•	VPC – Networking
+•	IAM – Identity & access management
+•	CloudWatch – Monitoring
+________________________________________
+3️⃣ What is an EC2 instance?
+An EC2 instance is a virtual server in AWS used to run applications.
+________________________________________
+4️⃣ What is an AMI?
+An AMI (Amazon Machine Image) is a template that contains OS, software, and configuration used to launch EC2 instances.
+________________________________________
+5️⃣ What is S3?
+Amazon S3 is object storage used to store and retrieve any amount of data with high durability (99.999999999%).
+________________________________________
+6️⃣ What is IAM?
+IAM controls access to AWS resources using users, roles, policies, and groups.
+________________________________________
+🔹 AWS Intermediate Interview Questions & Answers
+7️⃣ Difference between Security Group and NACL?
+Security Group	NACL
+Instance level	Subnet level
+Stateful	Stateless
+Allow rules only	Allow + deny rules
+________________________________________
+8️⃣ What is Auto Scaling?
+Auto Scaling automatically increases or decreases EC2 instances based on traffic or load.
+________________________________________
+9️⃣ What is Load Balancer?
+A Load Balancer distributes incoming traffic across multiple EC2 instances for high availability.
+Types:
+•	ALB
+•	NLB
+•	Classic LB
+________________________________________
+🔟 Difference between EBS and S3?
+EBS	S3
+Block storage	Object storage
+Attached to EC2	Independent
+Used for OS	Used for backups
+________________________________________
+1️⃣1️⃣ What is VPC?
+A VPC (Virtual Private Cloud) is a logically isolated network in AWS where you launch resources.
+________________________________________
+1️⃣2️⃣ Public vs Private Subnet?
+•	Public subnet → Has Internet Gateway
+•	Private subnet → No direct internet access
+________________________________________
+1️⃣3️⃣ What is an Elastic IP?
+A static IPv4 address that can be attached to an EC2 instance.
+________________________________________
+1️⃣4️⃣ What is CloudWatch?
+Used to monitor metrics, logs, and set alarms for AWS resources.
+________________________________________
+🔹 AWS Advanced Interview Questions & Answers
+1️⃣5️⃣ What is High Availability in AWS?
+Using multiple Availability Zones to ensure applications stay online during failures.
+________________________________________
+1️⃣6️⃣ What is Disaster Recovery?
+Strategies to recover systems after failure:
+•	Backup & Restore
+•	Pilot Light
+•	Warm Standby
+•	Multi-site
+________________________________________
+1️⃣7️⃣ Difference between Role and User?
+•	User → Human access
+•	Role → Used by AWS services (EC2, Lambda)
+________________________________________
+1️⃣8️⃣ What is Route 53?
+AWS DNS service used for domain registration, routing, and health checks.
+________________________________________
+1️⃣9️⃣ What is NAT Gateway?
+Allows private subnet instances to access the internet without inbound access.
+________________________________________
+2️⃣0️⃣ What is Lambda?
+AWS Lambda runs code without managing servers (serverless).
+________________________________________
+🔹 Scenario-Based Interview Questions
+2️⃣1️⃣ How do you host a highly available website?
+•	EC2 in multiple AZs
+•	Load Balancer
+•	Auto Scaling
+•	S3 for static content
+•	Route 53
+________________________________________
+2️⃣2️⃣ How do you secure AWS resources?
+•	IAM least privilege
+•	Security Groups
+•	NACLs
+•	Encryption
+•	MFA
+________________________________________
+2️⃣3️⃣ How do you reduce AWS costs?
+•	Right-size EC2
+•	Use Reserved Instances
+•	Auto Scaling
+•	S3 lifecycle policies
+________________________________________
+⭐ One-Line Interview Tip
+AWS provides scalable, secure, and cost-effective cloud services using a global infrastructure.
+
+AWS interview questions for 4 years experience
+Below are AWS interview questions & answers tailored for ~4 years of experience.
+These focus on architecture, security, networking, cost optimization, and real-world scenarios—exactly what interviewers expect at this level.
+________________________________________
+🔹 Core AWS Architecture (4 Yrs Experience)
+1️⃣ How do you design a highly available application in AWS?
+
+•	Deploy EC2 instances across multiple AZs
+•	Use Application Load Balancer
+•	Enable Auto Scaling
+•	Store static content in S3
+•	Use RDS Multi-AZ
+•	Route traffic using Route 53
+________________________________________
+2️⃣ Difference between Multi-AZ and Multi-Region?
+Multi-AZ	Multi-Region
+Within one region	Across regions
+High availability	Disaster recovery
+Low latency	Higher latency
+________________________________________
+3️⃣ When do you use ALB vs NLB?
+•	ALB → HTTP/HTTPS, path-based routing
+•	NLB → TCP/UDP, high performance, static IP
+________________________________________
+4️⃣ Explain Auto Scaling lifecycle.
+•	Launch instance
+•	Attach to Load Balancer
+•	Health checks
+•	Scale in/out
+•	Termination
+________________________________________
+🔹 AWS Networking (Very Important)
+5️⃣ What happens when you launch an EC2 in a public subnet?
+•	Gets private IP
+•	Can get public IP
+•	Route table points to Internet Gateway
+•	Security Group allows inbound traffic
+________________________________________
+6️⃣ Difference between NAT Gateway and NAT Instance?
+NAT Gateway	NAT Instance
+Managed	Self-managed
+Highly available	Single point of failure
+Auto scaling	Manual scaling
+________________________________________
+7️⃣ How does VPC peering work?
+Allows private communication between VPCs using private IPs.
+No transitive routing allowed.
+________________________________________
+________________________________________
+🔹 IAM & Security (High Weightage)
+8️⃣ What is IAM role and why is it preferred?
+•	Provides temporary credentials
+•	No hard-coded keys
+•	Used by EC2, Lambda, ECS
+________________________________________
+9️⃣ How do you secure S3?
+•	Bucket policy
+•	Block public access
+•	Enable encryption
+•	Versioning
+•	MFA delete
+________________________________________
+🔟 Security Group vs NACL (Interview Favorite)
+•	SG → Stateful, instance-level
+•	NACL → Stateless, subnet-level
+________________________________________
+🔹 Storage & Database
+1️⃣1️⃣ Difference between EBS, EFS, and S3?
+Service	Use Case
+EBS	EC2 OS & apps
+EFS	Shared file system
+S3	Object storage
+________________________________________
+1️⃣2️⃣ How do you back up EC2 instances?
+•	AMIs
+•	EBS snapshots
+•	AWS Backup
+________________________________________
+1️⃣3️⃣ RDS vs DynamoDB?
+•	RDS → Relational, SQL
+•	DynamoDB → NoSQL, serverless, high scale
+________________________________________
+🔹 Monitoring, Logging & Troubleshooting
+1️⃣4️⃣ How do you monitor AWS resources?
+•	CloudWatch metrics
+•	CloudWatch alarms
+•	CloudWatch logs
+•	CloudTrail for auditing
+________________________________________
+1️⃣5️⃣ What is CloudTrail?
+Records API calls for security and compliance.
+________________________________________
+1️⃣6️⃣ EC2 is not reachable — how do you troubleshoot?
+1.	Check Security Group
+2.	Check NACL
+3.	Route table
+4.	Instance status checks
+5.	Key pair & disk space
+________________________________________
+🔹 Cost Optimization (Must Know)
+1️⃣7️⃣ How do you reduce AWS costs?
+•	Right-size instances
+•	Use Reserved Instances / Savings Plans
+•	Auto Scaling
+•	S3 lifecycle policies
+•	Spot instances
+
+
+--
+
+What is Infrastructure as Code?
+Using tools like CloudFormation / Terraform to provision AWS resources.
+________________________________________
+1️⃣9️⃣ What is immutable infrastructure?
+Replacing servers instead of modifying them using AMIs.
+________________________________________
+2️⃣0️⃣ CI/CD in AWS?
+•	CodeCommit
+•	CodeBuild
+•	CodeDeploy
+•	CodePipeline
+________________________________________
+🔹 Scenario-Based Questions (Very Common)
+2️⃣1️⃣ How do you host a static website?
+•	S3
+•	CloudFront
+•	Route 53
+________________________________________
+2️⃣2️⃣ How do you migrate on-prem apps to AWS?
+•	Rehost (Lift & Shift)
+•	Re-platform
+•	Refactor
+________________________________________
+2️⃣3️⃣ How do you handle disaster recovery?
+•	Multi-AZ
+•	Cross-region backups
+•	AMI copy
+•	RDS snapshots
+
+
+--
+6️⃣ ECR – Have you worked on it?
+Yes.
+Amazon Elastic Container Registry
+Used for:
+•	Storing Docker images
+•	Integrated with ECS / EKS
+Steps:
+1.	Build Docker image
+2.	Tag image
+3.	Push to ECR
+4.	ECS pulls image during deployment
+
+
+--
+
+ Why ELB is needed?
+Elastic Load Balancing
+Purpose:
+•	Distributes traffic across multiple EC2 instances
+•	High availability
+•	Health checks
+•	SSL termination
+Without ELB:
+•	Single point of failure
+s
+
+--
+
+14️⃣ How to access private subnet instance?
+Options:
+1.	Bastion Host (Jump Server)
+2.	VPN
+3.	AWS SSM (Session Manager)
+Best modern way:
+Use AWS Systems Manager Session Manager (no SSH key needed).
+
+
+--
+6️⃣ What type of application deployed on EC2?
+•	Java Spring Boot app
+•	Node.js app
+•	Nginx reverse proxy
+•	Dockerized microservices
+
+
+--
+
+How do you decide EC2 type? Example t2.micro?
+Amazon EC2
+I check:
+1.	Application requirement (CPU, RAM)
+2.	Traffic expectation
+3.	Benchmark testing
+4.	Cost optimization
+5.	Burst vs steady workload
+Example:
+•	Low traffic → t2.micro
+•	Production high load → m5.large or c5.large
+________________________________________
+18️⃣ Have you created VPC?
+Yes.
+Steps:
+1.	Create VPC (CIDR block)
+2.	Create Public & Private Subnets
+3.	Attach IGW
+4.	Create NAT Gateway
+5.	Configure Route Tables
+6.	Security Groups
+7.	NACL
+________________________________________
+19️⃣ Have you created ECS / EKS?
+ECS:
+Amazon ECS
+Steps:
+
+1.	Create cluster
+2.	Create task definition
+3.	Attach IAM role
+4.	Create service
+5.	Attach ALB
+6.	Auto Scaling config
+________________________________________
+EKS:
+Amazon EKS
+Steps:
+1.	Create cluster
+2.	Create worker nodes
+3.	Configure kubectl
+4.	Deploy YAML
+5.	Service + Ingress
+
+In AWS, **ALB** and **NLB** are both types of Elastic Load Balancers provided by entity["company","Amazon Web Services","cloud computing company"] under the entity["product","Elastic Load Balancing","aws service"] service.
+
+They serve different purposes depending on your application needs.
+
+---
+
+# 1️⃣ What is ALB (Application Load Balancer)?
+
+entity["product","Application Load Balancer","aws load balancer type"] operates at **Layer 7 (Application Layer)** of the OSI model.
+
+It understands **HTTP and HTTPS traffic** and can make routing decisions based on:
+
+- URL path (`/api`, `/images`)
+- Hostname (`app.example.com`)
+- HTTP headers
+- Query strings
+
+---
+
+## When to Use ALB
+
+Use ALB when:
+
+- You are running **web applications**
+- You need **path-based routing**
+- You need **host-based routing**
+- You are using **microservices architecture**
+- You want **WebSocket support**
+- You need **integration with Kubernetes (EKS)**
+- You need authentication (OIDC, Cognito)
+- You want HTTP → HTTPS redirection
+
+---
+
+## 🔹 ALB Example
+
+Imagine you have:
+
+- `example.com/api` → API servers
+- `example.com/images` → Image servers
+- `example.com/admin` → Admin app
+
+ALB can route traffic like this:
+
+| Request | Target Group |
+|----------|--------------|
+| `/api/*` | API EC2 instances |
+| `/images/*` | Image EC2 instances |
+| `/admin/*` | Admin servers |
+
+This is called **content-based routing**.
+
+---
+
+## 🔹 Real-World Example
+
+E-commerce website:
+
+- Frontend service
+- Payment service
+- Order service
+- Authentication service
+
+ALB routes traffic to different microservices based on URL paths.
+
+---
+
+## 🔹 ALB Supports
+
+- HTTP
+- HTTPS
+- WebSockets
+- gRPC
+- WAF integration
+- Sticky sessions (via cookies)
+
+---
+
+# 2️⃣ What is NLB (Network Load Balancer)?
+
+entity["product","Network Load Balancer","aws load balancer type"] operates at **Layer 4 (Transport Layer)**.
+
+It handles:
+
+- TCP
+- UDP
+- TLS
+
+It does NOT understand HTTP paths or headers.
+
+It just forwards traffic based on:
+
+- IP address
+- Port number
+
+---
+
+## When to Use NLB
+
+Use NLB when:
+
+- You need **extreme performance**
+- You need **very low latency**
+- You handle **millions of requests per second**
+- You use **non-HTTP protocols**
+- You need **static IP addresses**
+- You need to preserve client IP
+- You are running **real-time systems**
+- You use TCP/UDP applications
+
+---
+
+## 🔹 NLB Example
+
+Imagine you run:
+
+- A gaming server (UDP)
+- A financial trading app (TCP)
+- A custom TCP protocol
+- VoIP system
+
+NLB can forward traffic directly to backend servers without inspecting HTTP.
+
+---
+
+## 🔹 Real-World Example
+
+High-frequency trading platform:
+
+- Needs microsecond latency
+- Uses raw TCP connections
+- Cannot tolerate overhead of Layer 7 inspection
+
+NLB is best choice.
+
+---
+
+# 🔥 ALB vs NLB — Detailed Comparison
+
+| Feature | ALB | NLB |
+|----------|------|------|
+| OSI Layer | Layer 7 | Layer 4 |
+| Protocols | HTTP, HTTPS, WebSocket, gRPC | TCP, UDP, TLS |
+| Path-based routing | Yes | ❌ No |
+| Host-based routing | Yes | ❌ No |
+| Static IP | ❌ No | Yes |
+| Performance | High | Ultra High |
+| Latency | Low | Ultra Low |
+| Best For | Web apps, microservices | Gaming, IoT, TCP apps |
+| WAF support | Yes | ❌ No |
+| SSL termination | Yes | Yes (TLS pass-through or termination) |
+| Preserve Client IP | No (by default uses X-Forwarded-For) | Yes (native) |
+
+---
+
+# 🧠 Architecture-Level Decision Guide
+
+## 👉 Choose ALB If:
+
+- You're building:
+  - SaaS app
+  - REST APIs
+  - Microservices
+  - Kubernetes workloads
+- You need smart routing rules
+- You need WAF
+- You need authentication at load balancer
+
+## 👉 Choose NLB If:
+
+- You’re building:
+  - Gaming backend
+  - IoT platform
+  - TCP-based system
+  - VoIP
+  - Financial systems
+- You need static IP
+- You need extreme throughput
+- You need to preserve client IP
+
+---
+
+# 🔥 Advanced AWS Scenario Comparison
+
+### Scenario 1: Microservices on ECS
+
+Use ALB  
+Why? You can route `/user` → User Service, `/orders` → Order Service.
+
+---
+
+### Scenario 2: Kubernetes on EKS
+
+Use ALB  
+Integrated with Ingress Controller.
+
+---
+
+### Scenario 3: MQTT IoT Platform
+
+Use NLB  
+Because MQTT runs over TCP.
+
+---
+
+### Scenario 4: Real-time multiplayer game
+
+Use NLB  
+Because UDP + low latency required.
+
+---
+
+# 💡 Can You Use Both Together?
+
+Yes!
+
+Example architecture:
+
+```
+CloudFront
+    ↓
+ALB (Web traffic)
+    ↓
+Microservices
+
+NLB (TCP traffic)
+    ↓
+Gaming / Real-time servers
+```
+
+Many large systems use both.
+
+---
+
+# 🚀 Simple Rule to Remember
+
+If it’s **HTTP/HTTPS and needs smart routing → ALB**
+
+If it’s **TCP/UDP and needs performance → NLB**
+
+---
+
+If you'd like, I can also explain:
+
+- ALB vs NLB vs Classic Load Balancer  
+- Pricing differences  
+- Interview-focused explanation  
+- Architecture diagram explanation  
+- Real production case study  
+
+
+
+--
+
+RDS
+
+admin
+abcd123456
+how to connect database with container creation on ec2
+docker run --rm -p 80:3000 -e DB_HOST="database-1.c9ki0coq6mb2.ap-south-1.rds.amazonaws.com" -e DB_USER="admin" -e DB_PASSWORD="" -d philippaul/node-mysql-app:02
+how to logged in to data base
+
+docker run -it --rm mysql:8.0 mysql -h database-1.c9ki0coq6mb2.ap-south-1.rds.amazonaws.com -u admin -p
+
+ec2 snaps

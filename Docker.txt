@@ -1,0 +1,461 @@
+Q) Multi-Stage Dockerfile Example
+
+######################################
+FROM golang:1.21-bullseye AS builder
+WORKDIR /app
+COPY main.go .
+FROM ubuntu:22.04
+WORKDIR /usr/bin
+COPY --from=builder /app/hello-ubuntu-app .
+ENTRYPOINT ["/usr/bin/hello-ubuntu-app"]
+
+##################################
+
+docker build -t <name> .
+---------------------------------------------------------------------
+
+RUN command
+- During image build
+- To build the image layer by executing commands (e.g., install packages, compile code).
+
+CMD command
+- During container runtime.
+- To define the default command that is executed when the container starts
+
+ENTRYPOINT command
+- During container runtime.
+- To define the primary executable that will always run when the container starts.
+
+COPY command
+- Only copies files and directories as-is.
+- Does not support downloading files from remote URLs.
+
+ADD command 
+- Copies files, just like COPY.
+- Can download files directly from a URL and copy them to the image.
+
+-------------------------------------------------------------------------------------------
+
+Q) Docker Architecture and Components
+
+Docker Daemon (dockerd): The background service running on the host that manages images, containers, networks, and volumes.
+
+Docker Client: The primary way users interact with Docker (via the docker command). It uses the REST API to communicate with the Docker Daemon.
+
+Docker Registry: A storage and distribution system for Docker images (e.g., Docker Hub, AWS ECR).
+
+Containers vs. VMs: Know the key difference: Containers share the host OS kernel and are lightweight, while VMs virtualize the entire hardware stack, including the OS kernel.
+
+------------------------------------------------------------------------------------------------------------------------------
+
+Q) Docker Compose is a tool used to define and run multi-container Docker applications. Instead of running each service separately with complex docker run commands, you use a single configuration file—usually named docker-compose.yaml—to manage the entire application stack.
+example: 
+##################################################
+version: '3.8'
+services:
+  web:
+    build: .                 # Build from the local Dockerfile
+    ports:
+      - "80:8000"            # Map host port 80 to container port 8000
+    depends_on:
+      - db                   # Ensure the database starts before the web app
+
+  db:
+    image: postgres:15-alpine # Use an official PostgreSQL image
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Mount a persistent volume
+
+volumes:
+  postgres_data:
+###################################################
+
+docker compose up
+docker compose down
+docker compose build  (Builds or rebuilds services defined in the YAML file. This is useful if you've made changes to a service's Dockerfile. )
+docker compose ps   (Lists all running containers)
+docker compose logs
+docker compose exec
+docker compose restart
+
+-----------------------------------------------------------------------------------------------------------------------------
+Q1. Containerization vs. Virtualization.
+A: Containers share the host OS kernel and are lightweight/fast to start. VMs virtualize the entire hardware stack and run a full, separate guest OS instance via a hypervisor.
+
+Q2. Difference between CMD and ENTRYPOINT.
+A: ENTRYPOINT defines the main executable that always runs when the container starts. CMD provides the default arguments to that ENTRYPOINT. CMD is easily overridden by docker run arguments; ENTRYPOINT is not.
+
+Q3. Explain Multi-Stage Builds.
+A: A multi-stage build uses two or more FROM instructions. The first stages contain heavy build tools (compilers, SDKs). The final stage copies only the minimal, compiled artifact from the earlier stages, drastically reducing the final image size and attack surface.
+
+Q4. Difference between COPY and ADD.
+A: COPY is the standard and preferred command; it only moves local files as-is. ADD has two extra features: it can fetch files from a remote URL, and it automatically extracts compressed local archives (e.g., .tar.gz).
+
+Q5. What are Docker Images and Layers?
+A: A Docker Image is a read-only template containing the application and its dependencies. It is built from a Dockerfile. An Image is composed of stacked Layers, where each instruction (RUN, COPY) in the Dockerfile creates a new read-only layer.
+
+Q6. How to map a port? Why is it necessary?
+A: You use the -p or --publish flag in docker run (e.g., -p 8080:80). It's necessary because containers use private, internal IP addresses and their internal ports are not exposed externally without explicit host port mapping.
+
+Q7. How do you handle persistent data storage?
+A: The standard method is using Volumes. Volumes are directories managed by Docker, stored outside the container's writable layer, and persist even if the container is stopped or deleted.
+
+Q8. What does the docker exec command do?
+A: docker exec runs a new command inside an already running container (e.g., docker exec -it <container_id> /bin/bash to open a shell for debugging).
+
+Q9. What is Docker Compose?
+A: Docker Compose is a tool for defining and running multi-container Docker applications using a single YAML file (docker-compose.yaml). It simplifies networking, volume, and service definitions for local development environments.
+
+Q10. What is the Docker Daemon (dockerd)?
+A: The Docker Daemon is the background service running on the host operating system. It listens for Docker API requests and manages all Docker objects: images, containers, volumes, and networks.
+
+In Docker, -itd is a combination of three command-line flags:
+
+
+bash
+docker run -itd nginx
+Each letter has a different meaning:
+
+
+-i
+Interactive
+Keeps STDIN (standard input) open
+
+-t
+TTY
+Allocates a terminal (pseudo-TTY)
+
+-d
+Detached
+Runs the container in the background
+
+
+1. -i (Interactive)
+The -i flag keeps the container's standard input open.
+
+Example:
+bash
+docker run -i ubuntu
+What happens?
+Docker starts an Ubuntu container.
+It keeps the input stream open.
+You can provide input to the container.
+It is useful when you want to interact with a running process through standard input.
+
+2. -t (TTY – Terminal)
+The -t flag allocates a pseudo-terminal inside the container.
+Example:
+
+
+bash
+docker run -it ubuntu bash
+What happens?
+Docker starts an Ubuntu container.
+It creates a terminal.
+You get a shell where you can execute Linux commands.
+For example:
+bash
+root@container:/# ls
+root@container:/# pwd
+root@container:/# whoami
+Here, -it together gives you an interactive terminal.
+
+3. -d (Detached mode)
+The -d flag runs the container in the background.
+Example:
+bash
+docker run -d nginx
+What happens?
+Docker starts the Nginx container.
+The container runs in the background.
+Your terminal is free to execute other commands.
+Docker returns the container ID.
+
+4. What happens when we combine -itd?
+Example:
+bash
+docker run -itd ubuntu
+This means:
+-i: Keep standard input open.
+-t: Allocate a terminal.
+-d: Run in the background.
+Container runs in background
+You get a container with an interactive terminal allocated, but Docker does not attach your current terminal to it.
+
+5. Practical example
+Let's understand with actual commands.
+Step 1: Create a container
+bash
+docker run -itd --name myubuntu ubuntu
+Step 2: Check running containers
+bash
+docker ps
+You should see myubuntu in the running containers list.
+Step 3: Enter the running container
+bash
+docker exec -it myubuntu bash
+Now you are inside the Ubuntu container.
+Step 4: Execute Linux commands
+bash
+pwd
+ls
+whoami
+cat /etc/os-release
+Step 5: Exit the container
+bash
+exit
+You return to your Windows terminal. The container continues running because it was started in detached mode.
+
+6. Difference between Docker flags
+Command
+Behaviour
+docker run ubuntu
+Runs attached without interactive terminal allocation
+docker run -i ubuntu
+Keeps input open
+docker run -t ubuntu
+Allocates a terminal
+docker run -it ubuntu bash
+Opens an interactive terminal
+docker run -d ubuntu
+Runs in background (may exit immediately if its process finishes)
+docker run -itd ubuntu
+Runs in background with interactive input and TTY allocated
+
+
+Q: Why do we use docker run -itd instead of just docker run -d?
+Answer:
+
+We use -itd when we want to run a container in the background while keeping its standard input open and allocating a terminal. This is useful when we later want to enter the container and interact with its shell.
+
+Remember this simple trick:
+
+-i
+
+Input
+Keeps input open.
+-t
+
+Terminal
+Creates a terminal.
+-d
+
+Background
+Runs in detached mode.
+
+
+How do you manage Docker images for multiple environments?
+"I maintain different Dockerfile configurations or use ARG variables for environment-specific parameters. Images are tagged properly (e.g., app:dev, app:prod) and pushed to a secure container registry (like Amazon ECR). I use environment variables or mounted secrets for runtime configs, ensuring that the same image behaves differently based on the target environment."
+
+What security practices do you follow when managing Docker containers?
+•	Use minimal base images (e.g., alpine)
+•	Regularly scan images for vulnerabilities (using tools like Trivy or Clair)
+•	Avoid running containers as root
+•	Keep images updated and signed
+•	Restrict container-to-host access with proper network/volume isolation
+•	Use Docker secrets for managing credentials
+
+---
+
+Docker file
+FROM docker-repo-iot.jio.com:5000/ubuntutest12
+
+# LABEL about the custom image
+LABEL maintainer="admin@howtoforge.com"
+LABEL version="0.1"
+LABEL description="This is a custom Docker Image for PHP-FPM and Nginx."
+
+RUN echo 'we are running some # of cool things'
+RUN echo hello \
+world
+
+WORKDIR /home
+COPY new2.txt /home
+
+ENV abc=hello
+
+#ENTRYPOINT ["/bin/bash", "-c", "echo hello"]
+EXPOSE 80
+RUN mkdir /myvol
+VOLUME /myvol
+USER root
+ARG user1
+SHELL ["sleep", "infinity"]
+Docker compose
+
+version: "3.9"
+
+services:
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+    depends_on:
+      - app
+    restart: always
+
+  app:
+    build: ./app
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/mydatabase
+    volumes:
+      - ./app:/usr/src/app
+    depends_on:
+      - db
+    restart: always
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=mydatabase
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    restart: always
+
+volumes:
+  db_data:
+docker multi stage
+
+# -----------------------------
+# Stage 1 — Build the frontend
+# -----------------------------
+FROM node:20 AS builder
+
+WORKDIR /app
+
+# Copy dependency files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy all source files
+COPY . .
+
+# Build the production version
+RUN npm run build
+
+
+# -----------------------------
+# Stage 2 — Run the app
+# -----------------------------
+FROM nginx:stable-alpine
+
+# Copy build output from the previous stage
+COPY --from=builder /app/build /usr/share/nginx/html
+
+# Expose port 80 for the web server
+EXPOSE 80
+
+# Start Nginx
+CMD ["nginx", "-g", "daemon off;"]
+
+
+----
+
+
+What is Docker Swarm?
+Docker Swarm is Docker’s native clustering tool. It turns multiple Docker hosts into a single virtual cluster.
+________________________________________
+🖥️ Example Setup
+Node Type	Hostname	IP Address
+Manager	manager1	192.168.1.10
+Worker	worker1	192.168.1.11
+Worker	worker2	192.168.1.12
+________________________________________
+STEP 1 — Install Docker (If Not Installed)
+On all nodes:
+Ubuntu/Debian:
+sudo apt update
+sudo apt install docker.io -y
+RHEL/CentOS:
+sudo yum install docker -y
+Start Docker:
+sudo systemctl start docker
+sudo systemctl enable docker
+Verify:
+docker --version
+________________________________________
+STEP 2 — Initialize Swarm (On Manager Node)
+Login to your manager node.
+Run:
+docker swarm init --advertise-addr 192.168.1.10
+Replace 192.168.1.10 with your manager's IP.
+You will see output like:
+Swarm initialized: current node is now a manager.
+
+To add a worker to this swarm, run:
+
+docker swarm join --token SWMTKN-1-xxxxx 192.168.1.10:2377
+👉 Copy this join command.
+________________________________________
+STEP 3 — Join Worker Nodes
+Go to each worker node and run the join command:
+docker swarm join --token SWMTKN-1-xxxxx 192.168.1.10:2377
+You should see:
+This node joined a swarm as a worker.
+________________________________________
+STEP 4 — Verify Swarm Cluster
+On the manager node:
+docker node ls
+Example output:
+ID     HOSTNAME   STATUS   AVAILABILITY   MANAGER STATUS
+xxxx   manager1   Ready    Active         Leader
+yyyy   worker1    Ready    Active
+zzzz   worker2    Ready    Active
+________________________________________
+STEP 5 — Create a Service in Swarm
+Let’s deploy nginx as an example:
+docker service create --name web --replicas 3 -p 8080:80 nginx
+This:
+•	Creates service named web
+•	Runs 3 containers
+•	Exposes port 8080
+Check services:
+docker service ls
+Check tasks:
+docker service ps web
+________________________________________
+STEP 6 — Scale the Service
+Increase replicas:
+docker service scale web=5
+________________________________________
+STEP 7 — Test Load Balancing
+Access from browser:
+http://192.168.1.10:8080
+Swarm automatically load balances across replicas.
+________________________________________
+🔁 Important Swarm Commands
+View nodes
+docker node ls
+Inspect node
+docker node inspect <node-id>
+Remove worker
+docker node rm <node-id>
+Leave swarm (worker)
+docker swarm leave
+Force manager leave
+docker swarm leave --force
+________________________________________
+👑 Add Another Manager (High Availability)
+On manager:
+docker swarm join-token manager
+Run the provided command on another node.
+________________________________________
+🌐 Networking Ports Required
+Make sure these ports are open between nodes:
+Port	Purpose
+2377	Cluster management
+7946 TCP/UDP	Node communication
+4789 UDP	Overlay network
+________________________________________
+🧠 How Swarm Works Internally
+•	Manager nodes handle cluster state
+•	Worker nodes run containers
+•	Raft consensus maintains cluster consistency
+•	Built-in load balancing
+•	Overlay networking

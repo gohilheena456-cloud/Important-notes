@@ -1,0 +1,563 @@
+Migration flow:
+
+On-premises physical/virtual servers.
+Establish VPN or Direct Connect to AWS.
+Configure AWS VPC and subnets.
+Configure AWS MGN for server replication.
+Replicate server disks to AWS.
+Launch EC2 test instances.
+Perform application and connectivity testing.
+Schedule production cutover.
+Update DNS and routing.
+Monitor AWS workloads and decommission old servers after successful validation.
+AWS recommends testing migrated servers before production cutover. 
+AWS Prescriptive Guidance
+
+
+Requirements for On-Premises to AWS Migration
+AWS infrastructure requirements
+AWS account and appropriate IAM permissions
+VPC (Virtual Private Cloud)
+Public and private subnets
+Internet Gateway and NAT Gateway
+Route tables
+Security Groups and Network ACLs
+EC2 instances for application servers
+EBS volumes for server storage
+S3 for object storage
+RDS or other database services, if required
+On-premises connectivity
+Site-to-Site VPN or AWS Direct Connect
+Firewall configuration
+IP address planning
+DNS configuration
+Routing between on-premises and AWS
+Required ports and protocols
+Security requirements
+IAM users, roles and policies
+MFA
+Encryption at rest and in transit
+AWS KMS
+AWS CloudTrail
+AWS Security Hub and GuardDuty, as needed
+Monitoring and backup
+Amazon CloudWatch
+AWS Backup
+CloudWatch alarms
+Log monitoring
+Disaster recovery plan
+
+
+Steps to migrate an on-premises microservices architecture to AWS
+Migrating an existing on-premises application to AWS in a microservices architecture requires a structured approach covering assessment, architecture design, infrastructure setup, application modernization, migration, testing, deployment, and production operations.
+
+The recommended approach is to migrate in phases rather than moving all microservices at once. This reduces downtime, operational risk, and business disruption.
+
+1. Overall migration roadmap
+
+On-premises to AWS migration lifecycle
+1   Assessment and discovery
+Identify existing applications, microservices, databases, dependencies, and infrastructure.
+2   AWS target architecture design
+Select AWS services, networking, security, compute, databases, and integration patterns.
+3   AWS landing zone setup
+Configure AWS accounts, VPC, IAM, networking, security, and governance.
+4   CI/CD and DevOps setup
+Configure source control, build pipelines, container registry, and deployment automation.
+5   Microservices containerization
+Dockerize services and externalize configurations and secrets.
+6   Database migration
+Migrate databases and validate data consistency.
+7  Application migration
+Deploy microservices incrementally into AWS.
+8  Integration and testing
+Perform functional, performance, security, and end-to-end testing.
+9  Production cutover
+Shift traffic from on-premises to AWS using a controlled approach.
+10 Monitoring and optimization
+Implement observability, scaling, cost optimization, and disaster recovery.
+
+
+2. Phase 1 – On-premises application assessment
+First, understand the existing architecture.
+Collect the following information:
+Area
+What needs to be identified
+Applications---All existing microservices
+Technology---Java, Spring Boot, .NET, Node.js, etc.
+Infrastructure===Physical servers, VMs, CPU, RAM
+Database--Oracle, SQL Server, PostgreSQL, MySQL
+Integration---REST APIs, Kafka, RabbitMQ
+Storage===File systems, shared storage
+Security---Authentication, authorization, certificates
+Networking===IP addresses, DNS, firewall rules
+Dependencies---Service-to-service communication
+
+Important activities:
+Identify dependencies between microservices.
+Identify services that share databases.
+Identify external system integrations.
+Understand application traffic and peak loads.
+Identify batch jobs and scheduled processes.
+Identify services that require low latency.
+Deliverable: Current-state architecture diagram and application dependency matrix.
+
+
+3. Phase 2 – Design the AWS target architecture
+Select the AWS services based on your microservices requirements.
+Recommended AWS architecture
+Lowering customer acquisition cost with Moneythor on AWS | AWS Partner Network (APN) Blog
+ 
+Architecture layer
+AWS service
+Purpose
+
+
+DNS
+Route 53
+Domain management
+
+CDN
+CloudFront
+Content delivery
+
+API management
+API Gateway
+API routing and management
+
+Load balancing
+ALB / NLB
+Traffic distribution
+
+Container platform
+EKS / ECS
+Run microservices
+
+Container registry
+ECR
+Store Docker images
+
+Compute
+EC2
+Underlying compute
+
+Database
+RDS / Aurora
+Relational databases
+
+NoSQL
+DynamoDB
+NoSQL data
+
+Messaging
+SQS / SNS
+Asynchronous communication
+
+Event streaming
+MSK
+Kafka-based messaging
+
+Cache
+ElastiCache
+Redis caching
+
+File storage
+S3
+Object and file storage
+
+Secrets
+Secrets Manager
+Store credentials
+
+Configuration
+Systems Manager
+Configuration management
+
+Monitoring
+CloudWatch
+Logs and metrics
+
+Tracing
+X-Ray / OpenTelemetry
+Distributed tracing
+
+Security
+IAM / KMS / WAF
+Access and data protection
+
+Important architecture decision:
+For microservices, you can select:
+Amazon EKS: Best when you need Kubernetes, container orchestration flexibility, and advanced deployment strategies.
+Amazon ECS: Good when you want simpler AWS-native container orchestration.
+AWS Lambda: Suitable for event-driven or serverless microservices.
+
+Do not automatically choose EKS just because the application uses microservices.
+
+3. Phase 3 – Set up AWS landing zone
+Before migrating applications, establish a secure AWS foundation.
+Infrastructure activities
+Create AWS organization and multiple accounts.
+Configure AWS Control Tower for account governance.
+Create VPCs for Dev, QA, UAT, and Production.
+Configure public and private subnets across multiple Availability Zones.
+Configure Internet Gateway and NAT Gateway.
+Establish VPN or AWS Direct Connect between on-premises and AWS.
+Configure Route 53 and DNS resolution.
+Configure security groups and network ACLs.
+Configure IAM roles and policies.
+Enable centralized CloudTrail and CloudWatch logging.
+Configure AWS KMS encryption.
+Configure backup and disaster recovery.
+Example AWS network architecture
+AWS Landing Zone Accelerator — When Multi-Account Governance Gets Real | Portfolio
+ 
+Recommended environment separation:
+Environment
+Purpose
+AWS Dev
+Development and integration
+AWS QA
+Functional and regression testing
+AWS UAT
+Business acceptance testing
+AWS Pre-Prod
+Production-like validation
+AWS Production
+Live business applications
+AWS Shared Services
+Logging, security, networking, CI/CD
+Important: Establish connectivity between on-premises and AWS before migration. This is required when applications communicate across both environments during the transition.
+
+
+4. Phase 4 – Prepare DevOps and CI/CD pipelines
+Set up automated build and deployment pipelines.
+Recommended tools
+Activity
+Tool
+Source code
+GitHub / GitLab / Bitbucket
+Build
+Maven / Gradle
+CI/CD
+Jenkins / GitHub Actions / AWS CodePipeline
+Containerization
+Docker
+Container registry
+Amazon ECR
+Orchestration
+EKS / ECS
+Infrastructure as Code
+Terraform / CloudFormation
+Configuration management
+Ansible
+Security scanning
+SonarQube / Trivy
+Monitoring
+Prometheus / Grafana / CloudWatch
+CI/CD workflow
+Developer commits code
+GitHub / GitLab
+CI pipeline
+Build, unit tests, code quality, security scan
+Docker image creation
+Build and tag container image
+Amazon ECR
+Store container images
+CD deployment
+Deploy to EKS / ECS
+Application running in AWS
+Health checks and monitoring
+
+5. Phase 5 – Containerize existing microservices
+If your existing microservices are running on on-premises VMs or physical servers, prepare them for AWS deployment.
+For each microservice:
+Create a Dockerfile.
+Build the Docker image.
+Remove environment-specific configurations from the code.
+Externalize database connection strings.
+Store passwords and API keys in AWS Secrets Manager.
+Configure environment variables.
+Configure application health-check endpoints.
+Configure centralized logging.
+Test the container locally.
+Push the image to Amazon ECR.
+Example:
+dockerfile
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY target/customer-service.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+For Spring Boot microservices, make sure you configure:
+Application profiles (dev, QA, UAT, prod).
+Externalized configuration.
+Service discovery.
+API Gateway or ingress routing.
+Distributed tracing.
+Resilience and retry mechanisms.
+Circuit breakers and timeouts.
+Important microservices consideration: Avoid migrating all services into containers without reviewing their dependencies and communication patterns.
+
+
+6. Phase 6 – Database migration
+Database migration is one of the most critical activities.
+Example:
+On-premises database
+AWS target
+Oracle
+Amazon RDS Oracle / Aurora PostgreSQL after conversion
+SQL Server
+Amazon RDS SQL Server
+PostgreSQL
+Amazon RDS PostgreSQL
+MySQL
+Amazon RDS MySQL / Aurora MySQL
+MongoDB
+Amazon DocumentDB, after compatibility assessment
+Cassandra
+Amazon Keyspaces, after compatibility assessment
+Database migration steps
+Analyze the existing database schema.
+Identify database size and dependencies.
+Check compatibility with AWS database services.
+Decide whether schema conversion is required.
+Create target databases.
+Configure network connectivity.
+Perform initial data migration using AWS DMS or native database tools.
+Enable ongoing replication where supported.
+Validate data consistency.
+Perform final synchronization during cutover.
+Switch application database connections.
+Keep rollback options available.
+Migrieren Sie eine lokale Microsoft SQL Server-Datenbank zu Amazon RDS for SQL Server - AWS Prescriptive Guidance
+ 
+Important microservices design recommendation: Each microservice should ideally own its data and database schema. Avoid creating new shared database dependencies during modernization.
+7. Phase 7 – Migrate microservices to AWS
+Now start migrating the microservices.
+Use an incremental migration strategy.
+For example, suppose your current on-premises architecture has:
+Microservice
+Responsibility
+Customer Service
+Customer information
+Order Service
+Order processing
+Payment Service
+Payment processing
+Inventory Service
+Stock management
+Notification Service
+Email/SMS
+Authentication Service
+User authentication
+Recommended migration order
+Authentication service.
+Customer service.
+Inventory service.
+Order service.
+Payment service.
+Notification service.
+The actual order must follow the dependency assessment. For example, a service should not be migrated before its required database, messaging, and dependent integrations are ready.
+Example hybrid migration architecture
+The Microservices Dilemma: Centralized API vs. Direct Database Access | by Naresh Waswani | Medium
+ 
+During migration:
+Some microservices continue running on-premises.
+Some microservices run in AWS EKS or ECS.
+Both environments communicate through private connectivity.
+API traffic is routed to the appropriate environment.
+Databases are migrated or synchronized according to the migration plan.
+
+
+
+This is called a hybrid cloud architecture.
+8. Phase 8 – Integration and testing
+Once services are deployed, validate the entire application.
+Testing type
+Activities
+Unit testing
+Individual service testing
+Integration testing
+Service-to-service communication
+API testing
+API Gateway and REST endpoints
+Database testing
+Data integrity and consistency
+Performance testing
+Load and stress testing
+Security testing
+IAM, vulnerabilities, encryption
+Regression testing
+Existing business functionality
+Resilience testing
+Failure recovery and availability
+DR testing
+Backup and disaster recovery
+Pay special attention to:
+Network latency between services.
+Database connectivity.
+Kafka/RabbitMQ connectivity.
+Authentication and authorization.
+Timeout and retry configuration.
+Transaction consistency across microservices.
+
+
+9. Phase 9 – Production cutover
+After testing is successful, migrate production traffic.
+Recommended cutover steps:
+Finalize production migration plan.
+Take database backup.
+Synchronize remaining data.
+Verify all AWS microservices are healthy.
+Configure production DNS and routing.
+Shift traffic gradually to AWS.
+Monitor application errors and latency.
+Validate business transactions.
+Keep rollback procedures ready.
+Decommission on-premises services only after business sign-off and the agreed retention period.
+You can use blue-green deployment or canary deployment to reduce production risk.
+
+
+10. Phase 10 – Monitoring and production support
+After go-live, implement operational monitoring.
+Requirement
+AWS solution
+Application logs
+CloudWatch Logs
+Infrastructure metrics
+CloudWatch
+Distributed tracing
+AWS X-Ray / OpenTelemetry
+Container monitoring
+Container Insights
+Kubernetes monitoring
+Prometheus / Grafana
+Security monitoring
+GuardDuty / Security Hub
+Audit
+CloudTrail
+Backup
+AWS Backup
+Disaster recovery
+Multi-AZ / Cross-region strategy
+Cost optimization
+AWS Cost Explorer
+Define operational KPIs:
+Application availability.
+API response time.
+Error rate.
+CPU and memory utilization.
+Container restart count.
+Database performance.
+Message queue backlog.
+Deployment success rate.
+
+11. Recommended migration strategy
+There are six common migration strategies (often called the 6 Rs).
+Strategy
+Meaning
+When to use
+Rehost
+Move existing application to EC2
+Minimal changes
+Replatform
+Move to managed AWS services
+Limited modernization
+Refactor
+Modify application architecture
+Full microservices modernization
+Repurchase
+Replace with SaaS product
+Existing product is obsolete
+Retire
+Remove unused applications
+No business requirement
+Retain
+Keep on-premises
+Not ready for migration
+For an existing microservices application, I recommend a combination of Replatform + Refactor, depending on the individual service.
+AWS recommends assessing, mobilizing, and then migrating and modernizing workloads rather than treating migration as a single infrastructure activity. 
+AWS Prescriptive Guidance
++1
+12. Example project implementation timeline
+This is an indicative timeline for a medium-sized application, not a fixed AWS migration duration.
+Phase
+Estimated duration
+Assessment and discovery
+2 weeks
+AWS architecture design
+2 weeks
+AWS landing zone
+2–3 weeks
+DevOps and CI/CD setup
+2 weeks
+Containerization
+2–4 weeks
+Database migration
+2–3 weeks
+Microservices migration
+3–6 weeks
+Integration and performance testing
+2–3 weeks
+Production cutover
+1 week
+Monitoring and stabilization
+2 weeks
+13. Final architecture – Recommended technology stack
+Provision EKS
+ 
+For a typical Java Spring Boot microservices application:
+Component
+Recommended technology
+Microservices
+Java Spring Boot
+Containerization
+Docker
+Orchestration
+Amazon EKS
+API management
+Amazon API Gateway
+Load balancing
+Application Load Balancer
+Service communication
+REST / gRPC
+Messaging
+Amazon MSK / SQS
+Database
+Amazon RDS / Aurora
+Cache
+ElastiCache Redis
+CI/CD
+Jenkins / GitHub Actions
+Infrastructure automation
+Terraform
+Container registry
+Amazon ECR
+Secrets
+AWS Secrets Manager
+Monitoring
+CloudWatch + Prometheus + Grafana
+Tracing
+OpenTelemetry + X-Ray
+14. Important migration deliverables
+Your project should produce these documents and implementation artifacts:
+Current-state architecture diagram.
+Target AWS architecture diagram.
+Application and microservices inventory.
+Application dependency matrix.
+AWS network architecture.
+Security architecture and IAM matrix.
+Database migration strategy.
+CI/CD pipeline design.
+Docker and Kubernetes deployment manifests.
+Migration wave plan.
+Test strategy and test results.
+Production cutover plan.
+Rollback plan.
+Disaster recovery plan.
+Production support runbook.
+15. Official AWS reference material
+AWS migration strategy – Assess, Mobilize, Migrate 
+AWS application migration guidance 
+AWS guide to decomposing applications into microservices 
+On-premises to AWS migration checklist 

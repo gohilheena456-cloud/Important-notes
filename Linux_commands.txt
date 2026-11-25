@@ -1,0 +1,668 @@
+---------#GS-----------Linux commands------------#SG-----------------------
+
+1) mkdir <name_of_folder> ----->used to create new directory
+2) chmod 777 <name_of_folder>  ----> used to provide permissions
+3) useradd <user_name eg:non-root> --------> to add user 
+4) chown <user_name eg:non-root>:<user_name eg:non-root> <name_of_folder> ----> change user for directory
+5) passwd <name of folder>  ------------> change password of user
+6) ssh name_of_user@<server_ip> --------------->login_into_server_using_created_user
+7) touch <name of file with extension>  --------------> create new file
+8) date  -------------> to check current date
+9) cal ------------->calender
+10) vi <file_name> ---------------> to edit inside file
+11) pwd  -------------> used to check present working directory
+12) df -h --------> used to check disk of server
+13) mv <complete path with file name(source)> <destination>  ----------> move file from one path to another
+14) cp <complete path with file name(source)> <destination>   ---------> copy file from one path to another
+15) stat <file_name> --------->it shows details of the file
+16) sort <file_name> -----------> short alphabetically inside file
+17) head -n 3 <file_name> -------------> displays first 3 lines of file
+18) tail -n 3 <file_name> -------------> displays last 3 lines of file
+19) alias  a='command u want to create shortcut' ---------->create shortcuts of long commands
+20) whoami  -----------> check the user
+21) ls -----------> list short 
+22) ll ------------> list long
+23) cd  --------> change directory
+24) what is <docker>  ---------> one line information
+25)clear /ctl+L ----------> to clear screen
+26) id  ----------->uid=1008(MSD) gid=1009(MSD) groups=1009(MSD)
+27) --help ---------------> it will show additional parameters related to that command
+28) rm <file_name> -----------> remove file
+29) rmdir <name of directoy> ----------> remove directory
+30) cat <file_name> ----------> is used to display the information in the file
+31) free -h ------------> to check free cpu,ram and disk 
+32) userdel <user name> -------------> delete user by firing command through root user
+
+
+
+Q1. How do you check the running processes and system load?
+A: Use top or htop for real-time, dynamic monitoring of CPU, memory, and running processes. Use ps aux to view a static snapshot of all processes.
+
+Q2. How do you check if a service is running and restart it?
+A: Use systemctl status <service_name> to check the status. Use systemctl restart <service_name> to restart it. (Also acceptable: older service <service_name> status/restart).
+
+Q3. How do you monitor logs in real-time?
+A: Use the command tail -f /var/log/application.log (or relevant path). The -f flag stands for "follow," which streams the newest lines written to the file as they occur.
+
+Q4. What is the difference between df and du?
+A: df -h (disk filesystem) shows the disk usage of the mounted filesystems (partitions). du -sh /path/ (disk usage) shows the disk usage of a specific directory or file. -h makes the output human-readable.
+
+Q5. Explain the importance of file permissions (CHMOD).
+A: File permissions (read r=4, write w=2, execute x=1) control which User, Group, and Others can interact with a file. Permissions like 755 mean User has all access (4+2+1=7), and Group/Others have read/execute (4+1=5).
+
+Q6. How do you find which process is listening on a specific port?
+A: Use the command sudo lsof -i :<port_number> or sudo netstat -tulnp | grep :<port_number>. This is essential for troubleshooting "address already in use" errors.
+
+Q7. What is an INODE?
+A: An INODE (Index Node) is a data structure on a Linux filesystem that stores metadata about a file or directory (owner, permissions, size, creation time, disk block locations). When you run out of inodes, you cannot create new files, even if disk space is available.
+
+Q8. What is a "soft link" (symlink)?
+A: A soft link (created with ln -s) is an alias or shortcut to a file or directory. It points to the original file's pathname. If the original file is deleted, the soft link breaks and points to nothing.
+
+Q9. How do you find a specific file or command on the system?
+A: Use find /path -name 'filename.txt' to search for files. Use which <command_name> (e.g., which java or which docker) to find the full executable path of a command.
+
+Q10. What is the difference between apt and yum / dnf?
+A: They are both package managers. apt is used by Debian-based distributions (Ubuntu). yum or the newer dnf is used by RedHat-based distributions (CentOS/RHEL). They handle installing, upgrading, and removing software packages.
+
+
+
+RUN
+•	Executes a command at build time (when you build the image with docker build).
+•	The results are baked into the image as a new layer.
+•	Used for installing packages, creating files, changing configuration, etc.
+•	Does not run when the container starts — only during image creation.
+ENTRYPOINT
+•	Defines the default executable that runs when the container starts (runtime).
+•	You can think of it as the “main command” of the container.
+•	Used for containers that act like executables — e.g., nginx, python, etc.
+
+
+ 3. Key Conceptual Difference
+Aspect	RUN	ENTRYPOINT
+When it runs	During image build	During container startup
+Purpose	Configure image, install software, prepare environment	Define container’s main process
+Effect	Creates new image layer	Defines runtime behavior
+Example command	RUN apt-get install nginx	ENTRYPOINT ["nginx", "-g", "daemon off;"]
+
+Adding CMD
+Often, you’ll see ENTRYPOINT used with CMD — they complement each other.
+ENTRYPOINT ["python"]
+CMD ["app.py"]
+Running:
+docker run mypython
+→ executes python app.py
+Running:
+docker run mypython script.py
+→ executes python script.py
+So:
+•	ENTRYPOINT = fixed command
+•	CMD = default arguments (can be overridden)
+
+
+Command	      When It Runs  Common Use
+RUN        	Build time	    Install software, modify filesystem
+ENTRYPOINT	Run time	    Define main container process
+CMD	       Run time	         Default arguments to ENTRYPOINT
+
+--
+can we use cpu command for check disk
+Short  No — CPU commands cannot be used to check disks.
+CPU and disk are different system components, and each has its own set of commands.
+________________________________________
+What you can use to check disks (Linux)
+Disk usage
+df -h
+Shows filesystem space usage.
+du -sh /path
+Shows disk usage of a directory.
+________________________________________
+Disk devices & partitions
+lsblk
+fdisk -l
+________________________________________
+Disk performance / health
+iostat
+iotop
+smartctl -a /dev/xvda
+(SMART health info — if supported)
+________________________________________
+What CPU commands are for
+CPU usage / info
+top
+htop
+mpstat
+lscpu
+These do not provide disk information.
+________________________________________
+Why people get confused
+Some commands show both CPU and disk I/O:
+top
+→ shows CPU usage and I/O wait (wa)
+vmstat
+→ shows CPU, memory, and disk I/O together
+⚠️ But these are system performance monitors, not disk check tools.
+________________________________________
+Summary
+Task	Use CPU
+ command?	Correct command
+Check disk space	❌	df -h
+Check disk I/O	❌	iostat, iotop
+Check disk health	❌	smartctl
+Check CPU usage	✅	top, mpstat
+________________________________________
+
+
+
+can we use ip config command to check ip on linux
+No — ipconfig is not used on Linux.
+ipconfig is a Windows-only command.
+________________________________________
+Correct Linux commands to check IP address
+Recommended (modern)
+ip addr
+or
+ip a
+To show only IPs:
+ip -br addr
+________________________________________
+Older (still works on many systems)
+ifconfig
+⚠️ Not installed by default on many modern Linux distros.
+________________________________________
+Check specific interface
+ip addr show eth0
+________________________________________
+Public IP (from internet)
+curl ifconfig.me
+or
+curl ipinfo.io/ip
+________________________________________
+❌ Commands that do NOT work on Linux
+ipconfig   # Windows only
+________________________________________
+Command comparison
+OS	Command
+Windows	ipconfig
+Linux	ip addr
+Linux (legacy)	ifconfig
+________________________________________
+Quick tip
+If you ever forget:
+•	Windows → ipconfig
+•	Linux → ip
+
+can we use ps command to check current process or all process
+Yes 👍 — the ps command can be used to check both current processes and all processes, depending on the options you use.
+________________________________________
+🔹 Common ps usages
+1. Current user’s processes (basic)
+ps
+Shows processes running in the current terminal.
+________________________________________
+2. All processes (most common)
+ps -ef
+or
+ps aux
+Both show all running processes, just in different formats.
+________________________________________
+3. Process tree (parent/child view)
+ps -ef --forest
+or
+ps auxf
+________________________________________
+4. Processes for a specific user
+ps -u username
+________________________________________
+5. Find a specific process
+ps -ef | grep nginx
+________________________________________
+🔹 ps option meanings
+ps -ef (UNIX style)
+•	-e → all processes
+•	-f → full format
+ps aux (BSD style)
+•	a → all users
+•	u → user-oriented format
+•	x → include processes without a terminal
+________________________________________
+Summary
+Command	What it shows
+ps	Current terminal processes
+ps -ef	All system processes
+ps aux	All system processes
+ps -u user	User-specific processes
+________________________________________
+Pro tip
+For live monitoring, use:
+top
+or
+htop
+
+---
+
+do we need to disable root for linux server through ssh
+Yes — it is strongly recommended to disable root login over SSH on Linux servers.
+This is a security best practice, not a strict requirement.
+________________________________________
+Why disable root SSH access?
+1.	Prevents brute-force attacks
+o	Attackers always target the root user first
+2.	Enforces accountability
+o	Users log in with their own accounts
+o	Actions are traceable via sudo
+3.	Reduces blast radius
+o	Compromised user ≠ full system takeover
+4.	Compliance requirement
+o	CIS, ISO 27001, SOC2 recommend it
+________________________________________
+How to disable root SSH login
+Edit SSH config:
+sudo vi /etc/ssh/sshd_config
+Set:
+PermitRootLogin no
+Reload SSH:
+sudo systemctl reload sshd
+
+
+Before disabling root:
+1.	Create a normal user
+2.	Add user to sudoers:
+usermod -aG wheel username   # RHEL/CentOS/Amazon Linux
+usermod -aG sudo username    # Ubuntu/Debian
+3.	Confirm SSH login works for that user
+
+mutiple open files in linux will lead to disk utilization full
+Short  Not directly.
+Having multiple open files in Linux does NOT by itself make disk utilization full, but it can indirectly cause disk space issues in certain situations.
+________________________________________
+How open files normally work
+•	Opening a file does not consume disk space
+•	Disk space is consumed only when data is written
+•	You can have thousands of open files with no disk usage increase
+________________________________________
+⚠️ When multiple open files can cause disk to fill up
+1. Deleted but still open files (most common issue)
+•	A file is deleted, but a process is still using it
+•	Linux keeps the disk space until the process closes the file
+•	Disk looks full, but file is invisible
+Check with:
+lsof | grep deleted
+🔴 Very common with:
+•	Log files
+•	Java applications
+•	Databases
+Fix:
+systemctl restart service_name
+(or restart the process)
+________________________________________
+2. Applications writing to many files
+•	If applications are actively writing data
+•	Disk fills because of actual writes, not open files
+Check:
+du -sh /path
+________________________________________
+3. Too many file descriptors (FD limit)
+•	Hitting ulimit -n
+•	Causes app failures, not disk full
+Check:
+ulimit -n
+________________________________________
+4. Temporary files not cleaned
+•	Apps open many temp files in /tmp
+•	Disk fills due to leftover files
+Check:
+df -h /tmp
+________________________________________
+What does NOT cause disk full
+❌ Just opening files
+❌ High number of file descriptors
+❌ File reads only
+________________________________________
+Quick troubleshooting checklist
+df -h              # Disk usage
+du -sh /*          # Directory usage
+lsof | grep deleted # Hidden disk usage
+________________________________________
+Summary
+Scenario	Disk full?
+Many open files (no writes)	❌ No
+Deleted but open files	Yes
+Heavy logging / writes	Yes
+FD limit exceeded	❌ No (app error)
+
+If you’re seeing disk full but can’t find large files, tell me:
+•	Output of df -h
+•	Filesystem type
+•	Application running
+
+
+--
+
+
+
+how to check current process running in linux
+To check currently running processes in Linux, here are the most commonly used commands, from basic to advanced.
+________________________________________
+1️⃣ ps – Snapshot of current processes
+🔹 Show all running processes
+ps -ef
+or
+ps aux
+Key columns:
+•	PID – Process ID
+•	USER – Owner
+•	%CPU / %MEM – Resource usage
+•	CMD – Command
+________________________________________
+2️⃣ top – Real-time process monitoring
+top
+Useful keys inside top:
+•	P → sort by CPU
+•	M → sort by memory
+•	k → kill process
+•	q → quit
+________________________________________
+3️⃣ htop – User-friendly (if installed)
+htop
+Install if missing:
+sudo apt install htop      # Ubuntu/Debian
+sudo yum install htop      # RHEL/CentOS
+________________________________________
+4️⃣ pstree – Process hierarchy
+pstree
+With PIDs:
+pstree -p
+________________________________________
+5️⃣ pgrep – Find process by name
+pgrep nginx
+With full details:
+ps -ef | grep nginx
+________________________________________
+6️⃣ watch – Monitor repeatedly
+watch -n 2 "ps -ef | grep java"
+________________________________________
+7️⃣ Processes by a specific user
+ps -u username
+________________________________________
+8️⃣ Check a specific PID
+ps -p 1234
+________________________________________
+Quick Summary
+Purpose	Command
+All processes	ps -ef
+Real-time view	top
+Friendly UI	htop
+Tree view	pstree
+Search process	pgrep
+User-specific	ps -u user
+
+
+--
+New server – how to check RAM & CPU?
+Linux commands:
+free -h          # RAM usage
+top              # CPU usage live
+htop             # Better view
+lscpu            # CPU details
+nproc            # Number of cores
+cat /proc/cpuinfo
+Disk:
+df -h
+________________________________________
+4️⃣ Too many open files error – how to debug & resolve?
+Error:
+Too many open files
+Step 1: Check limit
+ulimit -n
+Step 2: Check open files
+lsof | wc -l
+lsof -u username
+Step 3: Increase limit
+Temporary:
+ulimit -n 65535
+Permanent:
+Edit:
+/etc/security/limits.conf
+Add:
+* soft nofile 65535
+* hard nofile 65535
+Restart service.
+Also check application file descriptor leak.
+________________________________________
+5️⃣ Auto Scaling – what monitors instance?
+Between instance and Auto Scaling, the key component is:
+👉 CloudWatch
+Specifically:
+Amazon CloudWatch
+It monitors:
+•	CPU
+•	Memory (via custom metrics)
+•	Network
+•	Custom metrics
+Auto Scaling triggers based on CloudWatch Alarms.
+________________________________________
+Disk showing 300% full – how to debug?
+First:
+df -h
+Check large files:
+du -sh /*
+Check logs:
+/var/log
+Check deleted files still open:
+lsof | grep deleted
+Clear:
+•	Old logs
+•	Rotate logs
+•	Remove temp files
+If inode issue:
+df -i
+
+
+----
+
+Part 2: Linux and Networking
+16. Explain the Linux boot process.
+
+The Linux boot process follows these steps:
+BIOS/UEFI initializes hardware.
+
+
+Bootloader such as GRUB loads the Linux kernel.
+
+
+Kernel initializes hardware and memory.
+
+
+Initramfs loads required drivers and filesystem components.
+
+
+Kernel starts systemd.
+
+
+Systemd starts required services and targets.
+
+
+The system becomes available to users.
+
+
+17. How do you troubleshoot high CPU and memory utilization?
+
+First, I identify whether the issue is CPU, memory or a specific process.
+Commands:
+top
+htop
+free -m
+ps aux --sort=-%cpu | head
+ps aux --sort=-%mem | head
+vmstat 1
+For CPU, I identify the process consuming maximum resources.
+For memory, I check available memory, swap usage and possible memory leaks.
+Then I investigate application logs and take corrective action.
+18. Difference between top, ps, free, vmstat and iostat?
+Command
+Purpose
+top
+Real-time process and resource usage
+ps
+Process information
+free
+Memory utilization
+vmstat
+CPU, memory, processes and system activity
+iostat
+CPU and disk I/O statistics
+
+19. How do you check which process is listening on a port?
+
+I use:
+ss -tulnp
+Or:
+lsof -i :8080
+These commands help identify which process is listening on a particular port.
+
+20. Explain DNS resolution.
+
+DNS translates a domain name into an IP address.
+For example, when a user accesses google.com, the system checks its local cache and configured DNS resolver. The resolver performs the required DNS lookup and returns the IP address.
+Commands:
+nslookup google.com
+dig google.com
+
+21. Difference between TCP and UDP?
+TCP
+UDP
+Connection-oriented
+Connectionless
+Reliable delivery
+No delivery guarantee
+Maintains sequence
+No sequence guarantee
+More overhead
+Less overhead
+HTTP/HTTPS, SSH
+DNS, streaming, VoIP
+22. Explain TCP three-way handshake.
+
+TCP establishes a connection using three steps:
+SYN: Client requests a connection.
+SYN-ACK: Server acknowledges the request.
+ACK: Client acknowledges the server.
+
+
+After these steps, the TCP connection is established.
+
+23. How do you troubleshoot port connectivity?
+
+First, I check whether the service is running and listening on the expected port.
+ss -tulnp
+Then I test connectivity:
+nc -zv server-ip 8080
+telnet server-ip 8080
+curl -v http://server-ip:8080
+If connectivity fails, I check:
+Firewall rules.
+Security groups.
+Network ACLs.
+Routing.
+Application configuration.
+Load balancer settings.
+
+
+24. Difference between curl, telnet, nc and ping?
+curl: Tests HTTP/HTTPS requests and API responses.
+telnet: Tests TCP connectivity to a port.
+nc: Tests network connectivity and transfers data.
+ping: Tests ICMP reachability and round-trip time.
+
+
+25. What happens when disk utilization reaches 100%?
+
+When disk utilization reaches 100%, applications may fail to write files, logs cannot be generated, databases may stop functioning and services can become unavailable.
+I would investigate:
+df -h
+du -sh /*
+du -ah /var/log | sort -rh | head
+Then identify large files, rotated logs, temporary files and unused data.
+I would clean up only safe, unnecessary files and increase storage if required.
+
+26. How do you troubleshoot SSL certificate issues?
+
+I check:
+Certificate expiration.
+Certificate chain.
+Domain name mismatch.
+CA trust.
+Server certificate configuration.
+TLS version compatibility.
+
+
+Command:
+openssl s_client -connect example.com:443 \
+-servername example.com
+This helps inspect the certificate chain and TLS handshake.
+
+27. What is MTU?
+
+MTU stands for Maximum Transmission Unit. It defines the maximum packet size that can be transmitted over a network interface without fragmentation.
+For example, standard Ethernet MTU is generally 1500 bytes.
+An MTU mismatch can cause packet fragmentation or dropped packets, resulting in connectivity issues, especially in VPN or overlay networks.
+
+
+
+
+how to check current process running in linux
+To check currently running processes in Linux, here are the most commonly used commands, from basic to advanced.
+________________________________________
+1️⃣ ps – Snapshot of current processes
+🔹 Show all running processes
+ps -ef
+or
+ps aux
+Key columns:
+•	PID – Process ID
+•	USER – Owner
+•	%CPU / %MEM – Resource usage
+•	CMD – Command
+________________________________________
+2️⃣ top – Real-time process monitoring
+top
+Useful keys inside top:
+•	P → sort by CPU
+•	M → sort by memory
+•	k → kill process
+•	q → quit
+________________________________________
+3️⃣ htop – User-friendly (if installed)
+htop
+Install if missing:
+sudo apt install htop      # Ubuntu/Debian
+sudo yum install htop      # RHEL/CentOS
+________________________________________
+4️⃣ pstree – Process hierarchy
+pstree
+With PIDs:
+pstree -p
+________________________________________
+5️⃣ pgrep – Find process by name
+pgrep nginx
+With full details:
+ps -ef | grep nginx
+________________________________________
+6️⃣ watch – Monitor repeatedly
+watch -n 2 "ps -ef | grep java"
+________________________________________
+7️⃣ Processes by a specific user
+ps -u username
+________________________________________
+8️⃣ Check a specific PID
+ps -p 1234
+________________________________________
+Quick Summary
+Purpose	Command
+All processes	ps -ef
+Real-time view	top
+Friendly UI	htop
+Tree view	pstree
+Search process	pgrep
+User-specific	ps -u user

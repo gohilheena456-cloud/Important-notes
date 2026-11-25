@@ -1,0 +1,3145 @@
+
+
+
+
+
+
+I enjoy solving deployment and environment-related challenges, improving system stability, and continuously optimizing DevOps processes. 
+
+
+I’m currently working in Reliance Jio as DevOps Engineer with over 5 years of experience in deploying and managing applications  Network Functions (CNFs) on across AWS, Kubernetes, Docker  environments.
+Currently, I’m working on 5G Core Network deployments on AWS and on-preminses , collaborating with different teams like the QA and TAC, Dev teams for containerized network function (NF) deployments, environment setup, and post-deployment validation, container security, and troubleshooting production issues.
+I have hands-on experience with tools like Docker,K8s, Jenkins, Terraform, AWS and Git for deployment,automation and infrastructure management.
+
+
+
+"Why are you looking to leave your current company?" Looking for a professional, positive narrative (seeking growth, new challenges, or better role alignment)
+
+
+I’m now looking for an opportunity where I can contribute my DevOps expertise to more scalable, production-grade cloud projects and continue growing technically.”
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+Day to Day activity:
+
+
+“In my current role as a DevOps Engineer, my daily work mainly involves managing deployments and maintaining 5G Core Network functions on On-primises /AWS .
+
+System Health & Monitoring: Start the day by checking Grafana/Prometheus dashboards to ensure production stability and address any overnight alerts.
+
+I start by checking the health of pods and services using Kubernetes commands and monitoring tools like Grafana or CloudWatch.
+
+I also collaborate with the MANO and NF Dev teams to troubleshoot any issues during deployment.
+
+I’ve managed environments with over 10,000 nodes, implementing automated remediation for resource exhaustion and database outages to ensure high availability."
+A big part of my work is writing and maintaining Conatiners, updating YAML manifests, and handling container images through ECR.
+CI/CD Pipeline Management: Build, maintain, and optimize automated pipelines (using Jenkins or GitLab CI) to ensure seamless code integration and deployment.
+For automation, I use Jenkins for CI/CD and Terraform for infrastructure provisioning.
+Toward the end of the day, I document my work and update the team on progress or issues during our stand-up meetings.”
+
+How do you perform database version upgrades?
+Answer:
+
+I follow a controlled procedure:
+
+Review compatibility requirements.
+
+Take a verified backup.
+
+Test the upgrade in a non-production environment.
+
+Check replication and application compatibility.
+
+Plan maintenance and rollback.
+
+Upgrade database nodes according to vendor-supported procedures.
+
+Validate database health.
+
+Test application connectivity and queries.
+
+
+I want to join Leegality because
+ it is a technology-driven company that is simplifying digital documentation and making business processes more efficient through digital signatures and paperless workflows.
+
+
+Leegality provides digital document infrastructure, including eSignatures, eStamping, and document workflow automation for businesses. Mentioning these specific services will make your answer sound more informed. 
+
+I’m interested in being part of an organization where I can learn, develop my skills, and contribute to the company’s growth. I believe Leegality offers a good opportunity to work in an innovative environment, collaborate with a team, and build a strong career.
+
+
+- What do you know about Leegality?
+“Leegality is a technology company that helps businesses digitize their documentation processes through electronic signatures, digital stamping, and automated document workflows.”
+
+- Why should we hire you?
+“I’m willing to learn, adaptable to new responsibilities, and committed to delivering quality work. I believe I can contribute to the team while continuously improving my skills.”
+
+- Why are you looking for this opportunity?
+“I’m looking for an opportunity where I can apply my existing skills, gain practical experience, and grow professionally while contributing to the organization.”\\\\
+
+
+
+2️⃣ How are you different from AI?
+You can answer diplomatically:
+AI provides automated answers and suggestions. But I bring real production experience, troubleshooting skills, decision-making ability, and understanding of business impact. I can design, implement, debug, and optimize systems based on real scenarios, which AI alone cannot execute.
+AI assists. Engineers implement.
+
+
+--
+
+1. What is DevOps?
+
+DevOps is a culture and practice that combines development and operations teams to automate software delivery, improve collaboration, and release applications faster and more reliably.
+
+
+2. What are the benefits of DevOps?
+
+• Faster software delivery
+
+• Better collaboration between teams
+
+• Improved reliability
+
+• Faster issue resolution
+
+• Automation of manual tasks
+
+
+3. What is CI/CD?
+
+CI/CD stands for Continuous Integration and Continuous Delivery/Deployment. It automates building, testing, and deploying applications.
+
+
+4. Difference between Continuous Delivery and Continuous Deployment?
+
+Continuous Delivery Continuous Deployment
+
+Manual approval before production Automatic deployment to production
+
+Safer for critical systems Fully automated release
+
+5. What is Infrastructure as Code?
+
+Infrastructure as Code (IaC) means managing infrastructure using code instead of manual configuration. Example tool: Terraform
+
+
+6. What is version control?
+
+Version control tracks changes in code over time and allows multiple developers to collaborate.
+
+
+7. What is Git branching strategy?
+
+It defines how branches are created and merged in Git. Common strategies:
+
+• Git Flow
+
+• Feature branching
+
+• Trunk-based development
+
+
+8. What is a pipeline in DevOps?
+
+A pipeline is an automated workflow that builds, tests, and deploys code.
+
+
+9. What is configuration management?
+
+Configuration management ensures systems remain consistent and properly configured. Examples: Ansible, Chef, Puppet.
+
+
+10. What are microservices?
+
+Microservices are an architecture where an application is split into small independent services that communicate via APIs.
+
+
+2️⃣ CI/CD – Jenkins
+
+11. What is Jenkins?
+
+Jenkins is an open-source automation server used to build, test, and deploy applications.
+
+
+12. What is Jenkins pipeline?
+
+A Jenkins pipeline defines automated stages of software delivery using code (Jenkinsfile).
+
+
+13. Difference between freestyle job and pipeline job?
+
+Freestyle Job Pipeline Job
+
+GUI configuration Code-based
+
+Limited flexibility Highly flexible
+
+14. What is Jenkinsfile?
+
+A Jenkinsfile is a script that defines CI/CD pipeline stages.
+
+Example:
+
+pipeline {
+
+stages {
+
+stage('Build') { steps { echo 'Building' } }
+
+}
+
+}
+
+
+15. What are Jenkins stages?
+
+Stages represent steps in the pipeline such as:
+
+• Build
+
+• Test
+
+• Deploy
+
+
+16. What are Jenkins plugins?
+
+Plugins extend Jenkins functionality such as:
+
+• Git plugin
+
+• Docker plugin
+
+• Kubernetes plugin
+
+
+17. What is Blue/Green deployment?
+
+Two environments are maintained:
+
+• Blue → current production
+
+• Green → new version
+
+Traffic switches to Green after testing.
+
+
+18. What is Canary deployment?
+
+A small percentage of users get the new version first before full rollout.
+
+
+19. What is rollback in CI/CD?
+
+Rollback means reverting to the previous stable version if deployment fails.
+
+
+20. How do you secure Jenkins?
+
+• Use authentication
+
+• Role-based access
+
+• Secure credentials
+
+• Enable HTTPS
+
+
+---
+
+
+21. What is Docker?
+
+Docker is a container platform used to package applications with dependencies.
+
+
+22. Difference between Docker and Virtual Machine?
+
+Docker VM
+
+Lightweight Heavy
+
+Shares host OS Separate OS
+
+23. What is Docker image?
+
+A Docker image is a template used to create containers.
+
+
+24. What is Docker container?
+
+A container is a running instance of a Docker image.
+
+
+25. What is Dockerfile?
+
+A Dockerfile contains instructions to build a Docker image.
+
+Example:
+
+FROM ubuntu
+
+RUN apt update
+
+
+26. What is Docker registry?
+
+A registry stores Docker images.
+
+Example: Docker Hub
+
+
+27. What is Docker Hub?
+
+Docker Hub is a public repository for Docker images.
+
+
+28. What is containerization?
+
+Containerization packages applications with all dependencies so they run consistently in any environment.
+
+
+29. What is multi-stage Docker build?
+
+Multi-stage builds reduce image size by using multiple build stages.
+
+
+30. How do you reduce Docker image size?
+
+• Use smaller base images (Alpine)
+
+• Remove unnecessary files
+
+• Use multi-stage builds
+
+
+4️⃣ Kubernetes – Kubernetes
+
+31. What is Kubernetes?
+
+Kubernetes is a container orchestration platform used to deploy, scale, and manage containers.
+
+
+32. What is a Pod?
+
+A Pod is the smallest deployable unit containing one or more containers.
+
+
+33. What is a Deployment?
+
+Deployment manages pods and ensures desired number of replicas are running.
+
+
+34. What is a Service?
+
+A service exposes pods to internal or external network traffic.
+
+
+35. What is Namespace?
+
+Namespace is used to logically separate resources inside a cluster.
+
+
+36. What is ConfigMap?
+
+ConfigMap stores application configuration data.
+
+
+37. What is Secret?
+
+Secrets store sensitive data like passwords or tokens.
+
+
+38. What is Ingress?
+
+Ingress manages external access to services in Kubernetes.
+
+
+39. What is a Node?
+
+A node is a worker machine where pods run.
+
+
+40. What is a Cluster?
+
+A cluster is a group of nodes managed by Kubernetes.
+
+
+5️⃣ Cloud – Amazon Web Services
+
+41. What is EC2?
+
+EC2 (Elastic Compute Cloud) provides virtual servers in the cloud.
+
+
+42. What is S3?
+
+S3 is an object storage service used to store files and backups.
+
+
+43. What is IAM?
+
+IAM (Identity and Access Management) controls user access and permissions in AWS.
+
+
+44. What is VPC?
+
+VPC is a virtual network in AWS where resources are deployed.
+
+
+45. What is Load Balancing?
+
+Load balancing distributes traffic across multiple servers.
+
+Example: AWS Application Load Balancer.
+
+
+46. What is Auto Scaling?
+
+Auto Scaling automatically increases or decreases servers based on traffic.
+
+
+47. What is CloudWatch?
+
+Amazon CloudWatch is used for monitoring logs, metrics, and alarms in AWS.
+
+
+48. What is an Availability Zone?
+
+An Availability Zone is a separate data center inside an AWS region.
+
+
+49. What is an AMI?
+
+AMI (Amazon Machine Image) is a template used to launch EC2 instances.
+
+
+50. Difference between Public and Private Subnet?
+
+Public Subnet Private Subnet
+
+Internet access No direct internet access
+
+Used for web servers Used for databases
+
+
+--
+
+
+These are commonly asked in DevOps interviews.
+
+
+Scenario 1
+
+Application is down in production. What will you do?
+
+
+
+1. Check monitoring alerts (CloudWatch).
+
+2. Check server health.
+
+3. Check logs.
+
+4. Check recent deployment.
+
+5. Rollback if necessary.
+
+
+Scenario 2
+
+Your website suddenly gets high traffic.
+
+
+
+• Enable Auto Scaling
+
+• Use Load Balancer
+
+• Scale Kubernetes pods
+
+• Monitor with CloudWatch
+
+
+Scenario 3
+
+Deployment failed in Jenkins pipeline.
+
+Steps:
+
+• Check Jenkins logs
+
+• Check build stage
+
+• Verify dependencies
+
+• Fix error and redeploy
+
+
+Scenario 4
+
+Pod is not starting in Kubernetes.
+
+Steps:
+
+1. Check pod status
+
+kubectl get pods
+
+2. Describe pod
+
+kubectl describe pod 
+
+3. Check logs
+
+kubectl logs 
+
+
+Scenario 5
+
+Terraform failed during apply.
+
+Steps:
+
+• Check error logs
+
+• Run terraform plan
+
+• Verify provider credentials
+
+• Fix configuration
+
+
+⭐ Bonus: Commands They May Ask
+
+Kubernetes
+
+kubectl get pods
+
+kubectl describe pod
+
+kubectl get nodes
+
+kubectl apply -f file.yaml
+
+kubectl delete pod
+
+Terraform
+
+terraform init
+
+terraform plan
+
+terraform apply
+
+terraform destroy
+
+Docker
+
+docker build
+
+docker run
+
+docker ps
+leegalty
+
+-----------------
+
+Production setup down what you do 15mins
+Problem → Initial checks → Root cause → Resolution → Validation → Prevention
+"If production goes down, my first priority is to understand the impact, identify the affected components, and restore service as quickly and safely as possible.
+I follow a structured incident-management approach."
+First 0–3 minutes: Identify impact
+•	Check whether the entire application is down or only one service.
+•	Check monitoring dashboards such as CloudWatch, Prometheus, Grafana.
+•	Check application health checks and availability.
+•	Check whether the issue started after a recent deployment.
+•	Identify whether users are getting 5xx errors, timeouts, or connection failures.
+•	Inform the incident management team and relevant stakeholders.
+Example:
+bash
+curl -I https://application.example.com
+Check infrastructure:
+bash
+kubectl get nodes
+kubectl get pods -A
+kubectl get events -A --sort-by=.lastTimestamp
+Minutes 3–7: Identify the failing layer
+I troubleshoot layer by layer:
+Layer	What I check
+DNS	Domain resolution
+Load balancer	Target health, listeners
+Network	Security groups, NACL, routes
+Compute	EC2/ECS/Kubernetes health
+Application	Logs, errors, application health
+Database	Connections, CPU, replication
+Storage	Disk space, IOPS
+AWS checks:
+•	EC2 instance status checks.
+•	ALB target group health.
+•	ECS service events.
+•	RDS health and connections.
+•	CloudWatch alarms.
+Minutes 7–12: Restore the service
+Depending on the root cause:
+•	If deployment caused the issue, roll back to the previous stable version.
+•	If containers crashed, investigate and restart or replace unhealthy tasks.
+•	If an EC2 instance is unhealthy, replace it if appropriate.
+•	If database connections are exhausted, investigate connection usage and safely restore capacity.
+•	If an application is failing due to configuration, restore the last known-good configuration.
+Minutes 12–15: Validate and communicate
+•	Verify application health.
+•	Check ALB target health.
+•	Test important application APIs.
+•	Check logs for recurring errors.
+•	Confirm that traffic is flowing normally.
+•	Communicate the current status.
+Strong closing statement:
+"My priority is service restoration first, followed by root-cause analysis. Once production is stable, I conduct an RCA, document the incident, and implement preventive measures such as better monitoring, automated rollback, health checks, and alerting."
+
+
+
+----
+
+Explain your Jenkins pipeline architecture.
+
+Jenkins is an automation server used to implement Continuous Integration and Continuous Delivery.
+My pipeline generally follows these stages:
+Developer commits code to Git.
+
+
+Jenkins triggers the pipeline through a webhook.
+
+
+Code is checked out.
+
+
+Build is performed.
+
+
+Unit tests and code quality checks are executed.
+
+
+Docker image is built.
+
+
+Image is scanned.
+
+
+Image is pushed to a container registry.
+
+
+Application is deployed to Kubernetes.
+
+
+Deployment health is validated.
+
+
+Example:
+pipeline {
+   agent any
+
+   stages {
+       stage('Checkout') {
+           steps {
+               git 'https://github.com/example/app.git'
+           }
+       }
+
+       stage('Build') {
+           steps {
+               sh 'mvn clean package'
+           }
+       }
+
+       stage('Docker Build') {
+           steps {
+               sh 'docker build -t app:v1 .'
+           }
+       }
+
+       stage('Deploy') {
+           steps {
+               sh 'kubectl apply -f deployment.yaml'
+           }
+       }
+   }
+}
+51. How do you implement CI/CD for microservices?
+
+I would create independent CI/CD pipelines for each microservice.
+Each pipeline would:
+Pull source code.
+
+
+Build and test the application.
+
+
+Perform security and quality scans.
+
+
+Build a Docker image.
+
+
+Push the image to a registry.
+
+
+Deploy the service.
+
+
+Validate application health.
+
+
+This allows teams to release individual microservices without deploying the complete application every time.
+52. How do you implement rollback if deployment fails?
+
+If the deployment fails, I first identify the reason.
+For Kubernetes Deployment, I can use:
+kubectl rollout history deployment/app
+kubectl rollout undo deployment/app
+kubectl rollout status deployment/app
+For Helm:
+helm history app
+helm rollback app 1
+I would then verify pod health, application logs and service availability.
+For database changes, I would also consider schema compatibility because rolling back an application does not automatically reverse database changes.
+53. Difference between Rolling, Recreate and Blue-Green deployment?
+
+Strategy
+Explanation
+Rolling
+Replaces old instances gradually
+Recreate
+Stops old instances before starting new ones
+Blue-Green
+Maintains two environments and switches traffic between them
+Rolling deployment helps reduce downtime, while Blue-Green provides a quick traffic-switching rollback mechanism if the previous environment remains available.
+54. What is Canary deployment?
+
+Canary deployment means releasing a new version to a small percentage of users first.
+For example:
+95% traffic goes to version 1.
+
+
+5% traffic goes to version 2.
+
+
+We monitor error rate, latency and application health.
+If everything is stable, we gradually increase traffic to the new version. If issues occur, we route traffic back to the stable version.
+55. How do you manage application secrets?
+
+I avoid hardcoding passwords or credentials in source code or Docker images.
+I use:
+Kubernetes Secrets.
+
+
+Ansible Vault.
+
+
+AWS Secrets Manager, where appropriate.
+
+
+IAM roles and least-privilege access.
+
+
+Encryption and controlled access.
+
+
+I also ensure secrets are not exposed in Jenkins console logs or application logs.
+56. How do you scan Docker images for vulnerabilities?
+
+I use image-scanning tools such as Trivy.
+Example:
+trivy image nginx:latest
+It checks for vulnerabilities in operating system packages and application dependencies.
+I would integrate image scanning into the CI/CD pipeline and define policies for critical vulnerabilities.
+57. How do you deploy applications using Helm?
+
+Helm is a package manager for Kubernetes.
+It uses charts to define Kubernetes resources and helps manage application installations, upgrades and rollbacks.
+Example:
+helm install myapp ./mychart
+helm upgrade myapp ./mychart
+helm list
+helm history myapp
+helm rollback myapp 1
+Helm makes deployments reusable and easier to manage across environments.
+58. What are Helm values files?
+
+Values files contain configuration parameters for a Helm chart.
+For example, I can maintain:
+values-dev.yaml
+values-uat.yaml
+values-prod.yaml
+These files can contain environment-specific values such as:
+Replica count.
+
+
+Container image.
+
+
+Resource requests and limits.
+
+
+Application configuration.
+
+
+Ingress settings.
+
+
+This allows us to deploy the same Helm chart across different environments.
+59. How would you manage configurations for different customers?
+
+I would maintain a common application deployment template and separate customer-specific configurations.
+For example:
+customer-a-values.yaml
+customer-b-values.yaml
+customer-c-values.yaml
+Each customer can have different resource requirements, database endpoints, replica counts and application configurations.
+Secrets would be stored separately using an approved secrets-management solution.
+This approach avoids maintaining different application deployment code for every customer.
+
+Part 6: Production Troubleshooting Scenarios
+These are particularly important for a VP-level interview. The interviewer may describe a problem and expect you to explain your investigation step by step.
+60. Production application is down. How will you troubleshoot?
+
+First, I would understand the impact and confirm whether the application is completely down or only some functionality is affected.
+My approach:
+Check application URL and HTTP response.
+
+
+Check load balancer health.
+
+
+Check Kubernetes Ingress.
+
+
+Check services and endpoints.
+
+
+Check pod health.
+
+
+Check application logs.
+
+
+Check database connectivity.
+
+
+Check external dependencies.
+
+
+Identify the root cause.
+
+
+Restore service and perform RCA.
+
+
+My first priority would be restoring service safely, followed by detailed root-cause analysis and preventive actions.
+61. Database server is down. What will you do?
+
+I would first determine whether the database process, server or network is unavailable.
+Then:
+Check database service status.
+
+
+Check CPU, memory and disk.
+
+
+Check database logs.
+
+
+Check connectivity.
+
+
+Check replication health.
+
+
+Check backup availability.
+
+
+If a healthy replica is available, I would follow the approved failover procedure.
+After restoring service, I would verify data consistency and application connectivity.
+62. Deployment failed. How will you troubleshoot?
+
+I would identify which stage of the pipeline failed.
+If Jenkins build fails, I check build logs and dependencies.
+If Docker build fails, I check the Dockerfile and base image.
+If Kubernetes deployment fails, I check:
+kubectl get pods
+kubectl describe deployment app
+kubectl get events
+kubectl logs pod-name
+If the deployment causes production issues, I would roll back to the last known stable version while investigating the root cause.
+63. Suddenly application traffic increases. What will you do?
+
+First, I would monitor CPU, memory, response time and request volume.
+Then:
+Verify whether the traffic increase is legitimate.
+
+
+Scale application replicas using HPA if configured.
+
+
+Check available worker-node capacity.
+
+
+Scale the cluster if required.
+
+
+Check database connections and query performance.
+
+
+Check load balancing.
+
+
+Monitor application errors.
+
+
+I would also investigate whether caching or rate limiting could help.
+64. Customer reports application slowness. How will you troubleshoot?
+
+I would follow a layered troubleshooting approach.
+Layer
+What I check
+Network
+Latency, packet loss, DNS
+Linux
+CPU, memory, disk I/O
+Kubernetes
+Pod resources, restarts, node health
+Application
+Logs, response time, thread utilization
+Database
+Slow queries, connections, locks
+Dependencies
+External APIs, Kafka, Redis
+I would use monitoring metrics and logs to isolate the bottleneck rather than randomly restarting services.
+65. One node is consuming 95% CPU. What will you do?
+
+First, I identify which process is consuming CPU.
+top
+ps aux --sort=-%cpu | head
+Then I investigate whether the high usage is expected or caused by a problem.
+If it is a Kubernetes node, I also check pod distribution and resource consumption.
+I would move workloads only where appropriate, scale capacity if required and investigate the application or process causing the spike.
+66. Pods are restarting frequently. How will you identify the root cause?
+
+I would check:
+kubectl get pods
+kubectl describe pod pod-name
+kubectl logs pod-name --previous
+I would investigate:
+OOMKilled.
+
+
+Liveness probe failures.
+
+
+Application exceptions.
+
+
+Missing configurations.
+
+
+Dependency connectivity.
+
+
+Container exit codes.
+
+
+I would fix the underlying cause rather than continuously restarting the pods.
+67. All pods are running, but users cannot access the application. What will you check?
+
+Pod status alone does not guarantee application availability.
+I would check:
+Service selectors.
+
+
+Service endpoints.
+
+
+Readiness probes.
+
+
+Ingress configuration.
+
+
+DNS resolution.
+
+
+Load balancer health checks.
+
+
+Network policies.
+
+
+Application listening port.
+
+
+I would test connectivity from inside the cluster and from outside to identify where traffic is getting blocked.
+
+Part 7: Your Project and Resume-Based Questions
+This section is extremely important. The VP may ask you to explain your current Reliance Jio project in detail.
+68. Explain your current project architecture.
+Suggested 
+I am currently working at Reliance Jio as a DevOps Engineer, primarily involved in managing and supporting microservices-based applications and 5G network function deployments.
+Our environment includes multiple microservices deployed on RHEL-based virtual machines and containerized environments.
+My responsibilities include:
+Managing application deployments.
+
+
+Creating and maintaining Kubernetes YAML configurations.
+
+
+Automating infrastructure activities using Ansible.
+
+
+Managing CI/CD pipelines using Jenkins.
+
+
+Supporting Docker-based deployments.
+
+
+Performing production troubleshooting.
+
+
+Monitoring application health using Prometheus and Grafana.
+
+
+Supporting upgrades, rollbacks and configuration changes.
+
+
+I also work with cross-functional teams to resolve deployment and infrastructure issues.
+69. How many microservices are you managing?
+Suggested 
+In my current project, I have worked with more than 20 microservices related to 5G Network Function deployments.
+These microservices have different dependencies and configurations.
+My responsibilities include deployment support, configuration management, troubleshooting, service health validation and coordination during upgrades.
+70. Explain your Jenkins pipeline from code commit to deployment.
+
+Our deployment process starts when developers commit code to Git.
+Jenkins triggers the pipeline and performs the following activities:
+Source code checkout.
+
+
+Build and dependency resolution.
+
+
+Code quality checks.
+
+
+Unit testing.
+
+
+Docker image creation, where applicable.
+
+
+Image publishing to a registry.
+
+
+Deployment to the target environment.
+
+
+Post-deployment validation.
+
+
+If deployment fails, we investigate the pipeline logs and deployment status, then follow the rollback procedure where necessary.
+71. What automation have you implemented using Ansible?
+Suggested 
+I have worked on Ansible automation for production pre-check activities across more than 10,000 nodes.
+We used Ansible playbooks to automate repetitive validation tasks and reduce manual intervention.
+This improved consistency, saved execution time and reduced the possibility of human error during production activities.
+72. How did you reduce manual work by 40%?
+Suggested 
+Previously, several operational activities involved manual execution of repetitive commands and validations.
+I worked on automating those activities using Jenkins and Ansible.
+We standardized the execution steps, automated validations and reduced manual intervention.
+As a result, manual operational effort was reduced by approximately 40%.
+Important: Be ready to explain exactly which activities you automated and how the 40% was measured.
+73. What production-critical issue have you resolved?
+Suggested answer based on your actual MANO experience:
+We faced an issue where NSCM was not registering with OAM.
+During troubleshooting, we checked service status, logs and configuration parameters.
+We identified a mismatch in the es_httpnode address parameter between the configuration and NSC.
+After correcting the configuration, NSCM successfully connected with OAM and became operational on MANO.
+This helped me understand the importance of validating configuration consistency and checking service dependencies during production troubleshooting.
+74. How do you handle production deployment failures?
+
+I follow a controlled troubleshooting approach.
+First, I identify the failed deployment stage and understand the impact.
+Then I check:
+Deployment logs.
+
+
+Application logs.
+
+
+Configuration files.
+
+
+Dependencies.
+
+
+Infrastructure health.
+
+
+Resource utilization.
+
+
+If the issue affects production availability, I prioritize restoring service using the approved rollback or recovery procedure.
+After resolution, I perform RCA and document preventive measures.
+75. Explain your monitoring architecture using Prometheus and Grafana.
+
+Prometheus is used for collecting and storing time-series metrics, while Grafana is used for visualization and dashboards.
+The general architecture is:
+Exporters expose infrastructure or application metrics.
+
+
+Prometheus scrapes metrics from configured targets.
+
+
+Metrics are stored in Prometheus time-series databases.
+
+
+Grafana connects to Prometheus as a data source.
+
+
+Dashboards display CPU, memory, disk, network and application metrics.
+
+
+Alertmanager can send notifications when configured alert rules are triggered.
+
+
+This helps identify infrastructure and application issues proactively.
+76. How do you manage application upgrades and rollbacks?
+
+Before an upgrade, I check:
+Release notes.
+
+
+Application dependencies.
+
+
+Configuration changes.
+
+
+Compatibility.
+
+
+Backup requirements.
+
+
+Rollback procedure.
+
+
+During the upgrade, I monitor application and infrastructure health.
+After deployment, I validate service status and functionality.
+If any critical issue occurs, I follow the approved rollback process to restore the previous stable version.
+77. What is the most challenging DevOps issue you have faced?
+Suggested 
+One of the challenging situations I faced was troubleshooting a service registration issue in our MANO environment.
+NSCM was not registering with OAM, which affected service availability.
+I investigated the service status, configuration and logs, and identified an address parameter mismatch.
+After correcting the configuration, the service successfully registered and became operational.
+The experience taught me to investigate the complete service communication flow rather than focusing only on the application process.
+
+Part 8: VP-Level Managerial and Ownership Questions
+78. Why do you want to leave Reliance Jio?
+
+I have gained valuable experience at Reliance Jio, particularly in production operations, infrastructure automation, Kubernetes and microservices.
+Now I am looking for an opportunity where I can take greater ownership of DevOps infrastructure, work on modern technologies and contribute to improving deployment automation, reliability and scalability.
+I believe this opportunity can help me grow technically and professionally.
+Avoid speaking negatively about your current employer.
+79. Why do you want to join Leegality?
+
+I am interested in Leegality because it operates in the digital documentation and agreement automation space, where application reliability, scalability and security are important.
+I would like to contribute my experience in Kubernetes, automation, CI/CD and production support to strengthen the DevOps infrastructure.
+I am also looking forward to working on new challenges and expanding my technical knowledge.
+80. What are your strengths as a DevOps Engineer?
+
+My main strengths are:
+Production troubleshooting.
+
+
+Infrastructure automation using Ansible.
+
+
+Kubernetes and container management.
+
+
+Jenkins CI/CD pipeline management.
+
+
+Monitoring and incident handling.
+
+
+Working with cross-functional teams.
+
+
+I focus on understanding the root cause of an issue instead of applying temporary fixes.
+81. How do you handle production pressure?
+
+I remain calm and follow a structured troubleshooting approach.
+First, I understand the impact and prioritize the issue based on business criticality.
+Then I coordinate with the relevant teams, investigate logs and metrics, and work toward restoring service.
+I also ensure that the incident is documented and an RCA is completed.
+82. Have you handled a critical incident independently?
+
+Yes, I have handled production troubleshooting activities independently within my responsibilities.
+For example, I investigated the NSCM registration issue with OAM, identified the configuration mismatch and corrected it.
+For issues requiring changes outside my authorization, I coordinate with the respective teams and follow the approved change process.
+83. How do you work with developers?
+
+I work closely with developers to understand application requirements, deployment dependencies and configuration changes.
+I help them resolve build failures, deployment issues, container-related problems and environment connectivity issues.
+I believe DevOps is a collaborative approach where development and operations teams work together to deliver reliable software.
+84. What if a developer blames DevOps for a failed deployment?
+
+I would not make assumptions or blame another team.
+I would review the Jenkins pipeline, deployment logs, infrastructure metrics and application logs.
+Once we identify the actual root cause, I would discuss it with the developer and work together on a solution.
+My focus would be resolving the issue rather than assigning blame.
+85. How do you prioritize multiple production issues?
+
+I prioritize issues based on:
+Business impact.
+
+
+Number of affected customers.
+
+
+Service criticality.
+
+
+Security implications.
+
+
+Availability and SLA impact.
+
+
+For example, a complete production outage takes priority over a minor monitoring alert.
+I also communicate status and coordinate resources to ensure critical issues are resolved first.
+86. How would you improve our DevOps infrastructure?
+
+Before suggesting changes, I would first understand the existing infrastructure and its challenges.
+Then I would evaluate improvements in:
+CI/CD automation.
+
+
+Infrastructure as Code.
+
+
+Kubernetes resource optimization.
+
+
+Monitoring and alerting.
+
+
+Centralized logging.
+
+
+Secrets management.
+
+
+Backup and disaster recovery.
+
+
+Security and vulnerability scanning.
+
+
+Deployment rollback mechanisms.
+
+
+I would prioritize improvements based on business impact, reliability and operational effort.
+87. Are you comfortable with customer-site deployments and after-hours work?
+
+Yes, I understand that production deployments and infrastructure changes sometimes require coordination with customers and after-hours execution.
+I am comfortable supporting planned activities, provided the schedule, responsibilities and change-management process are clearly communicated.
+
+Part 9: Additional Questions You Should Be Ready For
+These are not just definitions. They help demonstrate whether you understand DevOps architecture and operational decision-making.
+88. What is Infrastructure as Code?
+Infrastructure as Code means managing infrastructure through code instead of manual configuration.
+Tools include:
+Terraform.
+
+
+Ansible.
+
+
+CloudFormation.
+
+
+It improves consistency, repeatability and version control.
+89. Difference between Terraform and Ansible?
+Terraform
+Ansible
+Primarily infrastructure provisioning
+Configuration management and automation
+Declarative
+Procedural task execution with declarative modules
+Maintains state
+Generally agentless, no Terraform-style state file
+Creates cloud resources
+Configures servers and applications
+For example, I can use Terraform to create AWS EC2 instances and Ansible to install and configure applications on those instances.
+90. What is Docker image vs Docker container?
+
+A Docker image is a read-only template containing the application and its dependencies.
+A container is a running instance of that image.
+For example, we build an Nginx Docker image and run multiple containers from that same image.
+91. What is the difference between Docker and Kubernetes?
+
+Docker is used to build and run containers.
+Kubernetes is used to orchestrate containers across multiple machines.
+Docker helps package applications, while Kubernetes helps manage deployments, scaling, networking and recovery of containerized applications.
+92. What is AWS VPC?
+
+VPC stands for Virtual Private Cloud.
+It is an isolated virtual network in AWS where we deploy resources such as EC2 instances, load balancers and databases.
+Important components include:
+Public and private subnets.
+
+
+Route tables.
+
+
+Internet Gateway.
+
+
+NAT Gateway.
+
+
+Security Groups.
+
+
+Network ACLs.
+
+
+93. Difference between Security Groups and Network ACLs?
+Security Group
+Network ACL
+Attached to network interfaces/resources
+Applied at subnet level
+Stateful
+Stateless
+Allows rules only
+Allows and denies rules
+Return traffic automatically allowed
+Return traffic needs corresponding rules
+94. What is Auto Scaling in AWS?
+
+AWS Auto Scaling automatically increases or decreases the number of EC2 instances based on configured policies and demand.
+For example, if application CPU utilization increases above a defined threshold, Auto Scaling can add instances.
+When traffic decreases, it can reduce the number of instances.
+95. What is an AWS Application Load Balancer?
+
+Application Load Balancer operates at Layer 7 and distributes HTTP/HTTPS traffic across multiple targets.
+It supports:
+Path-based routing.
+
+
+Host-based routing.
+
+
+Health checks.
+
+
+SSL/TLS termination.
+
+
+Integration with Auto Scaling and container workloads.
+
+
+96. How do you implement high availability?
+
+I would design infrastructure across multiple availability zones where appropriate.
+I would use:
+Multiple application instances.
+
+
+Load balancing.
+
+
+Database replication.
+
+
+Automated failover.
+
+
+Health checks.
+
+
+Monitoring and alerting.
+
+
+Regular backup and recovery testing.
+
+
+The goal is to eliminate single points of failure and reduce downtime.
+97. What is disaster recovery?
+
+Disaster recovery is the process of restoring applications, infrastructure and data after a major failure.
+Two important concepts are:
+RPO: Maximum acceptable data loss measured in time.
+
+
+RTO: Maximum acceptable time to restore service.
+
+
+For example, an RPO of 15 minutes means the business can tolerate losing at most 15 minutes of data, subject to the recovery design.
+98. What is centralized logging?
+
+Centralized logging collects logs from multiple servers and applications into a common platform.
+For example, using the ELK stack:
+Elasticsearch: Stores and indexes logs.
+
+
+Logstash: Processes and transforms logs.
+
+
+Kibana: Visualizes and searches logs.
+
+
+It helps correlate events and troubleshoot issues across multiple microservices.
+99. What is the difference between Prometheus and Grafana?
+
+Prometheus collects and stores metrics, while Grafana visualizes those metrics.
+For example, Prometheus collects CPU and memory utilization from servers, and Grafana displays the data through dashboards.
+100. What would you do if you joined Leegality and found that deployments are completely manual?
+
+First, I would understand the existing deployment process and identify repetitive activities.
+Then I would:
+Document the deployment steps.
+
+
+Identify automation opportunities.
+
+
+Standardize configurations.
+
+
+Create CI/CD pipelines.
+
+
+Automate deployments using scripts or Ansible.
+
+
+Implement validation and rollback.
+
+
+Add monitoring and notifications.
+
+
+Document the process.
+
+
+I would introduce automation gradually, test it in non-production environments and then move it into production with proper approvals.
+
+
+----
+
+
+DevOps fundamentals
+1. DevOps
+What is DevOps?
+DevOps is a combination of Development and Operations. It is a culture and set of practices that help teams build, test, release and deploy applications faster and more reliably.
+Why is it used?
+•	Faster software delivery.
+•	Automation of manual tasks.
+•	Better collaboration between developers and operations.
+•	Reduced deployment failures.
+•	Continuous monitoring.
+DevOps lifecycle:
+•	Plan – Plan application requirements.
+•	Code – Developers write code.
+•	Build – Compile the application.
+•	Test – Perform automated testing.
+•	Release – Prepare the application for release.
+•	Deploy – Deploy to servers or Kubernetes.
+•	Operate – Manage production infrastructure.
+•	Monitor – Monitor performance and availability.
+Interview 
+“DevOps helps automate the complete software delivery lifecycle, from code development to production deployment and monitoring, while improving collaboration, reliability and delivery speed.”
+2. CI/CD Pipeline
+CI – Continuous Integration
+Developers frequently merge code into a shared repository. Automated builds and tests validate the changes.
+CD – Continuous Delivery / Continuous Deployment
+•	Continuous Delivery: Code is automatically built and tested, then made ready for production. Production release may require approval.
+•	Continuous Deployment: Every change that passes all checks is automatically deployed to production.
+Example workflow:
+Stage	Tool	Purpose
+Source code	Git	Store code
+Build	Maven/Gradle	Build application
+Quality	SonarQube	Code analysis
+Security	Trivy	Vulnerability scanning
+Container	Docker	Create image
+Registry	ECR	Store images
+Deployment	Kubernetes	Deploy application
+Monitoring	Prometheus	Monitor application
+3. Near-zero-touch deployment
+Means automating production deployment with minimal manual intervention.
+Example:
+•	Developer pushes code.
+•	Jenkins automatically starts.
+•	Code is built and tested.
+•	Docker image is created.
+•	Security scanning happens.
+•	Image is pushed to registry.
+•	Kubernetes deployment happens.
+•	Health checks verify the application.
+•	Rollback happens if deployment fails.
+In a bank, production approvals and segregation of duties may still be mandatory.
+4. Agile methodology
+Agile is a software development methodology where work is divided into smaller iterations called sprints.
+Important terms:
+Term	Meaning
+Sprint	Fixed development period, often 2 weeks
+Scrum	Agile framework
+Daily stand-up	Daily team progress meeting
+Product backlog	List of pending requirements
+User story	Business requirement
+Sprint planning	Planning work for a sprint
+Retrospective	Discuss what went well and what to improve
+5. Cross-functional teams
+Different teams working together:
+•	Development.
+•	DevOps.
+•	QA/testing.
+•	Infrastructure.
+•	Security.
+•	Network.
+•	Application support.
+Example: If a deployment fails because of a database connectivity issue, DevOps works with the DBA and application teams to resolve it.
+2. CI/CD and DevOps tools
+6. Jenkins
+Jenkins is an open-source automation server used to build, test and deploy applications.
+Main components:
+•	Controller: Manages jobs and agents.
+•	Agent: Executes jobs.
+•	Pipeline: Defines automation workflow.
+•	Plugin: Adds integrations and functionality.
+•	Workspace: Directory where jobs execute.
+•	Credentials: Securely stores passwords, tokens and keys.
+Jenkins pipeline example:
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/example/app.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t myapp:v1 .'
+            }
+        }
+    }
+}
+Types of Jenkins pipelines:
+•	Declarative pipeline – Structured syntax.
+•	Scripted pipeline – Groovy-based flexible syntax.
+Common Jenkins interview questions:
+•	How do you connect Jenkins with Git?
+•	How do you configure agents?
+•	How do you store credentials?
+•	How do you configure webhooks?
+•	How do you troubleshoot failed builds?
+•	How do you implement rollback?
+7. Git and GitHub
+Git is a distributed version control system. GitHub is a platform for hosting and collaborating on Git repositories.
+Important commands:
+git init
+git clone <repository>
+git status
+git add .
+git commit -m "Initial commit"
+git push origin main
+git pull origin main
+git branch
+git checkout -b feature
+git merge feature
+git log
+Important terms:
+•	Repository: Project code storage.
+•	Commit: Saved code change.
+•	Branch: Separate development line.
+•	Merge: Combine branches.
+•	Pull request: Request to merge changes.
+•	Conflict: Different changes to the same code.
+•	Webhook: Event notification sent to Jenkins when a Git event occurs.
+8. Maven
+Maven is a Java build automation tool.
+It is used to:
+•	Compile Java code.
+•	Download dependencies.
+•	Run unit tests.
+•	Package applications into JAR/WAR files.
+Important commands:
+mvn clean
+mvn compile
+mvn test
+mvn package
+mvn install
+Important file: pom.xml
+9. SonarQube
+SonarQube is a code quality and static analysis tool.
+It detects:
+•	Bugs.
+•	Code smells.
+•	Security vulnerabilities.
+•	Duplicated code.
+•	Maintainability issues.
+Quality Gate: A set of conditions that code must satisfy before proceeding in the pipeline.
+Example: Jenkins can stop deployment if the SonarQube Quality Gate fails.
+10. Artifactory
+JFrog Artifactory is an artifact repository manager.
+It stores:
+•	JAR files.
+•	WAR files.
+•	Docker images.
+•	npm packages.
+•	Python packages.
+Example:
+After Maven builds a Java application, the generated JAR file can be uploaded to Artifactory. The deployment pipeline then downloads the approved artifact.
+Difference:
+•	Git stores source code.
+•	Artifactory stores build artifacts.
+•	Docker registry stores container images.
+3. Docker and containerization
+11. Docker
+Docker is a platform used to package applications and their dependencies into containers.
+Important Docker components:
+Component	Explanation
+Dockerfile	Instructions to build an image
+Image	Application template
+Container	Running instance of image
+Docker Engine	Runs and manages containers
+Docker Hub	Public image registry
+Docker Registry	Stores Docker images
+Volume	Persistent storage
+Network	Container communication
+Docker commands:
+docker pull nginx
+docker images
+docker build -t myapp:v1 .
+docker run -d -p 8080:80 nginx
+docker ps
+docker ps -a
+docker logs <container>
+docker exec -it <container> bash
+docker stop <container>
+docker rm <container>
+docker rmi <image>
+12. Dockerfile
+Dockerfile contains instructions to build a Docker image.
+Example:
+FROM nginx:latest
+
+WORKDIR /app
+
+COPY index.html /usr/share/nginx/html/
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
+Important instructions:
+•	FROM – Base image.
+•	RUN – Execute build-time commands.
+•	COPY – Copy files.
+•	ADD – Copy files with additional capabilities.
+•	WORKDIR – Set working directory.
+•	EXPOSE – Document intended container port.
+•	ENV – Set environment variables.
+•	CMD – Default command.
+•	ENTRYPOINT – Main executable.
+13. Docker networking
+Docker networking allows containers to communicate.
+Types:
+•	Bridge – Default network for standalone containers.
+•	Host – Container shares host networking.
+•	None – No external networking.
+•	Overlay – Communication between containers across Docker hosts.
+•	Macvlan – Gives containers MAC addresses on a physical network.
+14. Docker volumes
+Volumes provide persistent storage outside the container’s writable layer.
+Example:
+docker volume create mydata
+
+docker run -d \
+-v mydata:/var/lib/mysql \
+mysql
+Even if the container is deleted, volume data can remain.
+15. Container security
+Important security practices:
+•	Use trusted base images.
+•	Scan images using Trivy or Prisma Cloud.
+•	Avoid running containers as root.
+•	Don’t hardcode passwords.
+•	Use secrets management.
+•	Keep images updated.
+•	Restrict container capabilities.
+•	Use network policies.
+Interview 
+“Container security means securing images, containers, runtime, secrets and network communication throughout the container lifecycle.”
+4. Kubernetes and container orchestration
+16. Kubernetes (K8s)
+Kubernetes is an open-source container orchestration platform used to deploy, manage, scale and monitor containerized applications.
+Why Kubernetes?
+•	Automatic application deployment.
+•	Container management.
+•	Auto-scaling.
+•	Self-healing.
+•	Load balancing.
+•	Rolling updates.
+•	Application availability.
+17. Kubernetes architecture
+Kubernetes has two major parts:
+A. Control Plane
+Component	Purpose
+API Server	Entry point for Kubernetes requests
+Scheduler	Assigns pods to worker nodes
+Controller Manager	Maintains desired cluster state
+etcd	Stores cluster configuration and state
+Cloud Controller Manager	Integrates with cloud provider infrastructure
+B. Worker Node
+Component	Purpose
+Kubelet	Communicates with control plane and manages pods
+Kube-proxy	Implements Service networking rules, depending on network implementation
+Container Runtime	Runs containers, e.g. containerd
+Pods	Smallest deployable Kubernetes unit
+18. Kubernetes objects
+Object	Meaning
+Pod	Smallest deployable unit
+Deployment	Manages stateless application replicas
+ReplicaSet	Maintains required pod count
+StatefulSet	Manages stateful workloads
+DaemonSet	Runs a pod on selected nodes
+Job	Runs a task to completion
+CronJob	Runs scheduled jobs
+Service	Exposes pods through a stable network endpoint
+Ingress	Manages HTTP/HTTPS external access
+ConfigMap	Stores non-sensitive configuration
+Secret	Stores sensitive configuration
+Namespace	Logical cluster separation
+HPA	Automatically scales pods
+PV	Persistent Volume
+PVC	Persistent Volume Claim
+19. Kubernetes Deployment
+Deployment manages application releases and replicas.
+Example:
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27
+        ports:
+        - containerPort: 80
+Apply:
+kubectl apply -f deployment.yaml
+
+kubectl get deployments
+
+kubectl get pods
+
+kubectl rollout status deployment/nginx
+
+kubectl rollout history deployment/nginx
+
+kubectl rollout undo deployment/nginx
+20. Kubernetes Service
+Service provides stable networking to pods.
+Types:
+•	ClusterIP – Internal cluster communication.
+•	NodePort – Exposes a port on worker nodes.
+•	LoadBalancer – Exposes the service using an external load balancer.
+•	ExternalName – Maps a service name to an external DNS name.
+21. Kubernetes Ingress
+Ingress manages external HTTP/HTTPS traffic entering the cluster.
+Example:
+User → DNS → Load Balancer → Ingress Controller → Service → Pod.
+Ingress requires an Ingress Controller such as NGINX Ingress Controller to implement its rules.
+22. Kubernetes PV and PVC
+PV – Persistent Volume: Storage resource available to the cluster.
+PVC – Persistent Volume Claim: A request for storage by an application.
+Example:
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+PV and PVC help preserve application data even if pods are recreated.
+23. Kubernetes ConfigMap and Secret
+•	ConfigMap: Stores non-sensitive values such as environment configuration.
+•	Secret: Stores sensitive values such as passwords and tokens.
+Important: Kubernetes Secrets are not automatically encrypted at rest in every cluster configuration. Enable encryption at rest and restrict RBAC access.
+24. Kubernetes troubleshooting
+These commands are essential:
+kubectl get nodes
+kubectl get pods -A
+kubectl describe pod <pod>
+kubectl logs <pod>
+kubectl logs <pod> --previous
+kubectl get events --sort-by=.metadata.creationTimestamp
+kubectl top nodes
+kubectl top pods
+kubectl get svc
+kubectl get ingress
+Common issues:
+Issue	Meaning
+CrashLoopBackOff	Container repeatedly crashes
+ImagePullBackOff	Image cannot be pulled
+Pending	Pod cannot be scheduled
+OOMKilled	Container exceeded memory limit
+ErrImagePull	Image pulling failed
+NodeNotReady	Node is unhealthy or disconnected
+25. Kubernetes autoscaling
+HPA – Horizontal Pod Autoscaler: Increases or decreases pod replicas based on metrics such as CPU and memory.
+VPA – Vertical Pod Autoscaler: Recommends or adjusts container CPU and memory requests.
+Cluster Autoscaler: Adds or removes worker nodes when required, subject to its configuration and cloud integration.
+26. Kubernetes upgrade
+For kubeadm-based clusters, the general procedure is:
+•	Check current cluster version.
+•	Review version-skew and upgrade compatibility.
+•	Back up etcd.
+•	Upgrade control plane components.
+•	Upgrade kubelet and kubectl.
+•	Drain worker nodes one by one.
+•	Upgrade worker nodes.
+•	Uncordon nodes.
+•	Validate pods, nodes and services.
+Commands:
+kubectl version
+kubectl get nodes
+
+kubectl drain <node> --ignore-daemonsets
+
+kubectl uncordon <node>
+The actual package upgrade steps depend on the target Kubernetes version and operating system.
+27. Docker Swarm
+Docker Swarm is Docker’s native container orchestration technology.
+It provides:
+•	Manager and worker nodes.
+•	Service management.
+•	Replicas.
+•	Load balancing.
+•	Overlay networking.
+•	Rolling updates.
+Difference: Kubernetes has a broader orchestration ecosystem and more advanced workload-management capabilities; Swarm is simpler to operate for basic use cases.
+28. OpenShift
+OpenShift is an enterprise Kubernetes platform provided by Red Hat.
+It provides:
+•	Kubernetes orchestration.
+•	Container image management.
+•	CI/CD integrations.
+•	Security policies.
+•	Developer console.
+•	Enterprise cluster management.
+Interview  OpenShift is built on Kubernetes with additional enterprise features, security controls and developer tooling.
+5. AWS cloud services
+29. AWS
+AWS stands for Amazon Web Services. It is a cloud computing platform providing compute, storage, networking, databases, security and monitoring services.
+30. AWS Compute Services
+Service	Detailed purpose
+EC2	Virtual machines
+Lambda	Runs code without managing servers
+ECS	Container orchestration
+EKS	Managed Kubernetes
+Fargate	Serverless compute for ECS/EKS tasks or pods
+Auto Scaling	Automatically adjusts EC2 capacity
+EC2 important concepts:
+•	AMI – Amazon Machine Image.
+•	Instance Type – CPU, memory and networking capacity.
+•	EBS – Block storage.
+•	Key Pair – SSH authentication.
+•	Security Group – Instance-level virtual firewall.
+•	User Data – Startup script executed during instance launch.
+31. AWS Networking
+Term	Explanation
+VPC	Isolated virtual network
+Subnet	Network segment inside VPC
+Internet Gateway	Provides internet connectivity to eligible VPC resources
+NAT Gateway	Allows private subnet resources to initiate internet connections
+Route Table	Controls network routing
+Security Group	Stateful virtual firewall
+NACL	Stateless subnet-level firewall
+VPC Peering	Connects two VPCs privately
+Transit Gateway	Connects multiple VPCs and networks
+Route 53	DNS service
+VPN	Encrypted connectivity over the internet
+Direct Connect	Dedicated network connection to AWS
+Public vs Private subnet:
+•	Public subnet: Has a route to an Internet Gateway.
+•	Private subnet: Does not have a direct route to an Internet Gateway. It may use NAT for outbound internet access.
+32. AWS Load Balancers
+ALB	NLB
+Layer 7	Layer 4
+HTTP/HTTPS	TCP/UDP/TLS
+URL-based routing	High-performance network traffic routing
+Host-based routing	IP/protocol/port-based routing
+Example: An ALB can route /payment to one target group and /customer to another.
+33. AWS Storage
+Service	Purpose
+S3	Object storage
+EBS	Block storage for EC2
+EFS	Shared file storage
+FSx	Managed file systems
+Glacier storage classes	Long-term archival storage
+S3 features:
+•	Versioning.
+•	Lifecycle policies.
+•	Encryption.
+•	Bucket policies.
+•	Replication.
+•	Access logging.
+34. AWS Database Services
+Service	Purpose
+RDS	Managed relational database
+Aurora	AWS relational database engine
+DynamoDB	NoSQL database
+ElastiCache	In-memory caching
+Redshift	Data warehouse
+RDS Multi-AZ: Primarily provides high availability through standby infrastructure.
+Read Replica: Provides additional read capacity and can support certain disaster recovery designs.
+35. AWS Security Services
+Service	Purpose
+IAM	Identity and access management
+KMS	Encryption key management
+Secrets Manager	Secure storage and rotation of secrets
+Systems Manager	Server management and operational automation
+CloudTrail	API activity auditing
+GuardDuty	Threat detection
+Security Hub	Centralized security findings
+WAF	Web application firewall
+Shield	DDoS protection
+Inspector	Vulnerability and exposure assessment
+Config	Resource configuration and compliance tracking
+36. AWS Monitoring
+CloudWatch: Monitors AWS resources, metrics, logs, alarms and events.
+CloudTrail: Records AWS API activity for auditing.
+Example:
+If EC2 CPU utilization crosses 80%, CloudWatch can trigger an alarm and notify the operations team.
+6. Infrastructure as Code (IaC)
+37. Terraform
+Terraform is an Infrastructure as Code tool developed by HashiCorp. It is used to provision and manage infrastructure through configuration files.
+Terraform workflow:
+Write configuration
+main.tf
+terraform init
+Initialize providers and backend
+terraform plan
+Preview infrastructure changes
+terraform apply
+Create or update resources
+Infrastructure created
+AWS resources provisioned
+Important Terraform terms:
+Term	Explanation
+Provider	AWS, Azure, GCP integration
+Resource	Infrastructure object
+Variable	Input value
+Output	Displays resource information
+Module	Reusable Terraform code
+State	Tracks managed infrastructure
+Backend	Stores state
+Data source	Reads existing infrastructure
+Workspace	Separate state for configurations
+Dependency	Resource creation order
+Provisioner	Executes commands during resource lifecycle
+Important commands:
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+terraform apply
+terraform destroy
+terraform state list
+terraform output
+38. Terraform state file
+The Terraform state file tracks the relationship between configuration and real infrastructure.
+Common file: terraform.tfstate
+For enterprise environments:
+•	Store state remotely.
+•	Enable state locking.
+•	Enable versioning.
+•	Restrict access.
+•	Encrypt state.
+•	Never commit state files containing sensitive information to Git.
+39. Terraform modules
+Modules are reusable collections of Terraform configuration.
+Example:
+terraform-project/
+│
+├── main.tf
+├── variables.tf
+├── outputs.tf
+│
+└── modules/
+    ├── vpc/
+    ├── ec2/
+    └── security-group/
+This makes infrastructure reusable across development, testing and production environments.
+40. Ansible
+Ansible is an automation and configuration management tool.
+It is used for:
+•	Installing packages.
+•	Configuring servers.
+•	Managing users.
+•	Deploying applications.
+•	Restarting services.
+•	Automating Linux administration.
+Architecture:
+•	Control node – Executes Ansible.
+•	Managed nodes – Target servers.
+•	Inventory – List of target hosts.
+•	Playbook – YAML automation file.
+•	Modules – Perform tasks.
+•	Roles – Organize reusable automation.
+Example:
+---
+- name: Install Nginx
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Install nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Start nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+Commands:
+ansible all -i inventory -m ping
+
+ansible-playbook -i inventory install.yml
+
+ansible-playbook install.yml --check
+41. Chef
+Chef is a configuration management tool used to automate infrastructure configuration.
+Important terms:
+•	Cookbook – Collection of configuration.
+•	Recipe – Instructions to configure systems.
+•	Resource – Configuration item.
+•	Chef Server – Central management server.
+•	Chef Client – Executes configurations on nodes.
+42. Puppet
+Puppet is another configuration management tool.
+It uses a declarative language to define the desired system state.
+For example, you can declare that Nginx must be installed and running, and Puppet ensures the server matches that configuration.
+Chef vs Puppet vs Ansible:
+Tool	Main concept
+Ansible	YAML playbooks, generally agentless
+Chef	Ruby-based recipes and cookbooks
+Puppet	Declarative manifests and resources
+Terraform	Infrastructure provisioning
+7. Monitoring and application performance
+43. Application Monitoring
+Application monitoring means continuously checking the health, performance and availability of applications.
+Important metrics:
+•	CPU.
+•	Memory.
+•	Disk.
+•	Response time.
+•	Error rate.
+•	Throughput.
+•	API latency.
+•	Database performance.
+44. AppDynamics
+AppDynamics is an Application Performance Monitoring (APM) tool.
+It monitors application performance and identifies bottlenecks.
+Features:
+•	Application transaction monitoring.
+•	Response-time tracking.
+•	Error detection.
+•	Database monitoring.
+•	Application dependency mapping.
+•	Alerting.
+Example:
+A banking payment API normally responds in 200 milliseconds. Suddenly, it takes 5 seconds. AppDynamics can help identify whether the delay is caused by application code, a database query or an external dependency.
+45. Prometheus
+Prometheus is an open-source metrics monitoring and alerting system.
+It collects time-series metrics from configured targets.
+Important terms:
+•	Metrics – Numerical measurements.
+•	Exporter – Exposes metrics.
+•	Targets – Systems being monitored.
+•	PromQL – Query language.
+•	Alertmanager – Manages and routes alerts.
+Example:
+up
+Shows whether a monitored target is available.
+rate(http_requests_total[5m])
+Shows request rate over five minutes.
+46. Grafana
+Grafana is a visualization and dashboard platform.
+It connects to:
+•	Prometheus.
+•	Elasticsearch.
+•	Loki.
+•	InfluxDB.
+•	CloudWatch.
+Example: Prometheus collects Kubernetes CPU and memory metrics, and Grafana displays them in dashboards.
+Difference:
+Prometheus collects and stores metrics; Grafana visualizes them.
+47. ELK Stack
+ELK stands for:
+•	Elasticsearch – Stores and searches logs.
+•	Logstash – Processes and transforms logs.
+•	Kibana – Visualizes logs and creates dashboards.
+Example flow:
+Application → Logstash → Elasticsearch → Kibana.
+Another commonly used component is Filebeat, which collects and forwards logs.
+48. Dynatrace
+Dynatrace is an APM and observability platform.
+It provides:
+•	Application performance monitoring.
+•	Infrastructure monitoring.
+•	Distributed tracing.
+•	AI-assisted root cause analysis.
+•	Dependency monitoring.
+•	Alerting.
+49. Monitoring vs Logging vs Tracing
+Concept	Meaning	Example
+Monitoring	Measures system health	CPU is 90%
+Logging	Records events	Payment API error
+Tracing	Tracks request flow	Request through 5 microservices
+8. Banking security and compliance
+Very important for this interview
+The JD specifically mentions PCI-DSS, API security, container security, Prisma Cloud, SIEM and SOC. Expect questions from these topics.
+50. Information Security
+Information security means protecting data and systems from unauthorized access, modification, disclosure and destruction.
+Three important principles are called the CIA Triad:
+Confidentiality
+Only authorized users can access data
+Integrity
+Data remains accurate
+Availability
+Systems remain accessible
+51. PCI-DSS
+PCI-DSS stands for Payment Card Industry Data Security Standard.
+It is a security standard for protecting payment card information.
+Why is it important for banks?
+Banks handle sensitive payment information, so they need controls to protect cardholder data.
+Important requirements:
+•	Network security controls.
+•	Secure system configuration.
+•	Encryption of cardholder data.
+•	Access control.
+•	Multi-factor authentication where required.
+•	Logging and monitoring.
+•	Vulnerability management.
+•	Regular security testing.
+DevOps responsibility:
+“I ensure that CI/CD pipelines follow security policies, container images are scanned, secrets are protected, infrastructure is hardened, access is restricted and deployment activities are auditable.”
+52. API Security
+API stands for Application Programming Interface.
+APIs allow different applications or services to communicate.
+Example:
+A banking mobile application calls a payment API to transfer money.
+Important API security mechanisms:
+Term	Meaning
+Authentication	Verifies identity
+Authorization	Checks permissions
+OAuth 2.0	Authorization framework
+JWT	JSON Web Token
+API Gateway	Manages API traffic
+Rate limiting	Limits request frequency
+TLS	Encrypts communication
+Input validation	Prevents malicious input
+WAF	Protects web applications
+Example:
+If a user tries to access another customer’s bank account using an API, authorization checks must prevent that access.
+53. Authentication vs Authorization
+•	Authentication: Who are you?
+•	Authorization: What are you allowed to access?
+Example:
+You log in to a banking application using your username and OTP. That is authentication.
+You can access your own account but cannot access another customer’s account. That is authorization.
+54. OAuth 2.0
+OAuth 2.0 is an authorization framework that allows applications to access resources with delegated permissions.
+Common components:
+•	Client.
+•	Authorization server.
+•	Resource owner.
+•	Resource server.
+•	Access token.
+•	Refresh token.
+Example:
+A banking application obtains an access token and uses it to call an authorized banking API.
+55. JWT
+JWT stands for JSON Web Token.
+It is a compact token format used to transfer claims between parties.
+JWT contains three parts:
+Header.Payload.Signature
+It is commonly used for stateless authentication and authorization.
+Important: JWT payloads are encoded, not automatically encrypted. Do not put secrets or sensitive personal information in an ordinary signed JWT.
+56. SIEM
+SIEM means Security Information and Event Management.
+It collects logs from:
+•	Servers.
+•	Firewalls.
+•	Applications.
+•	Databases.
+•	Network devices.
+•	Cloud platforms.
+It analyzes security events and detects suspicious activities.
+Examples of SIEM platforms:
+•	Splunk Enterprise Security.
+•	IBM QRadar.
+•	Microsoft Sentinel.
+•	Elastic Security.
+Example:
+If someone makes repeated failed login attempts against a production server, SIEM can detect the pattern and generate a security alert.
+57. SOC
+SOC means Security Operations Center.
+It is a dedicated team that monitors, investigates and responds to cybersecurity threats.
+SIEM vs SOC:
+SIEM	SOC
+Technology/platform	Security team/function
+Collects and analyzes logs	Monitors security incidents
+Generates alerts	Investigates alerts
+Detects suspicious patterns	Coordinates response
+58. Prisma Cloud
+Prisma Cloud is a cloud security platform from Palo Alto Networks.
+It helps secure:
+•	AWS/Azure/GCP infrastructure.
+•	Containers.
+•	Kubernetes.
+•	Cloud workloads.
+•	Application development pipelines.
+Important features:
+•	CSPM – Cloud Security Posture Management.
+•	CWPP – Cloud Workload Protection Platform.
+•	Vulnerability scanning.
+•	Container image security.
+•	Runtime protection.
+•	Compliance monitoring.
+Example:
+Before deploying a Docker image into production, Prisma Cloud can scan the image for vulnerabilities and identify policy violations.
+59. SSL and TLS
+SSL and TLS are cryptographic protocols used to secure network communication.
+TLS is the modern protocol; SSL is obsolete.
+TLS handshake:
+•	Client sends ClientHello.
+•	Server sends ServerHello.
+•	Server presents its certificate.
+•	Client verifies certificate validity and hostname.
+•	Both sides establish shared session keys.
+•	Encrypted communication begins.
+60. Certificate management
+A digital certificate establishes the identity of a server or service.
+Important terms:
+Term	Meaning
+SSL/TLS certificate	Digital identity certificate
+CA	Certificate Authority
+CSR	Certificate Signing Request
+Private key	Secret cryptographic key
+Public key	Publicly shareable key
+JKS	Java KeyStore format
+PKCS12	Certificate/key storage format
+PEM	Text-based certificate/key encoding
+Keystore	Stores private keys and certificates
+Truststore	Stores trusted certificates
+Useful commands:
+# Check certificate details
+openssl x509 -in cert.crt -text -noout
+
+# Check certificate expiry
+openssl x509 -in cert.crt -noout -enddate
+
+# Check remote server certificate
+openssl s_client -connect example.com:443
+
+# List JKS entries
+keytool -list -v -keystore keystore.jks
+
+# Import certificate
+keytool -importcert \
+-alias mycert \
+-file cert.crt \
+-keystore keystore.jks
+61. AAA
+AAA stands for:
+•	Authentication – Verify identity.
+•	Authorization – Grant permissions.
+•	Accounting – Record activities.
+Example:
+An administrator logs in to a server, receives authorized privileges and their activities are recorded in audit logs.
+62. IAM and RBAC
+IAM – Identity and Access Management
+Controls who can access systems and resources.
+RBAC – Role-Based Access Control
+Permissions are assigned based on roles.
+Example:
+•	Developer: Access to development environments.
+•	Tester: Access to testing environments.
+•	DevOps: Deployment and infrastructure permissions.
+•	Production administrator: Restricted production access.
+In Kubernetes, RBAC uses:
+•	Role.
+•	ClusterRole.
+•	RoleBinding.
+•	ClusterRoleBinding.
+63. Secrets Management
+Secrets include:
+•	Passwords.
+•	API tokens.
+•	SSH private keys.
+•	Database credentials.
+•	Cloud access keys.
+•	TLS private keys.
+Never store them directly in Git repositories or Dockerfiles.
+Tools:
+•	AWS Secrets Manager.
+•	HashiCorp Vault.
+•	Kubernetes Secrets with encryption and RBAC controls.
+•	Jenkins Credentials Manager.
+9. Linux administration and scripting
+64. Linux
+Linux is an open-source operating system widely used for cloud infrastructure, servers and containers.
+Important directories:
+Directory	Purpose
+/etc	Configuration files
+/var/log	System/application logs
+/home	User home directories
+/root	Root user’s home
+/tmp	Temporary files
+/opt	Optional application software
+/usr	User programs and libraries
+/dev	Device files
+/proc	Process and kernel information
+/mnt	Mount point
+/boot	Boot files
+65. Linux commands
+System information
+uname -a
+hostname
+uptime
+whoami
+date
+CPU and memory
+top
+htop
+free -h
+vmstat
+ps aux
+Disk
+df -h
+du -sh *
+lsblk
+mount
+Networking
+ip addr
+ip route
+ping
+curl
+wget
+ss -tulnp
+nslookup
+dig
+traceroute
+Processes
+ps -ef
+kill <PID>
+kill -9 <PID>
+systemctl status nginx
+systemctl restart nginx
+File permissions
+chmod 755 file.sh
+chown user:group file.sh
+66. Shell scripting
+Shell scripting is used to automate repetitive Linux tasks.
+Example: Check whether a service is running.
+#!/bin/bash
+
+SERVICE="nginx"
+
+if systemctl is-active --quiet "$SERVICE"
+then
+    echo "$SERVICE is running"
+else
+    echo "$SERVICE is not running"
+fi
+Important concepts:
+•	Variables.
+•	If/else.
+•	For loops.
+•	While loops.
+•	Functions.
+•	Exit codes.
+•	Cron jobs.
+•	Input/output redirection.
+•	Pipes.
+67. Python programming
+Python is a high-level programming language used for automation, scripting, API integration and cloud management.
+Example: Check HTTP status of an application.
+import requests
+
+url = "https://example.com"
+
+response = requests.get(url, timeout=10)
+
+print("Status code:", response.status_code)
+
+if response.status_code == 200:
+    print("Application is healthy")
+else:
+    print("Application needs investigation")
+Important Python topics:
+•	Variables and data types.
+•	Lists, tuples and dictionaries.
+•	Conditions and loops.
+•	Functions.
+•	Exception handling.
+•	File handling.
+•	JSON.
+•	REST API calls.
+•	Modules and packages.
+68. Cron jobs
+Cron is used to schedule repetitive Linux tasks.
+Example:
+crontab -e
+Schedule a script every day at 2 AM:
+0 2 * * * /home/user/backup.sh
+69. Networking basics
+Term	Meaning
+HTTP	Application protocol
+HTTPS	HTTP secured using TLS
+TCP	Reliable, connection-oriented transport
+UDP	Connectionless transport
+DNS	Converts domain names into IP addresses
+IP	Network addressing
+SSH	Secure remote login
+NAT	Network Address Translation
+Port	Identifies a network service endpoint
+Firewall	Controls network traffic
+Common ports:
+Port	Service
+22	SSH
+25	SMTP
+53	DNS
+80	HTTP
+443	HTTPS
+3306	MySQL
+5432	PostgreSQL
+6379	Redis
+8080	Common application port
+9090	Common Prometheus port
+6443	Kubernetes API server
+10. Application technologies mentioned in the JD
+70. Java
+Java is an object-oriented programming language commonly used for enterprise banking applications.
+Deployment process:
+•	Developer writes Java code.
+•	Maven or Gradle builds the application.
+•	JAR or WAR artifact is generated.
+•	Artifact is stored in Artifactory.
+•	Jenkins deploys the artifact to a server or container platform.
+•	Application is monitored.
+71. Node.js
+Node.js is a JavaScript runtime used for server-side application development.
+Common deployment steps:
+npm install
+npm test
+npm run build
+npm start
+It can be deployed on EC2, Docker, ECS or Kubernetes.
+72. .NET
+.NET is Microsoft’s development platform used to build enterprise applications.
+Common deployment:
+dotnet restore
+dotnet build
+dotnet test
+dotnet publish -c Release
+The published application can be packaged into a Docker image and deployed to Kubernetes.
+73. Go
+Go (Golang) is a programming language commonly used for cloud-native applications and microservices.
+Common build command:
+go build -o app
+It is often used to create lightweight containerized applications.
+74. Microservices architecture
+Microservices architecture divides a large application into smaller independent services.
+Example banking application:
+•	Customer service.
+•	Account service.
+•	Payment service.
+•	Transaction service.
+•	Notification service.
+Advantages:
+•	Independent deployment.
+•	Independent scaling.
+•	Better modularity.
+•	Fault isolation.
+Challenges:
+•	Network communication.
+•	Distributed tracing.
+•	Service discovery.
+•	Data consistency.
+•	Security.
+75. SaaS
+SaaS means Software as a Service.
+It is a software delivery model where applications are hosted and managed by a service provider and accessed over the internet.
+Examples:
+•	Salesforce.
+•	Microsoft 365.
+•	Jira Cloud.
+•	ServiceNow.
+From a DevOps perspective, SaaS involves availability, integrations, access control, monitoring, security and service reliability.
+11. Enterprise DevOps and infrastructure architecture
+76. Infrastructure Architecture
+Infrastructure architecture describes how servers, networks, storage, databases, security and applications are connected.
+Example enterprise banking architecture:
+Typical flow:
+•	Customer accesses banking application.
+•	DNS resolves the application domain.
+•	WAF checks incoming traffic.
+•	Load balancer distributes requests.
+•	Kubernetes receives application requests.
+•	Microservices process transactions.
+•	Database stores transaction information.
+•	Monitoring tools collect application and infrastructure metrics.
+•	SIEM collects security events.
+Interview 
+“I understand infrastructure architecture by identifying compute, networking, storage, application, database and security components, and how they communicate with each other.”
+77. LLD – Low-Level Design
+LLD means Low-Level Design.
+It is a technical document describing exactly how a solution will be implemented.
+For a DevOps project, LLD may include:
+•	Architecture diagram.
+•	Server specifications.
+•	Network configuration.
+•	CI/CD pipeline design.
+•	Jenkins controller and agent setup.
+•	Docker image strategy.
+•	Kubernetes cluster design.
+•	Monitoring architecture.
+•	Security implementation.
+•	Backup and disaster recovery.
+•	Deployment and rollback procedures.
+Example: If you are designing a Jenkins pipeline for a banking application, your LLD will explain Git integration, build agents, artifact storage, security scanning, deployment stages and production approval.
+78. OEM
+OEM stands for Original Equipment Manufacturer.
+In this JD, it means working with external product or technology vendors.
+Examples:
+•	AWS.
+•	Red Hat.
+•	Palo Alto Networks.
+•	Dynatrace.
+•	JFrog.
+If there is a product bug, you coordinate with the OEM support team, provide logs, collect evidence, test the fix and implement the patch after validation.
+79. Patch Management
+Patch management is the process of updating software to fix vulnerabilities, bugs and compatibility issues.
+Steps:
+•	Identify available patches.
+•	Review release notes.
+•	Check security impact.
+•	Test in development.
+•	Validate in staging.
+•	Take backups.
+•	Obtain required production approvals.
+•	Deploy patches.
+•	Verify application health.
+•	Maintain rollback plans.
+80. Application Health Check
+Health checks determine whether an application is functioning properly.
+Types:
+•	Liveness: Is the application running?
+•	Readiness: Can the application handle traffic?
+•	Startup: Has the application completed startup?
+Example:
+curl -I https://example.com
+For an application health endpoint:
+curl http://localhost:8080/health
+A successful HTTP response alone does not always prove that all application dependencies are healthy.
+81. Chaos Engineering
+Chaos Engineering means deliberately introducing controlled failures to test application resilience.
+Examples:
+•	Stop a Kubernetes pod.
+•	Terminate an EC2 instance.
+•	Introduce network latency.
+•	Simulate database unavailability.
+•	Test availability-zone failure scenarios.
+Tools include:
+•	LitmusChaos.
+•	Chaos Mesh.
+•	AWS Fault Injection Service.
+Interview 
+“We conduct controlled failure experiments to validate high availability, auto-recovery, failover and application resilience. We define a hypothesis, establish a baseline, introduce a controlled fault and measure the recovery.”
+82. High Availability (HA)
+High Availability means designing infrastructure so applications remain available even if some components fail.
+Example:
+•	Multiple EC2 instances.
+•	Multiple Availability Zones.
+•	Application Load Balancer.
+•	Kubernetes replicas.
+•	Database Multi-AZ.
+•	Health checks.
+•	Automated failover.
+83. Disaster Recovery (DR)
+Disaster Recovery means restoring infrastructure and applications after a major failure.
+Two important concepts:
+•	RTO – Recovery Time Objective: Maximum acceptable recovery time.
+•	RPO – Recovery Point Objective: Maximum acceptable data loss measured in time.
+Example:
+If RTO is 2 hours, the service should be restored within 2 hours.
+If RPO is 15 minutes, the acceptable data loss window is 15 minutes.
+84. Reusable artifacts, toolkits and accelerators
+These are standardized, reusable DevOps components.
+Examples:
+•	Common Jenkins pipeline templates.
+•	Terraform modules.
+•	Ansible roles.
+•	Docker base images.
+•	Kubernetes Helm charts.
+•	Monitoring dashboards.
+•	Security scanning templates.
+Why useful?
+They reduce repetitive work, maintain consistency and help teams implement standard practices across multiple projects.
+85. Production Release Management
+Release management controls how application changes are deployed into production.
+Common deployment strategies:
+Strategy	Explanation
+Rolling deployment	Gradually replaces old instances
+Blue-green	Maintains old and new environments and switches traffic
+Canary	Releases to a small percentage of users first
+Recreate	Stops old version and starts new version
+In banking, deployment approvals, testing, audit trails and rollback plans are particularly important.
+12. Atlassian tools
+86. Jira
+Jira is a project and issue tracking tool.
+Used for:
+•	Creating tasks.
+•	Managing bugs.
+•	Sprint planning.
+•	Tracking deployment activities.
+•	Assigning responsibilities.
+•	Tracking incidents.
+Important terms:
+•	Epic.
+•	Story.
+•	Task.
+•	Bug.
+•	Sprint.
+•	Backlog.
+•	Workflow.
+•	Kanban board.
+87. Confluence
+Confluence is a documentation and knowledge management tool.
+Used for:
+•	Technical documentation.
+•	LLD/HLD documents.
+•	Deployment procedures.
+•	Troubleshooting guides.
+•	Incident reports.
+•	Runbooks.
+•	Knowledge sharing.
+Difference:
+Jira manages work and tasks. Confluence manages documentation and knowledge.
+13. Important practical interview scenarios
+These questions connect several terms from your JD. Prepare them carefully.
+Question	What you should explain
+Jenkins pipeline failed	Build logs, Git, agent, credentials, dependencies
+AWS EC2 is unreachable	Instance status, security group, NACL, route table, SSH
+Kubernetes pod is pending	Events, resource requests, node capacity, PVC, taints
+Application response is slow	AppDynamics, database, CPU, memory, network
+Certificate is expiring	CA renewal, CSR, keystore, certificate rotation
+Docker image has vulnerabilities	Scan, patch base image, rebuild, retest
+Production deployment failed	Rollback, health checks, RCA
+Terraform state deleted	Remote backend, versioning and state recovery
+Multiple failed logins	SIEM alerts, SOC investigation, access controls
+Payment API is unavailable	API Gateway, service health, logs, database and network
+EC2 CPU reaches 95%	CloudWatch, Linux process checks, scaling
+Database is unavailable	Connectivity, credentials, DB health, failover
+14. Most important differences to remember
+These are frequently asked as rapid-fire questions.
+Comparison	Main difference
+Docker vs Kubernetes	Containerization vs orchestration
+Git vs GitHub	Version control vs hosting platform
+Jenkins vs Ansible	CI/CD automation vs configuration automation
+Terraform vs Ansible	Infrastructure provisioning vs configuration management
+Prometheus vs Grafana	Metrics collection vs visualization
+ELK vs Prometheus	Log analysis vs metrics monitoring
+SIEM vs SOC	Security technology vs security team
+Authentication vs Authorization	Identity vs permissions
+PV vs PVC	Storage resource vs storage request
+Deployment vs StatefulSet	Stateless vs stateful workloads
+ALB vs NLB	Layer 7 vs Layer 4
+S3 vs EBS	Object storage vs block storage
+RDS Multi-AZ vs Read Replica	High availability vs read scaling
+HPA vs Cluster Autoscaler	Scales pods vs scales nodes
+Continuous Delivery vs Deployment	Production-ready release vs automatic production release
+Blue-green vs Canary	Environment switch vs gradual traffic rollout
+15. What you should say about your experience
+The interviewer may ask:
+“How will you contribute to our DevOps team?”
+You can 
+“I can contribute to the automation and management of enterprise DevOps infrastructure. My focus would be on building reliable CI/CD pipelines, automating infrastructure provisioning, managing Docker and Kubernetes environments, implementing monitoring and alerting, and troubleshooting production issues.
+I also understand the importance of security in the banking domain, including access control, certificate management, vulnerability scanning, audit logging and compliance requirements.
+I would work closely with development, QA, infrastructure and security teams to improve deployment reliability and reduce manual intervention.”
+16. Final interview preparation checklist
+Use this to check your preparation before tomorrow.
+Your preparation tracker
+0/36
+DevOps and CI/CD
+DevOps lifecycle
+CI/CD pipeline
+Jenkins controller and agents
+Git and GitHub
+Maven and Artifactory
+SonarQube and Quality Gates
+Containers and Kubernetes
+Docker architecture and commands
+Dockerfile and networking
+Kubernetes architecture
+Pods, deployments and services
+Ingress, ConfigMap and Secrets
+PV, PVC and storage
+Kubernetes troubleshooting and upgrade
+AWS and IaC
+EC2, S3, IAM and VPC
+ALB, NLB and Auto Scaling
+EKS, ECS and Fargate
+CloudWatch and CloudTrail
+Terraform state and modules
+Ansible, Chef and Puppet
+Monitoring and Security
+AppDynamics and Dynatrace
+Prometheus and Grafana
+ELK stack
+PCI-DSS
+SIEM and SOC
+Prisma Cloud
+API security and JWT
+SSL/TLS and certificate rotation
+AAA and RBAC
+Enterprise and Production
+Linux and shell scripting
+Python fundamentals
+Microservices
+Jira and Confluence
+LLD and infrastructure architecture
+Chaos Engineering
+High availability and DR
+Production troubleshooting and rollback
+My final recommendation
+For this bank interview, concentrate most on these six areas:
+•	Jenkins pipeline – explain an end-to-end CI/CD implementation.
+•	AWS – explain how you build secure and highly available infrastructure.
+•	Kubernetes – troubleshoot real production issues.
+•	Terraform and Ansible – explain infrastructure automation.
+•	Banking security – PCI-DSS, SIEM, SOC, Prisma Cloud and certificate management.
+•	Monitoring – AppDynamics, Prometheus, Grafana and ELK.
+One important point: Don’t just memorize definitions. Interviewers will want to know how you have used these technologies, how you troubleshoot failures and how you protect production systems.
+I recommend practising scenario-based questions rather than only theoretical definitions tonight.
+
+
+This is not just a regular AWS DevOps role. The bank is looking for someone who can manage production infrastructure, automate deployments, maintain security and work with application, infrastructure and security teams.
+My recommendation is to prepare for a technical + scenario-based interview, especially because this is a banking environment.
+1. Most important topics for tomorrow
+Prepare these topics first.
+Priority	Topic	What you should know
+1	Jenkins	Pipeline, agents, stages, plugins, troubleshooting
+2	AWS	EC2, VPC, IAM, S3, ELB, ASG, EKS, CloudWatch
+3	Kubernetes	Pods, deployments, services, ingress, PV/PVC
+4	Docker	Dockerfile, images, containers, networking
+5	Terraform	State, modules, remote backend, locking
+6	Ansible	Playbooks, inventory, roles, ad-hoc commands
+7	Linux	Troubleshooting, CPU, memory, disk, processes
+8	Monitoring	AppDynamics, Prometheus, Grafana, ELK
+9	Security	SSL/TLS, certificates, IAM, secrets, container security
+10	Scripting	Shell scripting and Python basics
+2. Most expected interview questions with answers
+Q1. Tell me about yourself.
+Very important
+You can 
+“I have over 4 years of experience in IT, primarily working in DevOps and infrastructure-related activities.
+I have experience working with AWS cloud services, Linux administration, Docker, Kubernetes, Jenkins, Git, Terraform and Ansible.
+I have worked on CI/CD automation, application deployment, infrastructure management, troubleshooting and monitoring.
+I also have experience working with cross-functional teams, handling production-related issues, validating APIs and coordinating with development and QA teams.
+I am interested in this opportunity because it will allow me to work on enterprise-level DevOps infrastructure, automation, cloud technologies and production reliability.”
+Only mention tools and responsibilities that you have actually worked with.
+Q2. Explain your CI/CD pipeline architecture.
+
+“In my project, we use Git as our version control system. Whenever developers push code into Git, it triggers a Jenkins pipeline through a webhook.
+The pipeline consists of the following stages:
+•	Checkout – Pull source code from Git.
+•	Build – Compile the application using Maven or Gradle.
+•	Code Quality – Perform SonarQube analysis.
+•	Security Scan – Scan dependencies and images.
+•	Test – Execute unit and integration tests.
+•	Build Docker Image – Create the application image.
+•	Push Image – Push the image to ECR or another container registry.
+•	Deploy – Deploy the application to Kubernetes or the target environment.
+•	Validation – Perform health checks.
+•	Notification – Send deployment status to the team.
+We also maintain rollback mechanisms in case of deployment failure.”
+Q3. How do you implement near-zero-touch production deployment?
+
+“Near-zero-touch deployment means automating the complete deployment process with minimal manual intervention.
+I would implement:
+•	Git-based version control.
+•	Jenkins automated pipeline.
+•	Automated build and testing.
+•	SonarQube code quality checks.
+•	Security and vulnerability scanning.
+•	Docker image creation and versioning.
+•	Automated deployment using Kubernetes.
+•	Automated health checks.
+•	Approval gates for production, where required.
+•	Automated rollback in case of failures.
+This reduces human errors, deployment time and operational effort.”
+Q4. What is the difference between Docker and Kubernetes?
+Docker	Kubernetes
+Containerization platform	Container orchestration platform
+Creates and runs containers	Manages containerized workloads
+Builds Docker images	Deploys and manages workloads
+Runs individual containers	Manages multiple containers
+Provides container networking	Manages service discovery and networking
+Interview tip: Docker packages the application, while Kubernetes manages and orchestrates the application containers.
+Q5. What happens if a Kubernetes pod goes into CrashLoopBackOff?
+
+“First, I will check the pod status and investigate why the container is restarting.”
+Commands:
+kubectl get pods -n <namespace>
+
+kubectl describe pod <pod-name> -n <namespace>
+
+kubectl logs <pod-name> -n <namespace>
+
+kubectl logs <pod-name> --previous -n <namespace>
+
+kubectl get events -n <namespace>
+I will investigate:
+•	Application errors.
+•	Incorrect environment variables.
+•	Missing ConfigMaps or Secrets.
+•	Liveness and readiness probe failures.
+•	Memory limits and OOMKilled.
+•	Database or external service connectivity.
+After identifying the root cause, I will fix it and verify pod stability.
+Q6. How do you manage Terraform state files?
+
+“Terraform state maintains the mapping between Terraform configuration and actual infrastructure resources.
+In a team environment, I prefer remote state storage, such as an AWS S3 backend, with state locking using a supported locking mechanism.
+This helps:
+•	Avoid local state inconsistencies.
+•	Allow team collaboration.
+•	Prevent concurrent state modifications.
+•	Maintain state version history.
+•	Recover from accidental changes.”
+Q7. How do you monitor production applications?
+
+“I use monitoring tools such as Prometheus, Grafana, ELK or AppDynamics, depending on the project setup.
+I monitor:
+•	CPU utilization.
+•	Memory utilization.
+•	Disk utilization.
+•	Application response time.
+•	HTTP 4xx and 5xx errors.
+•	API latency.
+•	Database connectivity.
+•	Pod and container health.
+I configure thresholds and alerts so that the support team gets notified before the issue affects end users.”
+3. Banking-specific questions – very important
+This is where you can differentiate yourself from candidates who only know basic DevOps.
+Q8. What is PCI-DSS?
+
+“PCI-DSS stands for Payment Card Industry Data Security Standard.
+It is a security standard designed to protect payment card information.
+From a DevOps perspective, we need to ensure:
+•	Secure infrastructure configuration.
+•	Restricted access using IAM and RBAC.
+•	Encryption of sensitive data.
+•	Secure network communication.
+•	Vulnerability scanning.
+•	Audit logging.
+•	Secure CI/CD pipelines.
+•	Regular patching and updates.
+We should also ensure that cardholder data is not exposed in application logs, pipeline logs or container images.”
+Q9. What is SIEM and SOC?
+
+•	SIEM: Security Information and Event Management. It collects and analyzes logs from multiple systems to identify suspicious activities.
+•	SOC: Security Operations Center. It is the team responsible for monitoring, investigating and responding to security incidents.
+Example:
+If someone tries multiple unauthorized logins to a production server, SIEM can identify suspicious login patterns and generate an alert for the SOC team.
+Q10. What is Prisma Cloud?
+
+“Prisma Cloud is a cloud security platform from Palo Alto Networks.
+It helps secure cloud infrastructure, workloads, containers and Kubernetes environments.
+It provides:
+•	Vulnerability scanning.
+•	Container image security.
+•	Misconfiguration detection.
+•	Cloud security posture management.
+•	Runtime security.
+•	Compliance monitoring.
+For example, before deploying a Docker image to production, we can scan it for vulnerabilities and block deployment if critical vulnerabilities are detected.”
+Q11. How do you secure a Jenkins pipeline?
+
+“I follow multiple security practices:
+•	Use role-based access control.
+•	Store credentials in Jenkins Credentials Manager.
+•	Never hardcode passwords or access keys.
+•	Integrate SonarQube and security scanning.
+•	Scan Docker images.
+•	Restrict production deployment permissions.
+•	Use HTTPS.
+•	Maintain audit logs.
+•	Regularly update Jenkins and plugins.
+•	Use dedicated and secured Jenkins agents.”
+Q12. Explain SSL and TLS handshake.
+
+“SSL/TLS provides encrypted communication between clients and servers.
+During a TLS handshake:
+•	Client sends ClientHello with supported TLS versions and cipher suites.
+•	Server responds with ServerHello.
+•	Server provides its digital certificate.
+•	Client validates the certificate and hostname.
+•	Both sides establish shared session keys.
+•	Encrypted communication starts.”
+Important: Modern systems should use TLS rather than obsolete SSL versions.
+Q13. How do you rotate SSL certificates?
+
+“I first check the certificate expiry date and identify the services using that certificate.
+Then:
+•	Generate a new private key and CSR, if required.
+•	Get the certificate issued by the CA.
+•	Validate the certificate chain.
+•	Import the certificate into the appropriate keystore or secret manager.
+•	Update the certificate in the load balancer, ingress or application server.
+•	Reload or restart the relevant service if required.
+•	Verify the certificate using OpenSSL.
+•	Monitor the application after rotation.
+I also ensure that rollback is available if the new certificate causes issues.”
+Commands:
+openssl x509 -in certificate.crt -text -noout
+
+openssl s_client -connect example.com:443
+
+keytool -list -v -keystore keystore.jks
+4. Scenario-based questions
+Prepare these before sleeping
+Interview question	What interviewer expects
+Jenkins build suddenly fails. What will you check?	Console logs, agents, credentials, Git, disk
+Production server CPU reaches 95%.	top, ps, logs, processes, scaling
+Kubernetes node goes down.	Node status, scheduling, replicas, recovery
+Deployment is successful but application is unavailable.	Service, ingress, endpoints, probes, logs
+Terraform state file gets deleted.	Backend recovery, versioning, state recovery
+Docker container exits immediately.	docker logs, inspect, exit code, entrypoint
+SSL certificate expires.	Certificate renewal and rotation
+Application response time increases.	APM, CPU, memory, DB, API latency
+Database connection fails.	Network, port, credentials, DB health
+Deployment causes production issues.	Rollback, monitoring, incident communication
+Q14. Production application is down. How will you troubleshoot?
+
+“I follow a systematic troubleshooting approach.
+First, I check whether the issue is infrastructure-related or application-related.
+For infrastructure:
+•	Check EC2 instance status.
+•	Check CPU, memory and disk.
+•	Verify network connectivity.
+•	Check security groups and load balancers.
+For Kubernetes:
+•	Check pods and nodes.
+•	Check pod logs and events.
+•	Verify services and ingress.
+•	Check readiness and liveness probes.
+For application:
+•	Check application logs.
+•	Verify database connectivity.
+•	Check API response codes.
+•	Check external dependencies.
+Once the root cause is identified, I coordinate with the respective team, restore the service and perform root cause analysis.”
+Q15. What is Chaos Engineering?
+
+“Chaos Engineering is the practice of intentionally introducing controlled failures into infrastructure to understand how systems behave and validate their resilience.
+Examples:
+•	Terminating an EC2 instance.
+•	Killing a Kubernetes pod.
+•	Introducing network latency.
+•	Simulating service failures.
+•	Testing database failover.
+We perform these tests in controlled environments with proper safeguards to ensure that applications can recover automatically.”
+Q16. What is the difference between Liveness and Readiness probes?
+•	Liveness probe: Checks whether the application is alive. If it fails repeatedly, Kubernetes restarts the container.
+•	Readiness probe: Checks whether the application is ready to receive traffic. If it fails, Kubernetes removes the pod from service endpoints until it becomes ready.
+Q17. How do you deploy a microservice application?
+
+“I containerize each microservice using Docker, push the images to a container registry and deploy them using Kubernetes.
+I use:
+•	Deployment for application replicas.
+•	Service for internal communication.
+•	Ingress for external access.
+•	ConfigMap for application configuration.
+•	Secrets for sensitive information.
+•	HPA for autoscaling.
+•	Prometheus and Grafana for monitoring.
+Each microservice can be deployed and scaled independently.”
+5. AWS services – questions you should know
+AWS service	Purpose
+EC2	Virtual servers
+S3	Object storage
+IAM	Identity and access management
+VPC	Isolated virtual network
+Subnet	Network segmentation
+Security Group	Instance-level virtual firewall
+NACL	Subnet-level network access control
+ALB	Application load balancing
+NLB	Network load balancing
+ASG	Automatic instance scaling
+EKS	Managed Kubernetes
+ECS	Container orchestration
+ECR	Docker image registry
+RDS	Managed relational database
+CloudWatch	Monitoring and logs
+CloudTrail	AWS API activity auditing
+Route 53	DNS management
+KMS	Encryption key management
+Secrets Manager	Secure secrets storage
+SQS	Message queue
+Lambda	Serverless computing
+Likely AWS questions:
+•	What is the difference between ALB and NLB?
+•	What is the difference between public and private subnets?
+•	How do you connect private EC2 instances to the internet?
+•	What is the difference between IAM roles and IAM users?
+•	How does Auto Scaling work?
+•	How do you secure an S3 bucket?
+•	What is the difference between ECS and EKS?
+•	How do you monitor an EC2 instance?
+•	What is VPC peering?
+•	How do you implement high availability across Availability Zones?
+6. Linux and Shell Scripting
+These are very common in enterprise DevOps interviews.
+Q18. How do you check CPU and memory utilization?
+top
+free -h
+uptime
+vmstat 1
+ps aux --sort=-%cpu | head
+Q19. How do you check disk utilization?
+df -h
+du -sh *
+lsblk
+Q20. How do you check which process is using a particular port?
+netstat -tulnp
+Or:
+ss -tulnp
+lsof -i :8080
+Q21. How do you check application logs?
+tail -f application.log
+
+grep -i "error" application.log
+
+journalctl -u nginx -f
+Q22. Write a shell script to check disk utilization.
+#!/bin/bash
+
+THRESHOLD=80
+
+USAGE=$(df / | awk 'NR==2 {gsub("%","",$5); print $5}')
+
+if [ "$USAGE" -gt "$THRESHOLD" ]; then
+    echo "Warning: Disk usage is above 80%"
+else
+    echo "Disk usage is normal"
+fi
+7. Ansible and Jenkins questions
+Q23. What is Ansible?
+Ansible is an automation and configuration management tool used to configure servers, install packages, manage services and deploy applications.
+Q24. What is the difference between Ansible and Terraform?
+Terraform	Ansible
+Infrastructure provisioning	Configuration management
+Creates AWS resources	Configures servers
+Declarative approach	Task-based automation
+Maintains state	Generally agentless
+Q25. What is a Jenkins agent?
+A Jenkins agent is a machine that executes pipeline jobs. The Jenkins controller manages jobs and distributes tasks to agents.
+Q26. How do you configure Jenkins to trigger a build automatically from Git?
+•	Configure Git repository in Jenkins.
+•	Configure a webhook in GitHub/GitLab.
+•	Configure the Jenkins pipeline trigger.
+•	Push code to Git.
+•	Webhook triggers Jenkins.
+•	Jenkins executes the pipeline.
+8. Additional JD-specific topics
+Don’t ignore these because they are explicitly mentioned in the job description.
+Topic	Prepare this
+AppDynamics	APM, transaction monitoring, application performance
+Prometheus	Metrics collection and alerting
+Grafana	Monitoring dashboards
+ELK	Elasticsearch, Logstash, Kibana
+Jira	Issue tracking and Agile
+Confluence	Documentation and knowledge management
+Chef/Puppet	Configuration management
+Container Security	Image scanning, vulnerabilities, runtime security
+API Security	Authentication, authorization, TLS, rate limiting
+SaaS	Software as a Service
+Microservices	Independent services and communication
+9. Questions about your experience
+These questions are especially important because the JD asks for 5–7 years of experience.
+Q27. Explain your current project architecture.
+Prepare to explain:
+•	What application you are supporting.
+•	Which cloud platform you use.
+•	How many environments you manage.
+•	How developers push code.
+•	How Jenkins builds and deploys applications.
+•	Where Docker images are stored.
+•	How Kubernetes manages applications.
+•	How monitoring and alerting work.
+•	What production issues you have resolved.
+Q28. What was the most challenging production issue you handled?
+Use this structure:
+•	Situation – What was the issue?
+•	Investigation – What did you check?
+•	Root cause – What was responsible?
+•	Resolution – What action did you take?
+•	Prevention – How did you prevent recurrence?
+Use a genuine example from your project.
+Important: If you have 4+ years of experience, state that honestly. Don’t claim 5–7 years just to match the JD. Highlight the responsibilities and technical work you have handled.
+10. Questions you should ask the interviewer
+At the end, they may ask: “Do you have any questions for us?”
+Ask these:
+•	What is the current cloud infrastructure – AWS, Azure or hybrid?
+•	Are you using Jenkins or any other CI/CD platform?
+•	Is the application infrastructure primarily Kubernetes-based or VM-based?
+•	Which monitoring tools are currently implemented – AppDynamics, Dynatrace or Prometheus?
+•	Will this role focus more on DevOps automation or production infrastructure and support?
+

@@ -1,0 +1,698 @@
+Node exporter check
+
+http://10.63.85.11:9100/metrics
+http://10.64.213.42:9100/metrics
+
+Prometheus
+
+http://10.63.85.15:9090/targets?search=
+
+grafana
+
+http://10.63.85.15:3000/dashboards
+
+how to integrate nodes 
+
+cat /etc/prometheus/prometheus.yml
+
+  - job_name: "node_exporter"
+
+    # metrics_path defaults to '/metrics'
+    # scheme defaults to 'http'.
+
+    static_configs:
+      - targets: ['10.63.85.11:9100', '10.64.213.42:9100']
+
+sudo systemctl restart Prometheus
+
+check  on Prometheus if it is not up
+
+Node Exporter is running	curl http://<node>:9100/metrics
+Prometheus sees the node	http://<prometheus>:9090/targets
+Grafana shows data	Dashboard should display metrics for each node
+
+	
+
+Check a specific port (e.g., 9100 for Node Exporter)
+
+sudo nano /etc/systemd/system/node_exporter.service
+
+sudo systemctl daemon-reload
+sudo systemctl restart node_exporter
+
+sudo netstat -tulnp | grep :9100
+
+
+error on Prometheus
+
+Get "http://10.64.213.42:9100/metrics": dial tcp 10.64.213.42:9100: connect: no route to host
+
+Check routing/connectivity from Prometheus server
+Run this from the Prometheus server:
+a) Can it ping the node?
+bash
+CopyEdit
+ping 10.64.213.42
+b) Can it connect to port 9100?
+bash
+CopyEdit
+telnet 10.64.213.42 9100
+
+
+again error
+
+
+telnet 10.64.213.42 9100 Trying 10.64.213.42... telnet: connect to address 10.64.213.42: No route to host
+
+. Check firewall on 10.64.213.42
+
+sudo firewall-cmd --list-all
+sudo firewall-cmd --permanent --add-port=9100/tcp
+sudo firewall-cmd --reload
+
+
+
+
+1. Node Exporter
+Node Exporter is a small program that runs on a server and collects information about the server's health.
+
+It exposes metrics such as:
+
+CPU usage
+Memory usage
+Disk space and I/O
+Network traffic
+System load
+Filesystem usage
+For example, Node Exporter might expose:
+
+node_cpu_seconds_total
+node_memory_MemAvailable_bytes
+node_filesystem_avail_bytes
+
+Think of it as:
+
+Node Exporter = collects server metrics
+
+2. Prometheus
+Prometheus is the system that collects and stores those metrics.
+Prometheus periodically asks Node Exporter:
+"Give me your latest metrics."
+Node Exporter responds with the metrics, and Prometheus stores them as time-series data.
+
+Think of it as:
+
+Prometheus = collects + stores + queries metrics
+
+Prometheus also lets you query metrics using a language called PromQL.
+
+Example:
+
+100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+
+This can be used to calculate CPU utilization.
+
+3. Grafana
+Grafana is used to visualize the metrics.
+
+Instead of looking at raw Prometheus data, Grafana gives you dashboards with:
+
+📈 CPU graphs
+💾 Memory graphs
+💿 Disk usage
+🌐 Network traffic
+🚨 Alerts
+Think of it as:
+
+Grafana = turns metrics into dashboards and visualizations
+
+How they work together
+The basic architecture looks like this:
+
+                 Your Server
+                     │
+                     ▼
+              ┌──────────────┐
+              │ Node Exporter│
+              └──────┬───────┘
+                     │ metrics
+                     ▼
+              ┌──────────────┐
+              │  Prometheus  │
+              └──────┬───────┘
+                     │ PromQL / data
+                     ▼
+              ┌──────────────┐
+              │    Grafana   │
+              └──────┬───────┘
+                     │
+                     ▼
+              📊 Dashboard
+
+Easy analogy
+Imagine you're monitoring a car:
+
+Node Exporter → sensors on the car measuring speed, fuel, temperature, etc.
+Prometheus → collects and stores those sensor readings.
+Grafana → displays them on a dashboard.
+You → look at the dashboard and notice, for example, that the engine temperature is too high.
+So the simplest way to remember it is:
+
+Node Exporter → gets metrics
+Prometheus → stores and queries metrics
+Grafana → visualizes metrics
+
+
+AWS EC2 → Node Exporter → Prometheus → Grafana
+
+You can do the whole setup on one Ubuntu EC2 instance for learning. For production, you would normally separate the components.
+
+1. Create an EC2 instance
+In AWS:
+
+Launch an Ubuntu 24.04 LTS EC2 instance.
+Instance type: t2.micro/t3.micro is enough for a basic lab, though running all three services together may need more memory.
+Create/download your .pem SSH key.
+In the Security Group, allow:
+Port	Purpose	Source
+22	SSH	Your IP
+3000	Grafana	Your IP
+9090	Prometheus	Your IP
+9100	Node Exporter	Your IP
+
+For a real environment, don't expose 9090/9100 publicly; restrict them to the monitoring server/security group.
+
+2. Connect to EC2
+From your computer:
+
+chmod 400 my-key.pem
+
+Then:
+
+ssh -i my-key.pem ubuntu@<EC2-PUBLIC-IP>
+
+Update the server:
+
+sudo apt update
+sudo apt upgrade -y
+
+3. Install Node Exporter
+Node Exporter collects CPU, RAM, disk, network, etc.
+
+Download it:
+
+cd /tmp
+
+wget https://github.com/prometheus/node_exporter/releases/latest/download/node_exporter-linux-amd64.tar.gz
+
+Extract:
+
+tar xvf node_exporter-linux-amd64.tar.gz
+
+Move the binary:
+
+sudo mv node_exporter-*/node_exporter /usr/local/bin/
+
+Create a user:
+
+sudo useradd --no-create-home --shell /bin/false node_exporter
+
+Create a systemd service:
+
+sudo nano /etc/systemd/system/node_exporter.service
+
+Put this inside:
+
+[Unit]
+Description=Node Exporter
+After=network.target
+
+[Service]
+User=node_exporter
+Group=node_exporter
+Type=simple
+ExecStart=/usr/local/bin/node_exporter
+
+[Install]
+WantedBy=multi-user.target
+
+Save and exit.
+
+Start it:
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now node_exporter
+
+Check:
+
+sudo systemctl status node_exporter
+
+You should see:
+
+Active: active (running)
+
+Node Exporter should now expose metrics on:
+
+http://<EC2-IP>:9100/metrics
+
+4. Install Prometheus
+Prometheus will collect the metrics from Node Exporter.
+
+Create a Prometheus user:
+
+sudo useradd --no-create-home --shell /bin/false prometheus
+
+Create directories:
+
+sudo mkdir /etc/prometheus
+sudo mkdir /var/lib/prometheus
+
+Download Prometheus:
+
+cd /tmp
+
+wget https://github.com/prometheus/prometheus/releases/latest/download/prometheus-linux-amd64.tar.gz
+
+Extract:
+
+tar xvf prometheus-linux-amd64.tar.gz
+
+Copy the binaries:
+
+cd prometheus-*/
+
+sudo cp prometheus /usr/local/bin/
+sudo cp promtool /usr/local/bin/
+
+Copy configuration:
+
+sudo cp -r consoles /etc/prometheus
+sudo cp -r console_libraries /etc/prometheus
+sudo cp prometheus.yml /etc/prometheus/
+
+Set ownership:
+
+sudo chown -R prometheus:prometheus /etc/prometheus
+sudo chown -R prometheus:prometheus /var/lib/prometheus
+
+5. Configure Prometheus
+Open the configuration:
+
+sudo nano /etc/prometheus/prometheus.yml
+
+Use:
+
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "node_exporter"
+    static_configs:
+      - targets: ["localhost:9100"]
+
+The important part is:
+
+targets: ["localhost:9100"]
+
+It tells Prometheus:
+
+"Get metrics from Node Exporter running on this machine."
+
+6. Create Prometheus service
+sudo nano /etc/systemd/system/prometheus.service
+
+Add:
+
+[Unit]
+Description=Prometheus
+After=network.target
+
+[Service]
+User=prometheus
+Group=prometheus
+Type=simple
+ExecStart=/usr/local/bin/prometheus \
+  --config.file=/etc/prometheus/prometheus.yml \
+  --storage.tsdb.path=/var/lib/prometheus/
+
+[Install]
+WantedBy=multi-user.target
+
+Start Prometheus:
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now prometheus
+
+Check:
+
+sudo systemctl status prometheus
+
+Prometheus should now be available at:
+
+http://<EC2-IP>:9090
+
+7. Check whether Prometheus sees Node Exporter
+Open:
+
+http://<EC2-IP>:9090
+
+Go to:
+
+Status → Targets
+
+You should see something similar to:
+
+node_exporter    UP
+
+This is an important concept:
+
+Node Exporter
+      │
+      │ metrics
+      ▼
+Prometheus
+      │
+      │ stored metrics
+      ▼
+Prometheus UI
+
+If node_exporter says UP, Prometheus is successfully collecting your EC2 metrics.
+
+8. Install Grafana
+Install Grafana from its official APT repository.
+
+First install prerequisites:
+
+sudo apt-get install -y apt-transport-https software-properties-common wget
+
+Add the Grafana GPG key:
+
+sudo mkdir -p /etc/apt/keyrings/
+
+wget -q -O - https://apt.grafana.com/gpg.key | \
+  gpg --dearmor | \
+  sudo tee /etc/apt/keyrings/grafana.gpg > /dev/null
+
+Add repository:
+
+echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main" | \
+  sudo tee /etc/apt/sources.list.d/grafana.list
+
+Install:
+
+sudo apt update
+sudo apt install grafana -y
+
+Start Grafana:
+
+sudo systemctl enable --now grafana-server
+
+Check:
+
+sudo systemctl status grafana-server
+
+9. Open Grafana
+Go to:
+
+http://<EC2-IP>:3000
+
+You'll get the Grafana login page.
+
+The initial login is typically:
+
+Username: admin
+Password: admin
+
+Grafana will ask you to change the password.
+
+10. Add Prometheus to Grafana
+In Grafana:
+
+Connections → Data sources → Add data source → Prometheus
+
+For the URL, because Prometheus is running on the same EC2 instance:
+
+http://localhost:9090
+
+Click:
+
+Save & test
+
+You should get something like:
+
+Successfully queried the Prometheus API.
+
+11. Create your dashboard
+Now Grafana can query Prometheus.
+
+You can create panels for:
+
+CPU Usage
+Memory Usage
+Disk Usage
+Network Traffic
+System Load
+
+For example, you could query Node Exporter CPU metrics with PromQL.
+
+The complete flow is:
+
+             AWS EC2
+                │
+                │
+       ┌────────▼─────────┐
+       │   Node Exporter  │
+       │      :9100       │
+       └────────┬─────────┘
+                │
+                │ metrics
+                ▼
+       ┌──────────────────┐
+       │    Prometheus    │
+       │      :9090       │
+       └────────┬─────────┘
+                │
+                │ PromQL
+                ▼
+       ┌──────────────────┐
+       │     Grafana      │
+       │      :3000       │
+       └──────────────────┘
+                │
+                ▼
+          📊 Dashboard
+
+The three ports to remember
+9100 → Node Exporter
+9090 → Prometheus
+3000 → Grafana
+
+One important improvement: for an actual AWS monitoring architecture, I'd recommend 2 EC2 instances—one monitored application/server and one monitoring server running Prometheus + Grafana. That makes the architecture much closer to what you'll encounter in a real DevOps job.
+
+
+IMP
+
+Create CPU Usage panel
+For CPU usage, enter this PromQL query: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+This calculates:
+100% - CPU idle %
+So if your CPU is 25% busy:
+CPU Usage = 25%
+
+Configure the visualization
+Choose:Time series
+Title: CPU Usage
+Unit:Percent (0-100)
+Then click:Run queries / Apply
+
+You'll get a graph showing CPU usage over time.
+
+Create Memory Usage panel
+Click:
+Add → Visualization
+Use:100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))
+Title:Memory Usage
+Unit:Percent (0-100)
+Choose:Time series
+
+Click:
+
+Apply
+
+Now you'll have:
+
+CPU Usage
+Memory Usage
+
+Create Disk Usage panel
+For root filesystem usage:
+
+100 * (1 - (
+  node_filesystem_avail_bytes{
+    mountpoint="/",
+    fstype!~"tmpfs|overlay"
+  }
+  /
+  node_filesystem_size_bytes{
+    mountpoint="/",
+    fstype!~"tmpfs|overlay"
+  }
+))
+
+Title:Disk Usage
+Unit:Percent (0-100)
+This shows approximately how much of / is being used.
+
+Create Network Receive Traffic
+Create another visualization.
+
+Use:rate(node_network_receive_bytes_total{device!="lo"}[5m])
+
+This shows the rate of incoming network traffic.
+
+For a more readable unit, select:
+
+bytes/sec
+
+Title:Network Receive
+
+Create Network Transmit Traffic
+Create another panel.
+Use:rate(node_network_transmit_bytes_total{device!="lo"}[5m])
+Title:Network Transmit
+Unit:bytes/sec
+
+   Create System Load
+Node Exporter provides system load metrics.
+Use:node_load1
+Title:System Load (1m)
+Visualization:Time series
+
+You can also create:
+node_load5
+
+and:
+node_load15
+
+for 5-minute and 15-minute load.
+
+16. Create a CPU core count/stat panel
+You can create a Stat panel showing the number of CPU cores.
+Query:count(node_cpu_seconds_total{mode="idle"})
+Title:CPU Cores
+Visualization:Stat
+
+17. Create an uptime panel
+This is useful for monitoring.
+Query:time() - node_boot_time_seconds
+This gives uptime in seconds.
+You can configure the unit to:
+seconds → duration
+Title:
+System Uptime
+
+18. Your dashboard could look like this
+A simple layout:
+
+┌─────────────────────┬─────────────────────┐
+│                     │                     │
+│     CPU Usage       │    Memory Usage     │
+│        23%          │        41%           │
+│                     │                     │
+├─────────────────────┼─────────────────────┤
+│                     │                     │
+│     Disk Usage      │    System Load      │
+│        35%          │       0.42           │
+│                     │                     │
+├─────────────────────┴─────────────────────┤
+│                                           │
+│          Network Receive / Transmit       │
+│              ~~~~~~~~                     │
+│                                           │
+└───────────────────────────────────────────┘
+
+19. Save the dashboard
+When you're happy with it:
+
+Click:
+Save dashboard
+Give it a name:
+EC2 Node Exporter Monitoring
+
+Click:
+
+Save
+
+Now you have your first monitoring dashboard. 🎉
+
+20. Useful PromQL queries
+Here is a handy list for your lab:
+
+CPU
+100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+Memory
+100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))
+Disk
+100 * (1 - (
+  node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}
+  /
+  node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}
+))
+
+Network received
+rate(node_network_receive_bytes_total{device!="lo"}[5m])
+
+Network transmitted
+rate(node_network_transmit_bytes_total{device!="lo"}[5m])
+
+1-minute load
+node_load1
+
+5-minute load
+node_load5
+
+15-minute load
+node_load15
+
+Uptime
+time() - node_boot_time_seconds
+
+Target health
+up
+
+21. The important flow to understand
+Once you've built this, understand this flow because it's fundamental to Prometheus/Grafana:
+
+                EC2
+                 │
+                 │
+        ┌────────▼────────┐
+        │ Node Exporter   │
+        │     :9100       │
+        └────────┬────────┘
+                 │
+                 │ /metrics
+                 ▼
+        ┌──────────────────┐
+        │   Prometheus     │
+        │      :9090       │
+        │                  │
+        │ Stores metrics   │
+        └────────┬─────────┘
+                 │
+                 │ PromQL
+                 ▼
+        ┌──────────────────┐
+        │     Grafana      │
+        │      :3000       │
+        │                  │
+        │    Dashboard     │
+        └──────────────────┘
+
+Node Exporter does not send data directly to Grafana.
+
+Instead:
+
+Node Exporter → Prometheus → Grafana
+
+That's the most important concept to remember.

@@ -1,0 +1,1568 @@
+Jenkins is the leading open-source automation server primarily used to facilitate Continuous Integration (CI) and Continuous Delivery (CD) pipelines.
+
+It is a Java-based tool that enables developers to automate the non-human parts of the software development process, focusing on building, testing, and deploying code reliably and quickly.
+
+------------------------------------------------------------------------------------------
+
+CI/CD Automation 
+
+Jenkins monitors a Version Control System (like Git/GitHub) and automatically triggers defined actions whenever code changes are pushed. (webhooks)
+
+Continuous Integration (CI): Automates the process of fetching code, compiling it, running unit tests, and producing a deployable artifact (like a Docker image).
+
+Continuous Delivery (CD): Automates the process of taking the built artifact and deploying it to target environments (Dev, QA, or Production).
+
+-----------------------------------------------------------------------------------------------
+
+Jenkins Architecture
+
+Jenkins typically operates in a distributed architecture to handle large workloads:
+
+Jenkins Master (Controller): The main server that handles scheduling jobs, managing the UI, storing configurations, and coordinating the agents.
+
+Jenkins Agents (Nodes): Slave machines (often Docker containers or VMs) that execute the actual build and test jobs. This offloads work from the Master and allows builds to run in parallel on different operating systems or hardware.
+
+---------------------------------------------------------------
+Key Features
+
+Pipelines (Jenkinsfile): The modern, preferred way to define CI/CD workflows. Pipelines are defined using Groovy code in a file named Jenkinsfile that is stored in the project's source code repository (Git). This allows the build process to be version-controlled like the application code itself (Pipeline-as-Code).
+
+Plugins: Jenkins's strength lies in its vast plugin ecosystem (thousands of plugins) that allow it to integrate with virtually any external tool, including Docker, Kubernetes, AWS, Terraform, Git, and various testing frameworks.
+
+Freestyle Projects: The original method for defining build jobs, suitable for simple, single-step tasks, but less flexible than Pipelines.
+
+-----------------------------------------------------------------------------------------
+Jenkinsfile <--- file format name
+
+Declaritive pipeline:
+
+// The 'pipeline' block is the root element for a Jenkins Pipeline
+pipeline {
+    agent any
+    stages {
+        stage('Checkout Code') {
+            steps {
+                sh 'echo "Starting pipeline run..."'
+                checkout scm 
+                sh 'echo "Code checked out successfully."'
+            }
+        }
+        stage('Build Application') {
+            steps {
+                sh 'echo "Building the application artifact..."'
+                sh './build.sh --skip-tests'
+                sh 'echo "Build complete."'
+            }
+        }
+        stage('Run Unit Tests') {
+            steps {
+                sh 'echo "Executing unit tests..."'
+                sh './run_tests.sh'
+            }
+        }
+        stage('Deploy to DEV') {
+            when {
+                branch 'develop'
+            }
+            steps {
+                sh 'echo "Deploying artifact to the Development Environment..."'
+            }
+        }
+    }
+    post {
+        always { 
+            cleanWs()
+        }
+        success {
+            sh 'echo "Pipeline SUCCESS: Build finished successfully!"'
+        }
+        failure {
+            sh 'echo "Pipeline FAILURE: Review logs for errors."'
+        }
+    }
+}
+-------------------------------------------------------------------------------------------------------------
+
+Scripted Jenkins Pipeline Example
+
+// A Scripted Pipeline starts with a 'node' block, which allocates an executor (agent).
+node {
+    // 1. Checkout Stage
+    stage('Checkout') {
+        // 'try/catch' blocks are common in Scripted Pipelines for explicit error handling.
+        try {
+            echo "Starting SCM checkout..."
+            // Check out the code from the repository
+            checkout scm
+        } catch (error) {
+            // If checkout fails, print the error and re-throw to fail the build.
+            echo "ERROR: Checkout failed: ${error}"
+            throw error 
+        }
+    }
+
+    // 2. Build Stage
+    stage('Build') {
+        // Use 'sh' to execute shell commands
+        sh 'echo "Building application with Maven..."'
+        // Example: Run a build command (e.g., compile code, generate artifact)
+        sh 'mvn clean package -DskipTests'
+    }
+
+    // 3. Conditional Stage
+    stage('Run Tests') {
+        // Groovy 'if' statement controls the flow
+        if (env.BRANCH_NAME == 'main') {
+            echo "Skipping tests for main branch deployment."
+        } else {
+            echo "Running unit and integration tests..."
+            // Example of running a test command
+            sh 'mvn test'
+        }
+    }
+
+    // 4. Deploy Stage
+    stage('Deploy') {
+        // Groovy logic for deployment decisions
+        if (fileExists('target/app.jar')) {
+            echo "Artifact found. Proceeding with deployment."
+            // Example: Deployment command using a custom shell script
+            sh './deploy_to_dev.sh'
+        } else {
+            // Throwing an error explicitly stops the build
+            error "Build artifact not found. Cannot deploy."
+        }
+    }
+}
+
+---------------------------------------------------------------------------------------------
+Essential Jenkins Interview Questions
+
+Q7. How do you trigger a Jenkins job?
+•	Manually from UI
+•	Via SCM changes (e.g., Git hooks)
+•	Scheduled (CRON jobs)
+•	API call
+•	Trigger from another job
+
+
+1. Q: CI, CD, and Continuous Deployment
+A: CI is merging code frequently and running automated builds/tests. CD ensures code is always ready for production (manual release gate). Continuous Deployment means every passed change automatically goes to production (no manual gate).
+
+2. Q: Jenkins Architecture (Master vs. Agent)
+A: The Master (Controller) handles scheduling, UI, and configuration. Agents (Nodes) execute the actual build and test workloads. Communication is typically via JNLP or SSH. Agents are used for parallel execution and isolation.
+
+3. Q: What is a Jenkinsfile and Pipeline-as-Code?
+A: The Jenkinsfile is a text file written in Groovy that defines the entire CI/CD pipeline. Pipeline-as-Code stores this file in Git, providing version control, auditability, and reproducibility for the entire build process.
+
+4. Q: Declarative vs. Scripted Pipelines
+A: Declarative is highly structured (fixed blocks: stages, agent). It's easier and standard for most workflows. Scripted uses full Groovy logic (if/else, try/catch, node block) for maximum custom control and complex flow logic.
+
+5. Q: How to handle secrets in a Pipeline?
+A: Secrets must be stored in the Jenkins Credentials Manager (never hardcoded). They are securely injected into pipeline steps using the withCredentials Groovy block, limiting their exposure only to the required step.
+
+6. Q: Explain Jenkins Shared Library.
+A: A Shared Library is a separate repository containing reusable Groovy functions (e.g., a standardized Docker build function). This is imported into multiple Jenkinsfiles to enforce consistency and adhere to DRY principles across many projects.
+
+7. Q: Dynamically provision Agents using Kubernetes (Pod Agents)?
+A: Using the Kubernetes Plugin, Jenkins spins up a disposable Pod (Agent) inside the EKS cluster only when a job runs. Once the job is finished, the Pod is terminated, ensuring a clean, cost-effective, and isolated environment for every build.
+
+8. Q: Describe a Rollback Process.
+A: A rollback is triggered by running the CD pipeline again, but specifically telling it to deploy the previous known-good artifact version (e.g., image v1.2.0) instead of the latest failed version.
+
+9. Q: Ensuring consistency and fast feedback cycles.
+A: Use Shared Libraries for standardization. Place quick stages (Unit Tests) early in the pipeline for fast feedback. Use Multi-stage Docker Builds and parallel execution to reduce overall run time.
+
+10. Q: Role of a Webhook in Jenkins integration.
+A: A Webhook is a mechanism where a Git service (GitHub/GitLab) sends an HTTP POST request to Jenkins when an event (like a code push) occurs. This immediately triggers the appropriate Jenkins job, enabling instant Continuous Integration.
+
+----------------------ECR-jenkins-pipleine--------------------------------------------------------------------
+
+pipeline{
+    agent { label 'dev' }
+    tools {
+        maven 'maven'
+    }
+    environment{
+        cred_var = credentials('AWS-Pratik_-ID')
+    }
+    stages{
+        stage('checkout stage'){
+            steps{
+                checkout scmGit(branches: [[name: '*/main']], extensions: [], userRemoteConfigs: [[credentialsId: 'PAT_Jenkins', url: 'https://github.com/Pratik497/Private_Repo.git']])
+            }
+        }
+        stage('Maven-build'){
+            steps{
+                sh 'mvn package'
+            }
+        }
+        stage('Docker-build'){
+            steps{
+                sh 'docker build -t 510301155996.dkr.ecr.ap-south-1.amazonaws.com/jenkins-repo:${BUILD_NUMBER} .'
+            }
+        }
+        stage('ECR Push'){
+            steps{
+                sh 'aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 510301155996.dkr.ecr.ap-south-1.amazonaws.com'
+                sh 'docker push 510301155996.dkr.ecr.ap-south-1.amazonaws.com/jenkins-repo:${BUILD_NUMBER}'
+                sh 'docker pull 510301155996.dkr.ecr.ap-south-1.amazonaws.com/jenkins-repo:${BUILD_NUMBER}'
+                sh 'docker run -itd --name ecr 510301155996.dkr.ecr.ap-south-1.amazonaws.com/jenkins-repo:${BUILD_NUMBER}'
+            }
+        }
+    }
+}
+https://github.com/iam-veeramalla/Jenkins-Zero-To-Hero/blob/main/README.md
+
+above imp for all steps writeen
+
+
+how to install jenkins on ec2 instance
+
+http://13.206.88.104:8080/
+Here’s a straightforward way to install Jenkins on an AWS EC2 instance running Ubuntu.
+
+1. Launch an EC2 instance
+In AWS:
+
+AMI: Ubuntu Server 24.04 LTS
+Instance type: t2.micro or t3.micro for a basic test setup
+Storage: 20+ GB
+Security Group:
+SSH — TCP 22 — your IP
+Jenkins — TCP 8080 — your IP (or 0.0.0.0/0 for temporary testing)
+Then SSH into the instance:
+
+ssh -i your-key.pem ubuntu@<EC2-PUBLIC-IP>
+
+2. Update the server
+sudo apt update
+sudo apt upgrade -y
+
+3. Install Java
+Jenkins requires Java. Install OpenJDK 21:
+
+sudo apt install fontconfig openjdk-21-jre -y
+
+Verify:
+
+java -version
+
+You should see Java 21 information.
+
+4. Add the Jenkins repository
+Install the Jenkins signing key:
+
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
+  https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+
+Add the Jenkins repository:
+
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] \
+https://pkg.jenkins.io/debian-stable binary/" | \
+sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+
+Then update:
+
+sudo apt update
+
+5. Install Jenkins
+sudo apt install jenkins -y
+
+Start Jenkins:
+
+sudo systemctl start jenkins
+
+Enable it to start automatically after reboot:
+
+sudo systemctl enable jenkins
+
+Check its status:
+
+sudo systemctl status jenkins
+
+You should see:
+
+Active: active (running)
+
+6. Get the initial Jenkins password
+Run:
+
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+
+Copy the password.
+
+7. Open Jenkins in your browser
+Go to:
+
+http://<EC2-PUBLIC-IP>:8080
+
+For example:
+
+http://54.123.45.67:8080
+
+You'll see the Unlock Jenkins page.
+
+Paste the password you obtained in the previous step.
+
+8. Complete the Jenkins setup
+Jenkins will ask you to choose plugins.
+
+For a normal installation, select:
+
+Install suggested plugins
+
+Then create your Jenkins admin user.
+
+That's it — Jenkins should now be running on your EC2 instance.
+
+Useful commands
+Check Jenkins:
+
+sudo systemctl status jenkins
+
+Restart Jenkins:
+
+sudo systemctl restart jenkins
+
+Stop Jenkins:
+
+sudo systemctl stop jenkins
+
+View Jenkins logs:
+
+sudo journalctl -u jenkins -f
+
+Check whether Jenkins is listening on port 8080:
+
+sudo ss -lntp | grep 8080
+
+
+New prject
+Jenkins Pipeline for Java based application using Maven, SonarQube, Argo CD, Helm and Kubernetes
+Screenshot 2023-03-28 at 9 38 09 PM
+
+Here are the step-by-step details to set up an end-to-end Jenkins pipeline for a Java application using SonarQube, Argo CD, Helm, and Kubernetes:
+
+Prerequisites:
+
+Java application code hosted on a Git repository
+Jenkins server
+Kubernetes cluster
+Helm package manager
+Argo CD
+Steps:
+
+1. Install the necessary Jenkins plugins:
+   1.1 Git plugin
+   1.2 Maven Integration plugin
+   1.3 Pipeline plugin
+   1.4 Kubernetes Continuous Deploy plugin
+
+2. Create a new Jenkins pipeline:
+   2.1 In Jenkins, create a new pipeline job and configure it with the Git repository URL for the Java application.
+   2.2 Add a Jenkinsfile to the Git repository to define the pipeline stages.
+
+3. Define the pipeline stages:
+    Stage 1: Checkout the source code from Git.
+    Stage 2: Build the Java application using Maven.
+    Stage 3: Run unit tests using JUnit and Mockito.
+    Stage 4: Run SonarQube analysis to check the code quality.
+    Stage 5: Package the application into a JAR file.
+    Stage 6: Deploy the application to a test environment using Helm.
+    Stage 7: Run user acceptance tests on the deployed application.
+    Stage 8: Promote the application to a production environment using Argo CD.
+
+4. Configure Jenkins pipeline stages:
+    Stage 1: Use the Git plugin to check out the source code from the Git repository.
+    Stage 2: Use the Maven Integration plugin to build the Java application.
+    Stage 3: Use the JUnit and Mockito plugins to run unit tests.
+    Stage 4: Use the SonarQube plugin to analyze the code quality of the Java application.
+    Stage 5: Use the Maven Integration plugin to package the application into a JAR file.
+    Stage 6: Use the Kubernetes Continuous Deploy plugin to deploy the application to a test environment using Helm.
+    Stage 7: Use a testing framework like Selenium to run user acceptance tests on the deployed application.
+    Stage 8: Use Argo CD to promote the application to a production environment.
+
+5. Set up Argo CD:
+    Install Argo CD on the Kubernetes cluster.
+    Set up a Git repository for Argo CD to track the changes in the Helm charts and Kubernetes manifests.
+    Create a Helm chart for the Java application that includes the Kubernetes manifests and Helm values.
+    Add the Helm chart to the Git repository that Argo CD is tracking.
+
+6. Configure Jenkins pipeline to integrate with Argo CD:
+   6.1 Add the Argo CD API token to Jenkins credentials.
+   6.2 Update the Jenkins pipeline to include the Argo CD deployment stage.
+
+7. Run the Jenkins pipeline:
+   7.1 Trigger the Jenkins pipeline to start the CI/CD process for the Java application.
+   7.2 Monitor the pipeline stages and fix any issues that arise.
+This end-to-end Jenkins pipeline will automate the entire CI/CD process for a Java application, from code checkout to production deployment, using popular tools like SonarQube, Argo CD, Helm, and Kubernetes.
+
+
+---
+❓ Q9: Describe a robust CI/CD pipeline you’ve implemented.
+
+"In a recent project, we used GitLab CI to build, test, and deploy a microservices app. The pipeline was triggered by merges to specific branches. We had build stages for containerization, test stages for unit/integration testing using Pytest, and deploy stages using Helm charts to AWS EKS. We used GitLab runners, integrated SonarQube for code quality, and Slack for notifications."
+
+
+Q15: A pipeline fails after deploying to production. What steps do you take?
+
+1.	Check logs of the failed job for errors
+2.	Use monitoring tools to identify anomalies in performance or logs
+3.	Trigger rollback (via Terraform or CodeDeploy)
+4.	Alert the team and implement a hotfix if needed
+5.	Perform root cause analysis
+6.	Add regression tests or monitoring to catch it earlier next time
+
+-----------------
+
+
+Jenkins
+Stages{
+
+stage("Code")
+              steps{
+                             echo "This is cloning the code"
+                             git url: "https:// ", branch:"main"
+}
+}
+stage("Build"){
+              steps{
+                             echo "This is building the code"
+                             sh "whoami"
+                             sh "docker build -t notes-app:latest ."
+              }
+}
+stage("Test"){
+              steps{
+                             echo "This is testing the code"
+              }
+}
+stage("Deploy"){
+              steps{
+                             echo "This is deploying the code"
+                             sh "docker run -d -p 8000:8000 notes-app:latest"
+              }
+}
+
+---
+
+Stages{
+
+stage("Code")
+              steps{
+                             echo "This is cloning the code"
+                             git url: "https:// ", branch:"main"
+}
+}
+stage("Build"){
+              steps{
+                             echo "This is building the code"
+                             sh "whoami"
+                             sh "docker build -t notes-app:latest ."
+              }
+}
+stage("Test"){
+              steps{
+                             echo "This is testing the code"
+              }
+}
+stage("Deploy"){
+              steps{
+                             echo "This is deploying the code"
+                             sh "docker compose up -d"
+              }
+}
+
+
+---
+---
+
+Installation steps
+
+http://13.232.215.173:8080/
+
+sudo apt update
+sudo apt install fontconfig openjdk-21-jre
+java -version
+
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
+  https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
+  https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
+  /etc/apt/sources.list.d/jenkins.list > /dev/null
+sudo apt-get update
+sudo apt-get install jenkins
+systemctl status jenkins
+sudo systemctl enable jenkins
+instance--security group me 8080port add--firwall
+
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+enter password initial
+
+
+---
+
+
+Q1. What is Jenkins?
+A: Jenkins is an open-source automation server used for Continuous Integration/Continuous Deployment (CI/CD). It automates building, testing, and deploying applications.
+Q2. What are the features of Jenkins?
+•	Open-source and community-driven
+•	Easy installation and configuration
+•	Supports plugins for extended functionality
+•	Distributed builds
+•	Integration with version control tools like Git
+Q3. What is Continuous Integration (CI)?
+A: CI is a development practice where developers integrate code into a shared repository several times a day, and each integration is verified by automated builds and tests.
+Q4. What are Jenkins Pipelines?
+A: Jenkins Pipeline is a suite of plugins that supports building, testing, and deploying code using a DSL (Domain Specific Language). It defines the stages of a CI/CD process in a Jenkinsfile.
+________________________________________
+🔹 2. Intermediate Jenkins Interview Questions (2-4 Years Experience)
+Q5. What is a Jenkinsfile?
+A: A Jenkinsfile is a text file that contains the definition of a Jenkins Pipeline and is checked into source control. It allows versioning of the build process.
+Q6. Difference between Declarative and Scripted Pipelines?
+Feature	Declarative Pipeline	Scripted Pipeline
+Syntax	Structured & limited DSL	Full Groovy-based DSL
+Error handling	Built-in	Manual try-catch
+Readability	Easier to read	More flexible
+Q7. How do you trigger a Jenkins job?
+•	Manually from UI
+•	Via SCM changes (e.g., Git hooks)
+•	Scheduled (CRON jobs)
+•	API call
+•	Trigger from another job
+Q8. What is a Jenkins Agent/Node?
+A: Agents (or nodes) are machines connected to the Jenkins Master that run the jobs. It allows distributing the workload.
+Q9. What is the use of Jenkins plugins?
+A: Plugins extend Jenkins functionality, e.g., Git plugin for source control, Slack plugin for notifications, Docker plugin for container builds.
+________________________________________
+🔹 3. Advanced Jenkins Interview Questions (5+ Years Experience)
+Q10. How do you secure Jenkins?
+•	Enable security with user authentication
+•	Use role-based access control
+•	Use HTTPS
+•	Limit access to sensitive plugins
+•	Audit logging
+Q11. How do you implement parallel stages in Jenkins Pipeline?
+groovy
+CopyEdit
+stage('Parallel Tasks') {
+  parallel {
+    stage('Task 1') {
+      steps {
+        echo 'Running Task 1'
+      }
+    }
+    stage('Task 2') {
+      steps {
+        echo 'Running Task 2'
+      }
+    }
+  }
+}
+Q12. Explain how you integrate Jenkins with Docker.
+•	Install Docker on Jenkins agents
+•	Use the Docker plugin
+•	Build and publish Docker images in pipelines using docker.build() or shell scripts
+Q13. How do you manage secrets in Jenkins?
+•	Use Credentials Plugin
+•	Store secrets (API tokens, passwords) securely
+•	Access them using withCredentials block in pipeline
+Q14. Describe how you handle failed builds.
+•	Email/Slack notification on failure
+•	Retain console output for analysis
+•	Use post block in pipeline for cleanup or alerts
+•	Enable automatic retries using retry {}
+________________________________________
+🔹 4. DevOps Scenario-Based Questions
+Q15. What steps would you take to migrate Jenkins to a new server?
+•	Backup JENKINS_HOME
+•	Install Jenkins on the new server
+•	Restore plugins and job configurations
+•	Copy credentials and security settings
+•	Test build jobs before switching DNS
+Q16. CI/CD use-case: How do you deploy to staging and production using Jenkins?
+•	Use stages in pipeline: Build → Test → Staging → Approval → Production
+•	Use input step to manually approve production deployment
+•	Parameterize the environment and control flow using conditionals
+
+
+---
+
+. What is a Trigger in Jenkins?
+A trigger is a mechanism that tells Jenkins when to start a job/build.
+Triggers can be time-based, event-based, or remote-triggered.
+________________________________________
+2. Common Types of Jenkins Triggers
+A. Poll SCM (Source Code Management)
+•	Jenkins checks the version control system (e.g., Git, SVN) at regular intervals.
+•	If it detects changes, it triggers a build.
+•	Configuration:
+o	Go to Job → Build Triggers → Poll SCM
+o	Use a cron-like syntax:
+o	H/5 * * * *  # Checks every 5 minutes
+•	Good for periodic automatic builds without a webhook.
+________________________________________
+B. Build Periodically
+•	Time-based trigger that runs the job at a fixed schedule, regardless of code changes.
+•	Configuration:
+o	Job → Build Triggers → Build periodically
+o	Use cron syntax:
+o	H 2 * * *  # Run daily at 2 AM
+•	Useful for nightly builds, reports, backups, etc.
+________________________________________
+C. GitHub / GitLab / Bitbucket Webhooks
+•	Event-based trigger — the repository sends a webhook to Jenkins when a commit is pushed.
+•	Jenkins immediately starts the job without polling.
+•	Configuration:
+1.	Install the relevant plugin (GitHub, GitLab, Bitbucket).
+2.	Configure the webhook in the repository.
+3.	In Jenkins Job → Build Triggers → GitHub hook trigger for GITScm polling
+Efficient, reduces unnecessary polling.
+________________________________________
+D. Trigger Builds Remotely
+•	Allows a job to be started via an HTTP request.
+•	Configuration:
+o	Job → Build Triggers → Trigger builds remotely (e.g., from scripts)
+o	Provide an authentication token.
+o	Example curl command:
+o	curl -X POST JENKINS_URL/job/JOB_NAME/build?token=TOKEN_NAME
+Useful for integrating Jenkins with external systems.
+________________________________________
+E. Upstream / Downstream Projects
+•	Trigger jobs based on the completion of other jobs.
+•	Upstream: Job A finishes → triggers Job B.
+•	Downstream: Job B is triggered when Job A completes.
+•	Configuration:
+o	Job A → Post-build Actions → Build other projects
+o	Job B → Build Triggers → Build after other projects are built
+Useful for pipelines or chained jobs.
+________________________________________
+F. SCM Polling + Ignore Certain Changes
+•	Advanced polling where Jenkins triggers builds only if specific paths/files changed.
+•	Reduces unnecessary builds for unrelated file changes.
+________________________________________
+G. Manual Trigger
+•	Not really automatic, but you can manually click Build Now.
+•	Can be combined with other triggers for testing.
+________________________________________
+3. Trigger Syntax Examples (Cron Style)
+Cron Expression	Meaning
+H/15 * * * *	Every 15 minutes
+0 2 * * *	Every day at 2 AM
+H 0 * * 0	Every Sunday at midnight
+H 0 1 * *	First day of every month
+Note: H is used in Jenkins to avoid all jobs running at the exact same time (hash-based scheduling).
+________________________________________
+4. Summary Table
+Trigger Type	Event	Typical Use Case
+Poll SCM	Detect changes in repo	Automatic builds on commit
+Build Periodically	Scheduled	Nightly builds, backups
+Webhook (GitHub/GitLab)	Push/PR event	Instant CI/CD triggers
+Trigger remotely	HTTP request	External system integration
+Upstream / Downstream	Completion of other jobs	Pipelines, chained builds
+Manual	User clicks	Testing or one-time runs
+
+Jenkins Trigger / Cron Syntax Overview
+In Jenkins, triggers like “Build periodically” or “Poll SCM” use cron-like syntax to define when a job should run.
+The format is:
+MINUTE HOUR DOM MONTH DOW
+Where:
+Field	Allowed Values	Meaning
+MINUTE	0-59	Minute of the hour
+HOUR	0-23	Hour of the day
+DOM	1-31	Day of the month
+MONTH	1-12 or JAN-DEC	Month
+DOW	0-7 or SUN-SAT	Day of the week (0 and 7 both Sunday)
+Special in Jenkins:
+•	H = Hash-based value (to distribute load across minutes)
+o	Example: H * * * * → runs once per hour at a pseudo-random minute.
+________________________________________
+2. Basic Examples
+A. Run every 5 minutes
+H/5 * * * *
+•	H/5 → Jenkins chooses a hash-based starting minute, then runs every 5 minutes.
+•	* in other fields → every hour, day, month, day-of-week.
+________________________________________
+B. Run at midnight every day
+0 0 * * *
+•	0 minute, 0 hour → 12:00 AM daily.
+•	DOM, MONTH, DOW = * → every day/month/weekday.
+________________________________________
+C. Run at 2:30 AM on weekdays
+30 2 * * 1-5
+•	30 minute, 2 hour → 2:30 AM
+•	1-5 → Monday to Friday
+________________________________________
+D. Run on the first day of every month at 1 AM
+0 1 1 * *
+•	0 minute, 1 hour, 1 DOM → 1:00 AM on the first day
+•	* for month and DOW → every month
+________________________________________
+E. Run every Sunday at 11 PM
+0 23 * * 0
+•	0 minute, 23 hour → 11 PM
+•	0 DOW → Sunday
+________________________________________
+F. Run every 15 minutes
+H/15 * * * *
+•	Similar to example A, H/15 avoids all jobs firing at the same exact time.
+________________________________________
+3. Using Multiple Values
+You can also specify multiple minutes, hours, or days:
+•	Run at 10 AM and 6 PM every day:
+0 10,18 * * *
+•	Run every 5th and 20th of the month at 3 AM:
+0 3 5,20 * *
+________________________________________
+4. Using Ranges
+•	Run every hour from 9 AM to 5 PM:
+0 9-17 * * *
+•	Run every Monday to Friday:
+H H * * 1-5
+________________________________________
+5. Hash H in Jenkins
+•	Jenkins uses H to avoid all jobs starting at the exact same minute when multiple jobs are scheduled.
+•	Example: H 2 * * * → the job runs at some minute between 0–59 in the 2nd hour, unique per job.
+________________________________________
+6. Examples in Jenkins UI
+Poll SCM
+•	Poll Git repo every 10 minutes:
+H/10 * * * *
+Build Periodically
+•	Nightly build at 1 AM:
+0 1 * * *
+•	Every 15 minutes during work hours (9 AM – 5 PM):
+H/15 9-17 * * 1-5
+________________________________________
+7. Tips
+1.	Always use H for minutes when scheduling frequent jobs → avoids load spikes.
+2.	Test cron expressions using crontab.guru or similar tools.
+3.	Day-of-week vs Day-of-month: if both are specified, Jenkins uses OR logic (runs if either matches).
+
+how to connect git in jenkins and build
+ChatGPT said:
+Absolutely! Let’s go step by step on how to connect a Git repository to Jenkins and configure a build. I’ll cover both freestyle jobs and pipeline jobs.
+________________________________________
+1. Prerequisites
+1.	Jenkins installed and running.
+2.	Git installed on the Jenkins server and added to the system PATH.
+3.	Jenkins Git plugin installed (usually installed by default).
+4.	Access to a Git repository (GitHub, GitLab, Bitbucket, etc.).
+________________________________________
+2. Configure Jenkins Credentials (Optional but Recommended)
+If your Git repo is private, you’ll need credentials:
+1.	Go to Jenkins → Manage Jenkins → Credentials → System → Global credentials → Add Credentials.
+2.	Choose credential type:
+o	Username with password (Git username & password or token)
+o	SSH Username with private key (for SSH access)
+3.	Give it an ID (e.g., git-creds) — you’ll use it in the job configuration.
+________________________________________
+3. Creating a Freestyle Job with Git
+Step 1: Create a New Job
+•	Jenkins → New Item → Enter name → Freestyle project → OK
+Step 2: Configure Source Code Management
+•	Select Git
+•	Enter the Repository URL (HTTPS or SSH)
+•	Add credentials if required
+Example:
+Repository URL: https://github.com/user/demo.git
+Credentials: git-creds
+Step 3: Configure Branches
+•	Usually */main or */master
+•	Can be any branch you want Jenkins to build.
+Step 4: Configure Build Triggers (Optional)
+•	Poll SCM: Jenkins checks for changes periodically (H/5 * * * *)
+•	GitHub hook trigger: build automatically on push
+Step 5: Add Build Step
+•	Add build step → Execute shell (Linux) or Execute Windows batch command (Windows)
+•	Example shell command:
+echo "Building project..."
+ls -la
+# or run build commands like
+mvn clean install
+Step 6: Save and Build
+•	Click Save → Build Now
+•	Check the console output to see Git being cloned and the build executed.
+________________________________________
+4. Using a Pipeline Job with Git
+Pipeline jobs are recommended for CI/CD workflows.
+Step 1: Create Pipeline Job
+•	Jenkins → New Item → Name → Pipeline → OK
+Step 2: Define Pipeline Script
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // Clone Git repo
+                git branch: 'main',
+                    url: 'https://github.com/user/demo.git',
+                    credentialsId: 'git-creds'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                // Example build command
+                sh 'echo "Building project..."'
+                sh 'ls -la'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'echo "Running tests..."'
+            }
+        }
+    }
+}
+•	credentialsId refers to the Git credentials you saved earlier.
+Step 3: Save and Run
+•	Click Save → Build Now
+•	Console output will show:
+1.	Git clone
+2.	Build steps executed
+3.	Test steps executed
+________________________________________
+5. Webhook Integration (Optional but Recommended)
+1.	On GitHub/GitLab/Bitbucket, configure a webhook pointing to Jenkins:
+http://<jenkins-url>/github-webhook/
+2.	In Jenkins, enable GitHub hook trigger for GITScm polling.
+3.	Now, pushes to the repo automatically trigger a Jenkins build.
+________________________________________
+6. Summary
+Step	Freestyle Job	Pipeline Job
+Create job	✔️	✔️
+Configure Git repo	✔️	✔️ (via git step)
+Add credentials	✔️	✔️ (via credentialsId)
+Add build commands	✔️ (Execute shell)	✔️ (Groovy sh step)
+Automatic trigger	Poll SCM / Webhook	Same, can integrate in pipeline
+Pros	Simple to configure	CI/CD friendly, versionable Jenkinsfile
+
+		
+________________________________________
+7️⃣ Jenkins jobs you created?
+Jenkins
+Created:
+•	CI pipeline for Java app
+•	Docker build & push
+•	SonarQube scan
+•	Deployment to EC2 / ECS
+Stages:
+•	Git pull
+•	Build (Maven)
+•	Test
+•	Docker build
+•	Push to ECR
+•	Deploy
+
+--
+
+
+1. What is Jenkins pipeline?
+
+Automated CI/CD workflow defined as code.
+
+
+2. What is Jenkinsfile?
+
+File containing pipeline configuration.
+
+
+3. What are pipeline stages?
+
+Example:
+
+• Build
+
+• Test
+
+• Deploy
+
+
+4. Declarative vs Scripted pipeline?
+
+Declarative Scripted
+
+Simple Flexible
+
+5. Example Jenkins pipeline
+
+pipeline {
+
+agent any
+
+stages {
+
+stage('Build') {
+
+steps {
+
+echo "Build stage"
+
+}
+
+}
+
+}
+
+}
+
+
+6. What is Jenkins agent?
+
+Worker machine executing jobs.
+
+
+7. What are Jenkins plugins?
+
+Extensions that add functionality.
+
+
+8. How to trigger Jenkins pipeline?
+
+• Git push
+
+• Schedule
+
+• Manual trigger
+
+
+9. What is webhook?
+
+Automatically triggers pipeline on code commit.
+
+
+10. How to store secrets in Jenkins?
+
+Use Credentials Manager.
+
+
+11. What is pipeline parallel stage?
+
+Multiple stages run simultaneously.
+
+
+12. What is Jenkins workspace?
+
+Directory where builds execute.
+
+
+13. What is artifact?
+
+Output files produced by build.
+
+
+14. What is pipeline failure handling?
+
+Use retry or rollback.
+
+
+15. How to integrate Jenkins with Docker?
+
+Build and push Docker images in pipeline.
+
+
+🚨 Real DevOps Production Troubleshooting Cases
+
+Case 1 – Website Down
+
+Steps:
+
+1. Check load balancer
+
+2. Check server health
+
+3. Check logs
+
+4. Rollback deployment
+
+
+Case 2 – High CPU on servers
+
+Steps:
+
+• Identify process
+
+• Scale instances
+
+• Optimize application
+
+
+Case 3 – Deployment failed
+
+Steps:
+
+• Check CI/CD logs
+
+• Verify configuration
+
+• Redeploy previous version
+
+
+Case 4 – Kubernetes pods not scaling
+
+Check:
+
+• HPA configuration
+
+• Metrics server
+
+
+Case 5 – Terraform infrastructure mismatch
+
+Steps:
+
+• Run terraform plan
+
+• Fix configuration drift
+
+
+--------
+
+
+Jenkins project
+"In my DevOps project, Jenkins was used as the CI/CD automation tool to automate application builds, testing, artifact creation, and deployment.
+Our pipeline was integrated with Git, Maven, SonarQube, Docker, JFrog Artifactory, and AWS/Kubernetes."
+Typical project architecture
+Developer pushes code to GitHub / GitLab
+Jenkins Pipeline
+Webhook triggers build
+Maven Build
+Compile and package
+SonarQube
+Code quality
+Docker Image Build
+JFrog Artifactory
+Store versioned artifacts and images
+Deployment
+AWS ECS / EKS / Kubernetes
+Monitoring
+CloudWatch / Prometheus / Grafana
+Example Jenkinsfile
+groovy
+pipeline {
+    agent any
+
+    tools {
+        maven 'Maven-3.9'
+        jdk 'JDK-17'
+    }
+
+    environment {
+        APP_NAME = 'myapp'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/company/project.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Code Quality') {
+            steps {
+                sh 'mvn sonar:sonar'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t myapp:${IMAGE_TAG} .'
+            }
+        }
+
+        stage('Push Artifact') {
+            steps {
+                echo 'Push versioned artifact to JFrog'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploy to target environment'
+            }
+        }
+    }
+}
+In an actual production pipeline, I would use Jenkins credentials for repository authentication, implement quality gates, add deployment approval where needed, and use immutable artifact tags.
+
+Which pipeline
+I primarily prefer Declarative Pipeline because it provides a structured syntax, is easy to maintain, and supports stages, conditions, post-build actions, and error handling.
+Jenkins supports two major pipeline types."
+Declarative pipeline	Scripted pipeline
+Structured syntax	Groovy-based scripting
+Easier to maintain	More programming flexibility
+Uses pipeline {}	Uses node {}
+Good for standard CI/CD	Good for complex workflows
+Declarative pipeline example
+groovy
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploy application'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline successful'
+        }
+
+        failure {
+            echo 'Pipeline failed'
+        }
+
+        always {
+            cleanWs()
+        }
+    }
+}
+Possible follow-up: What is a multibranch pipeline?
+A Multibranch Pipeline automatically discovers branches containing a Jenkinsfile and creates separate pipelines for them.
+For example:
+•	develop – development deployment.
+•	release – staging deployment.
+•	main – production deployment.
+This is useful when multiple developers work on different branches.
+
+Jenkins setup agent how much
+It depends on the number of concurrent builds, application size, build duration, and resource requirements.
+I follow a controller-agent architecture rather than executing all builds directly on the Jenkins controller."
+ 
+Typical setup
+Component	Example configuration
+Jenkins controller	2–4 vCPU, 8–16 GB RAM
+Agent 1	4 vCPU, 8 GB RAM
+Agent 2	4 vCPU, 8 GB RAM
+Agent 3	8 vCPU, 16 GB RAM
+Storage	Based on build artifacts and workspace
+These are illustrative configurations, not fixed production requirements.
+How agents work
+•	Controller manages jobs and scheduling.
+•	Agents execute actual build jobs.
+•	Agents can be configured using SSH, inbound agents, or Kubernetes-based dynamic agents.
+•	Labels help assign specific workloads.
+Example:
+groovy
+pipeline {
+    agent {
+        label 'docker-agent'
+    }
+
+    stages {
+        stage('Build') {
+            steps {
+                sh 'docker build -t myapp .'
+            }
+        }
+    }
+}
+How do you decide the number of agents?
+I consider:
+1.	Number of concurrent jobs.
+2.	CPU and memory consumption per job.
+3.	Build duration.
+4.	Docker image build requirements.
+5.	Maven dependencies and caching.
+6.	Available infrastructure budget.
+For larger environments, I prefer dynamically provisioned agents on Kubernetes or cloud infrastructure.
+Important: Jenkins controller should ideally not execute regular build workloads. This reduces resource contention and improves reliability.
+
+
+
+
+Jenkins artifacyory versioning
+In our CI/CD process, Jenkins builds the application, creates a versioned artifact or Docker image, and publishes it to JFrog Artifactory.
+We maintain versioning to identify which code version was built and deployed in each environment."
+Example artifact versioning
+Suppose the application version is:
+text
+myapp-1.0.0-SNAPSHOT.jar
+myapp-1.0.1.jar
+myapp-1.0.2.jar
+We can follow Semantic Versioning:
+MAJOR.MINOR.PATCH
+•	MAJOR: Breaking changes.
+•	MINOR: New backward-compatible functionality.
+•	PATCH: Bug fixes.
+Docker image versioning
+text
+myapp:1.0.0
+myapp:1.0.1
+myapp:BUILD-125
+Better practice:
+text
+myapp:1.0.1-125
+We can also use Git commit SHA as an immutable identifier.
+Jenkins upload process
+1.	Checkout source code.
+2.	Build using Maven or Gradle.
+3.	Execute tests.
+4.	Generate the artifact.
+5.	Publish it to Artifactory.
+6.	Build and push the Docker image.
+7.	Deploy the same image to different environments.
+Example:
+groovy
+stage('Publish Artifact') {
+    steps {
+        sh '''
+          mvn deploy
+        '''
+    }
+}
+For Docker:
+bash
+docker build -t myapp:1.0.1 .
+docker tag myapp:1.0.1 \
+  company.jfrog.io/docker-local/myapp:1.0.1
+
+docker push \
+  company.jfrog.io/docker-local/myapp:1.0.1
+Important interview follow-up: How do you roll back?
+"I don't rebuild the old application. I identify the previously deployed artifact or image version and redeploy that exact version."
+This ensures consistency between environments.
+
+----
+.
+1.How can you configure a manual approval process in a Jenkins CI/CD pipeline before proceeding with production deployment?
+Interview 
+I use the Jenkins input directive to implement manual approval before production deployment.
+Once the application is successfully built, tested, and deployed to the QA or staging environment, Jenkins pauses the pipeline and waits for approval from an authorized person.
+Only after approval does the production deployment proceed.
+Jenkinsfile example:
+pipeline {
+   agent any
+
+   stages {
+       stage('Build') {
+           steps {
+               echo 'Building application'
+           }
+       }
+
+       stage('Testing') {
+           steps {
+               echo 'Running test cases'
+           }
+       }
+
+       stage('Production Approval') {
+           steps {
+               input message: 'Approve production deployment?',
+                     ok: 'Deploy',
+                     submitter: 'admin,devops'
+           }
+       }
+
+       stage('Production Deployment') {
+           steps {
+               echo 'Deploying application to production'
+           }
+       }
+   }
+}
+Real-time example: In production, we should not deploy directly after a successful build. The DevOps lead or authorized manager reviews the release and approves the deployment.
+2. How do you define parallel stages in a Jenkins Pipeline?
+Rephrased question: How can you execute multiple stages simultaneously in a Jenkins declarative pipeline?
+Interview 
+We use the parallel directive in Jenkins to execute independent tasks simultaneously. This reduces the overall pipeline execution time.
+For example, we can execute unit testing, code quality analysis, and security scanning in parallel.
+Jenkinsfile example:
+pipeline {
+   agent any
+
+   stages {
+       stage('Build') {
+           steps {
+               echo 'Building application'
+           }
+       }
+
+       stage('Parallel Testing') {
+           parallel {
+               stage('Unit Testing') {
+                   steps {
+                       echo 'Running unit tests'
+                   }
+               }
+
+               stage('SonarQube Analysis') {
+                   steps {
+                       echo 'Running code analysis'
+                   }
+               }
+
+               stage('Security Scan') {
+                   steps {
+                       echo 'Running security scan'
+                   }
+               }
+           }
+       }
+   }
+}
+Real-time example: If three independent activities take 5 minutes each, parallel execution can significantly reduce the total waiting time compared with running them one after another.
+
+3. If a Jenkins build gets stuck in between, how do you prevent or troubleshoot it?
+Rephrased question: What steps would you take if a Jenkins pipeline becomes stuck or hangs during execution?
+Interview 
+First, I check the Jenkins console output to identify the stage where the build is stuck.
+I investigate the following:
+Check whether the Jenkins agent is online.
+Check CPU, memory, and disk utilization.
+Check whether any shell command or process is running continuously.
+Check network connectivity and external dependencies.
+Check whether the pipeline is waiting for manual approval.
+Configure timeout and retry mechanisms.
+Terminate the build if it is unresponsive and investigate the root cause.
+Example using timeout:
+stage('Build') {
+   steps {
+       timeout(time: 20, unit: 'MINUTES') {
+           sh 'mvn clean package'
+       }
+   }
+}
+If the build exceeds 20 minutes, Jenkins aborts the operation.
+You can also configure retries:
+retry(3) {
+   sh 'mvn clean package'
+}
+Important: I prefer fixing the root cause instead of continuously restarting failed builds.
+
+4. How do you perform Docker image vulnerability scanning in Jenkins?
+Rephrased question: How do you integrate container image security scanning into a Jenkins CI/CD pipeline?
+Interview 
+I integrate tools such as Trivy, Snyk, or Aqua Security into Jenkins.
+After building the Docker image, Jenkins scans it for vulnerabilities in operating system packages and application dependencies.
+If critical vulnerabilities are detected, the pipeline can fail and prevent the image from being pushed to production.
+Example using Trivy:
+stage('Docker Build') {
+   steps {
+       sh 'docker build -t myapp:latest .'
+   }
+}
+
+stage('Image Security Scan') {
+   steps {
+       sh '''
+       trivy image \
+       --severity HIGH,CRITICAL \
+       --exit-code 1 \
+       myapp:latest
+       '''
+   }
+}
+
+stage('Push Image') {
+   steps {
+       sh 'docker push myregistry/myapp:latest'
+   }
+}
+Flow: Build Image → Scan Image → Check Vulnerabilities → Push to Registry → Deploy.
+
+5. What is a Shared Library in Jenkins, and why do we use it?
+Rephrased question: Explain the concept of Jenkins Shared Libraries and how they help in pipeline automation.
+Interview 
+Jenkins Shared Library is used to reuse common pipeline code across multiple Jenkins projects.
+Instead of writing the same pipeline steps repeatedly, we create reusable Groovy functions and store them in a Git repository.
+We configure the shared library under:
+Manage Jenkins → System → Global Pipeline Libraries.
+Example:
+@Library('my-shared-library') _
+
+pipeline {
+   agent any
+
+   stages {
+       stage('Build') {
+           steps {
+               buildApplication()
+           }
+       }
+
+       stage('Deploy') {
+           steps {
+               deployApplication()
+           }
+       }
+   }
+}
+The functions buildApplication() and deployApplication() are defined in the shared library.
+Benefits:
+Code reusability.
+Centralized pipeline management.
+Easy maintenance.
+Standardization across multiple projects.
+
+6. Which Jenkins plugins have you worked with?
+Rephrased question: Can you explain the Jenkins plugins you have used in your DevOps projects and their purposes?
+Interview 
+Some commonly used Jenkins plugins are:
+Plugin
+Purpose
+Git Plugin
+Integrates Git repositories
+
+Pipeline Plugin
+Creates CI/CD pipelines
+
+Maven Integration
+Integrates Maven builds
+
+Docker Pipeline
+Builds and deploys Docker images
+
+Kubernetes Plugin
+Runs Jenkins agents in Kubernetes
+
+SonarQube Scanner
+Performs code quality analysis
+
+Credentials Binding
+Securely manages credentials
+
+Email Extension
+Sends build notifications
+
+Blue Ocean
+Provides pipeline visualization
+
+SSH Agent
+Enables SSH-based authentication
+
+Interview tip: Mention only the plugins you have actually used or configured. Be prepared to explain one real use case for each.
+
+7. How does a Jenkins Multibranch Pipeline work, and how do you manage multiple developers?
+Rephrased question: How do you configure Jenkins Multibranch Pipeline to support multiple developers working on different branches?
+Interview 
+A Multibranch Pipeline automatically discovers branches from a Git repository and creates separate pipelines for each branch containing a Jenkinsfile.
+For example:
+Developer 1 works on the feature/login branch.
+Developer 2 works on the feature/payment branch.
+The development team works on the develop branch.
+Production releases are managed through the main branch.
+Jenkins detects branches through repository scanning and creates separate jobs.
+
+Where do we configure it?
+Create a Multibranch Pipeline job.
+Configure the Git repository URL.
+Add Git credentials.
+Configure branch discovery.
+Configure webhooks in GitHub, GitLab, or Bitbucket.
+Keep the Jenkinsfile in each relevant branch.
+Important: Each developer gets an independent branch pipeline, but access permissions and branch protection should be managed separately.
+
+8. How do you manage different Maven versions for different projects or users in Jenkins?
+Rephrased question: If multiple projects require different Maven versions, how do you configure and manage them in Jenkins?
+Interview 
+I configure multiple Maven installations in Jenkins using the Global Tool Configuration.
+For example:
+Project A requires Maven 3.8.
+Project B requires Maven 3.9.
+I configure both versions and select the required Maven installation in the respective pipeline.
+Configuration:
+Manage Jenkins → Tools → Maven Installations.
+Jenkinsfile example:
+pipeline {
+   agent any
+
+   tools {
+       maven 'Maven-3.9'
+   }
+
+   stages {
+       stage('Build') {
+           steps {
+               sh 'mvn -version'
+               sh 'mvn clean install'
+           }
+       }
+   }
+}
+For another project, I can specify:
+tools {
+   maven 'Maven-3.8'
+}
+Alternative: Use Docker-based Jenkins agents with different Maven versions for better isolation and consistency
+.
+9. What do you typically use in the first stage of a Jenkins Pipeline?
+Rephrased question: What activities do you perform in the initial stage of a CI/CD pipeline?
+Interview 
+In the first stage, I generally perform source code checkout from the Git repository.
+Jenkins pulls the latest application code from the configured branch using Git credentials.
+After checkout, I verify the source code and proceed with dependency installation, compilation, testing, and packaging.
+Example:
+pipeline {
+   agent any
+
+   stages {
+       stage('Checkout') {
+           steps {
+               git branch: 'develop',
+                   url: 'https://github.com/company/project.git'
+           }
+       }
+
+       stage('Build') {
+           steps {
+               sh 'mvn clean compile'
+           }
+       }
+
+       stage('Test') {
+           steps {
+               sh 'mvn test'
+           }
+       }
+
+       stage('Package') {
+           steps {
+               sh 'mvn package'
+           }
+       }
+   }
+}
+Typical CI/CD pipeline flow:
+1. Git Checkout
+2. Build – Maven
+3. Unit Testing
+4. SonarQube Analysis
+5. Docker Image Build & Scan
+6. Push to Docker Registry
+7. Deploy to Kubernetes
+8. Production Approval & Deployment

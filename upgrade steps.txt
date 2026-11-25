@@ -1,0 +1,501 @@
+Recommended versions
+Technology
+
+Recommended version
+
+MongoDB---9.0.4
+
+Kubernetes====1.37.2
+
+MongoDB Data Upgrade Steps
+Upgrading MongoDB involves two main activities:
+
+MongoDB version upgrade – upgrading the MongoDB server from one version to another (for example, MongoDB 6.0 to 7.0 or 7.0 to 8.0).
+
+MongoDB data/schema upgrade – modifying existing collections, documents, fields, indexes, or data formats to support a new application version.
+
+Below are the recommended steps for a safe MongoDB upgrade.
+
+1. MongoDB version upgrade steps
+Check the current MongoDB version
+bash
+mongosh
+db.version()
+
+2. Take a database backup
+bash
+mongodump --out /backup/mongodb
+Verify that the backup is usable before proceeding.
+
+3. Check upgrade compatibility
+Review supported upgrade paths, driver compatibility, deprecated features, and breaking changes.
+
+4. Upgrade MongoDB binaries
+Install the target MongoDB version using the appropriate package manager or deployment procedure.
+
+5 Upgrade the Feature Compatibility Version (FCV)
+After validating the new MongoDB version:
+
+javascript
+db.adminCommand({
+  setFeatureCompatibilityVersion: "TARGET_VERSION"
+})
+6. Validate the database
+Check collections, indexes, document counts, application connectivity, and database logs.
+
+7. Monitor production
+Monitor query performance, CPU, memory, replication lag, and application errors.
+
+
+2. MongoDB data/schema migration steps
+If your requirement is to upgrade the actual data structure:
+
+Identify existing collections and document structures.
+
+Identify fields to add, remove, rename, or modify.
+
+Create migration scripts using mongosh or Node.js.
+
+Test migration scripts on a staging database.
+
+Take a backup.
+
+Execute migration scripts in batches.
+
+Validate document counts and migrated values.
+
+Create or update indexes.
+
+Deploy the updated application.
+
+Monitor errors and query performance.
+
+
+
+
+K8
+
+# Kubernetes Cluster Upgrade Steps Using kubeadm
+
+Upgrading a Kubernetes cluster using `kubeadm` generally involves upgrading the control plane first, followed by worker nodes.
+
+For example, upgrading a cluster from Kubernetes v1.28 to v1.29.
+
+Recommended upgrade sequence
+
+1. Check cluster health and current version
+2. Backup etcd and Kubernetes configuration
+3. Upgrade kubeadm on the first control-plane node
+4. Run `kubeadm upgrade plan`
+5. Apply the control-plane upgrade
+6. Upgrade kubelet and kubectl
+7. Upgrade additional control-plane nodes
+8. Drain and upgrade worker nodes one by one
+9. Validate cluster health and workloads
+
+## 1. Pre-upgrade checks
+
+Check the Kubernetes version:
+
+bash
+
+```bash
+kubectl get nodes -o wide
+kubectl version
+kubeadm version
+kubelet --version
+```
+
+Check cluster health:
+
+bash
+
+```bash
+kubectl get nodes
+kubectl get pods -A
+kubectl get componentstatuses
+```
+
+Check workloads and available resources:
+
+bash
+
+```bash
+kubectl get deployments -A
+kubectl get statefulsets -A
+kubectl get pvc -A
+kubectl get pdb -A
+```
+
+Check etcd health if using stacked etcd.
+
+## 2. Backup etcd
+
+For a stacked etcd cluster, take an etcd snapshot before upgrading.
+
+Example:
+
+bash
+
+```bash
+ETCDCTL_API=3 etcdctl snapshot save \
+  /backup/etcd-snapshot.db \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key
+```
+
+Verify the snapshot:
+
+bash
+
+```bash
+ETCDCTL_API=3 etcdctl snapshot status \
+  /backup/etcd-snapshot.db
+```
+
+Also back up `/etc/kubernetes`, kubeadm configuration, and relevant certificates.
+
+## 3. Upgrade the first control-plane node
+
+### Step 1: Upgrade kubeadm
+
+For Ubuntu/Debian-based systems, first check the available Kubernetes package versions.
+
+bash
+
+```bash
+sudo apt-get update
+apt-cache madison kubeadm
+```
+
+Install the desired version:
+
+bash
+
+```bash
+sudo apt-mark unhold kubeadm
+sudo apt-get install -y kubeadm=<TARGET_PACKAGE_VERSION>
+sudo apt-mark hold kubeadm
+```
+
+### Step 2: Check upgrade plan
+
+bash
+
+```bash
+sudo kubeadm upgrade plan
+```
+
+This shows available Kubernetes upgrade versions and component upgrade information.
+
+### Step 3: Apply the upgrade
+
+bash
+
+```bash
+sudo kubeadm upgrade apply v1.29.x
+```
+
+Replace `v1.29.x` with the exact supported patch version.
+
+### Step 4: Upgrade kubelet and kubectl
+
+bash
+
+```bash
+sudo apt-mark unhold kubelet kubectl
+
+sudo apt-get install -y \
+  kubelet=<TARGET_PACKAGE_VERSION> \
+  kubectl=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubelet kubectl
+```
+
+Restart kubelet:
+
+bash
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+## 4. Upgrade additional control-plane nodes
+
+For HA clusters with multiple control-plane nodes, perform the upgrade one node at a time.
+
+On each additional control-plane node:
+
+bash
+
+```bash
+sudo apt-mark unhold kubeadm
+
+sudo apt-get update
+sudo apt-get install -y kubeadm=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubeadm
+```
+
+Run:
+
+bash
+
+```bash
+sudo kubeadm upgrade node
+```
+
+Then drain the node from a machine with working cluster access:
+
+bash
+
+```bash
+kubectl drain <control-plane-node> \
+  --ignore-daemonsets
+```
+
+Upgrade kubelet and kubectl:
+
+bash
+
+```bash
+sudo apt-mark unhold kubelet kubectl
+
+sudo apt-get install -y \
+  kubelet=<TARGET_PACKAGE_VERSION> \
+  kubectl=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubelet kubectl
+
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+Bring the node back:
+
+bash
+
+```bash
+kubectl uncordon <control-plane-node>
+```
+
+Repeat for remaining control-plane nodes.
+
+## 5. Upgrade worker nodes
+
+Perform these steps on each worker node individually.
+
+Step 1: Drain the worker node
+
+Run from a control-plane node:
+
+bash
+
+```bash
+kubectl drain <worker-node> --ignore-daemonsets
+```
+
+Step 2: Upgrade kubeadm
+
+On the worker:
+
+bash
+
+```bash
+sudo apt-mark unhold kubeadm
+
+sudo apt-get update
+sudo apt-get install -y kubeadm=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubeadm
+```
+
+Step 3: Upgrade node configuration
+
+bash
+
+```bash
+sudo kubeadm upgrade node
+```
+
+Step 4: Upgrade kubelet and kubectl
+
+bash
+
+```bash
+sudo apt-mark unhold kubelet kubectl
+
+sudo apt-get install -y \
+  kubelet=<TARGET_PACKAGE_VERSION> \
+  kubectl=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubelet kubectl
+```
+
+Step 5: Restart kubelet
+
+bash
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+Step 6: Uncordon worker
+
+From the control-plane node:
+
+bash
+
+```bash
+kubectl uncordon <worker-node>
+```
+
+Repeat for all worker nodes.
+
+## 6. Validate the cluster after upgrade
+
+Check node versions:
+
+bash
+
+```bash
+kubectl get nodes -o wide
+```
+
+Check all pods:
+
+bash
+
+```bash
+kubectl get pods -A
+```
+
+Check deployments:
+
+bash
+
+```bash
+kubectl get deployments -A
+```
+
+Check system components:
+
+bash
+
+```bash
+kubectl get pods -n kube-system
+```
+
+Check kubelet:
+
+bash
+
+```bash
+sudo systemctl status kubelet
+```
+
+Check cluster events:
+
+bash
+
+```bash
+kubectl get events -A --sort-by=.metadata.creationTimestamp
+```
+
+Expected result- All nodes should show `Ready`.
+- All nodes should run the intended Kubernetes version.
+- CoreDNS and kube-proxy should be healthy.
+- Applications should be running.
+- No unexpected pod restarts or scheduling failures.
+
+## 7. Important upgrade considerations
+
+| Area | Recommendation |
+| --- | --- |
+| Version upgrade | Never skip minor versions |
+| etcd | Take a verified snapshot |
+| Control plane | Upgrade before workers |
+| Worker nodes | Upgrade one at a time |
+| CNI plugin | Follow vendor upgrade procedure |
+| Container runtime | Verify compatibility |
+| PDB | Check before draining |
+| Applications | Validate after each node |
+| Rollback | Prepare recovery procedure before starting |
+
+Important: Kubernetes minor-version upgrades must be sequential. For example:
+
+text
+
+```text
+1.28 → 1.29 → 1.30 → 1.31
+```
+
+Do not jump directly from 1.28 to 1.31. Also, `kubeadm upgrade` does not automatically upgrade your CNI plugin.
+
+Kubernetes
+
++1
+
+## 8. Official Kubernetes documentation
+
+- [Kubeadm cluster upgrade documentation](<https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/?utm_source=chatgpt.com>)
+- [kubeadm upgrade command reference](<https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-upgrade/?utm_source=chatgpt.com>)
+- [Kubeadm administration guide](<https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/?utm_source=chatgpt.com>)
+
+## 9. Let me prepare your exact cluster upgrade procedure
+
+To give you production-ready commands, I need your current cluster details.
+
+Operating system
+
+Ubuntu 22.04 Ubuntu 22.04
+
+Ubuntu 24.04
+
+RHEL / Rocky Linux
+
+Other Linux
+
+Current Kubernetes version
+
+1.28
+
+Target Kubernetes version
+
+1.29
+
+Cluster topology
+
+Single control plane
+
+HA - 3 control planes HA - 3 control planes
+
+HA - 2 control planes
+
+Container runtime
+
+containerd containerd
+
+CRI-O
+
+Docker with cri-dockerd
+
+CNI plugin
+
+Calico Calico
+
+Flannel
+
+Cilium
+
+Weave
+
+Other / Unknown
+
+ Generate my upgrade runbook
+
+

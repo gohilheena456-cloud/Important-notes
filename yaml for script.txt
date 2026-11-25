@@ -1,0 +1,182 @@
+---
+- hosts: all
+  become: true
+  ignore_errors: yes
+  vars_prompt:
+#  - name: user
+#    prompt: "Enter User of Workers"
+#    private: no
+
+
+
+Parameter
+
+Explanation
+
+---
+
+Indicates the beginning of a YAML document.
+
+hosts: all
+
+Runs the playbook against all servers defined in the Ansible inventory.
+
+become: true
+
+Executes tasks with elevated privileges (usually root using sudo).
+
+ignore_errors: yes
+
+Allows the playbook to continue even if a task fails.
+
+vars_prompt
+
+Used to ask the user for input when running the playbook.
+
+
+  tasks:
+##################### checking docker info ####################
+  - name: To check if User {{ user }} is having sudo privileged
+    shell: |
+     sudo -l -U {{ user }} | grep User
+    register: docker
+  - debug: var=docker.stdout_lines
+
+
+Let's understand the commands.
+
+sudo -l -U {{ user }}: Lists sudo permissions for the specified user.
+
+grep User: Filters the output for lines containing the word User.
+
+register: docker: Stores the command output in an Ansible variable called docker.
+
+debug: Displays the captured output.
+
+
+  - name: To check docker version & docker info live status
+    shell: |
+       docker --version
+       docker info|grep -i Live
+    register: docker
+  - debug: var=docker.stdout_lines
+
+  - name: VIP checking
+#    shell: ip a | grep -iA3 {{ interface }}
+    shell: ip a 
+    register: vip
+  - debug: var=vip.stdout_lines
+
+  - name: To check systemctl docker status
+    shell: systemctl status docker | grep Active
+    register: docker_status
+  - debug: var=docker_status.stdout_lines
+
+  - name: To check systemctl docker enable
+    command: systemctl is-enabled docker
+    register: docker_enable
+    ignore_errors: yes
+  - debug: var=docker_enable.stdout_lines
+  - name: To check docker Storage Driver
+    shell: docker info | grep "Storage Driver"
+    register: docker_storageDriver
+    ignore_errors: yes
+  - debug: var=docker_storageDriver.stdout_lines
+
+  - name: To check sestatus
+    shell: sestatus
+    register: docker_selinux_status
+  - debug: var=docker_selinux_status.stdout_lines
+
+  - name: To check Firewall
+    shell: |
+       systemctl status firewalld | grep Loaded
+       systemctl status firewalld | grep Active
+    register: firewall
+    ignore_errors: yes
+  - debug: var=firewall.stdout_lines
+
+  - name: To check docker plugin
+    shell: docker plugin ls
+    register: docker_plugin
+    ignore_errors: yes
+  - debug: var=docker_plugin.stdout_lines
+
+  - name: To check host RAM
+    shell: free -g
+    register: docker_volume
+    ignore_errors: yes
+  - debug: var=docker_volume.stdout_lines
+
+  - name: To check CPU
+    shell: docker info | grep CPUs
+    register: docker_cpu
+    ignore_errors: yes
+  - debug: var=docker_cpu.stdout_lines
+
+  - name: To check docker service file
+    shell: cat /lib/systemd/system/docker.service |grep -i ExecStart
+    register: dir
+    ignore_errors: yes
+  - debug: var=dir.stdout_lines
+
+  - name: To check docker host file
+    shell: cat /etc/hosts|grep production-repo.cn.tn.jionfvmano
+    register: host
+    ignore_errors: yes
+  - debug: var=host.stdout_lines
+  
+  - name: To check hostname in host file(applicable for selected NF's only)
+    shell: cat /etc/hosts
+    register: host
+    ignore_errors: yes
+  - debug: var=host.stdout_lines
+
+  - name: To check docker json file
+    shell: cat /etc/docker/daemon.json
+    register: json
+    ignore_errors: yes
+  - debug: var=json.stdout_lines
+
+  - name: To check docker volumes
+    shell: hostname && docker volume ls
+    register: volumeCheck
+    ignore_errors: yes
+  - debug: var=volumeCheck.stdout_lines
+
+  - name: To check docker volumes folders (Applicable for xProbe and vProbe)
+    shell: hostname && ls -lR /data2
+    register: foldercheck
+    ignore_errors: yes
+    when: user == 'tceuser' or user == 'vprobeuser'
+  - debug: var=foldercheck.stdout_lines
+    when: user == 'tceuser' or user == 'vprobeuser'
+
+  - name: To check NTP sync
+    shell: |
+       ntpstat
+       timedatectl
+    register: ntp
+    ignore_errors: yes
+  - debug: var=ntp.stdout_lines
+
+  - name: To check IP tables for ipv4
+    shell: iptables -L
+    register: ipt
+    ignore_errors: yes
+  - debug: var=ipt.stdout_lines
+
+  - name: To check sysctl config
+    shell: |
+       cat /etc/sysctl.conf |grep -i net.ipv4.ip_forward
+       cat /etc/sysctl.conf |grep -i net.ipv6.conf.all.forwarding
+       cat /etc/sysctl.conf |grep -i net.ipv6.conf.default.forwarding
+    register: sysctl
+    ignore_errors: yes
+  - debug: var=sysctl.stdout_lines
+
+  - name: To check hostname
+    shell: hostname
+    register: hn
+    ignore_errors: yes
+  - debug: var=hn.stdout_lines

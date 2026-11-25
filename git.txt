@@ -1,0 +1,378 @@
+git status
+git add .
+git commit -m "L2 testcases for NFV and CNOPS"
+git push ssh://vcs-user@10.64.111.61:2222/source/nfvsdncnopsdocuments.git
+
+
+#To commit file :
+git commit -m "message we want to give"
+git commit --> it will commit all files in the local repo
+git commit <filename> -->it will commit only the file
+
+clone--download for 1st time
+git pull--then push
+for commit--first pull--
+push--upload to central repo
+
+ERM sheet--
+k8s yaml file
+
+
+local to phabricator
+central repo--our repo
+
+pull-download in our local
+push-upload to central repo
+
+git reset--soft-sort-mixed
+soft--working to staging--getting back
+hard--getting back to local
+git revert--data lose
+
+git status
+git add 
+git status again
+commit
+push
+
+steps--for push files to repo
+
+got c drive-repo-rjionfvsdnplatformdocuments-right click-Git bash here
+ll---to see folder(old)in our local
+git pull ssh://vcs-user@10.64.111.61:2222/source/rjionfvsdnplatformdocuments.git--to update folder latest
+repo-refresh+also add files that we need on repo
+git status---it will be in red(which added new)
+git add .----. is for all files(red one)
+git status--it will be in green
+git commit -m "updated LMF BPD and yaml for k8s"---for message display
+git status
+git show---commit id
+q--quit
+git push ssh://vcs-user@10.64.111.61:2222/source/rjionfvsdnplatformdocuments.git--to update folder latest
+
+git pull ssh://vcs-user@10.64.111.61:2222/source/rtjionfvsdniotconfigs/browse/master/
+
+========================
+GIT COMMANDS – COMPLETE INTERVIEW NOTES
+========================
+
+# Git Configuration
+git config --global user.name "Sarvesh"
+git config --global user.email "123@jio.com"
+
+# Check configuration
+git config --global user.name
+git config --global user.email
+
+# Edit git config file directly
+git config --global --edit
+
+
+# Initialize Repository
+git init
+
+
+# Check status of repository
+git status
+
+
+# Add files (Working Directory → Staging Area)
+git add .
+git add <filename>
+
+
+# Commit changes (Staging Area → Repository)
+git commit -m "commit message"
+
+
+# View commit history
+git log
+git log --oneline
+
+
+# Go to previous commit (Detached HEAD)
+git checkout <commit-hash>
+
+# Return to main brancha
+git checkout main
+# (or git checkout master)
+
+
+# Branch commands
+git branch
+git branch <branch-name>
+git checkout <branch-name>
+git checkout -b <branch-name>
+
+
+# Merge branches
+git merge <branch-name>
+git merge --abort        # Abort merge if conflict occurs
+
+
+# Rebase (Linear history)
+git rebase main
+git rebase -i HEAD~3
+git rebase --abort
+
+
+# Cherry-pick (pick specific commit)
+git cherry-pick <commit-id>
+
+
+# Remote repository (GitHub)
+git remote add origin <repo-url>
+git remote -v
+
+
+# Push code to GitHub
+git push -u origin main
+
+
+# Fetch and Pull
+git fetch
+git pull origin main
+
+
+# Undo changes
+git checkout -- <file>          # Undo file changes before staging
+git reset <file>                # Unstage file
+git reset --soft HEAD~1         # Undo last commit (keep changes)
+git reset --hard HEAD~1         # Undo last commit (delete changes)
+
+
+# Restore commands (newer Git)
+git restore <file>
+git restore --staged <file>
+
+
+# Stash commands
+git stash
+git stash list
+git stash apply
+git stash pop
+
+
+# Delete files/folders
+git rm <file>
+git rm -r <folder>
+
+
+# Clean untracked files/folders
+git clean -f
+git clean -fd
+
+
+# Tags (Release management)
+git tag
+git tag v1.0
+git push origin v1.0
+git push origin --tags
+
+
+# Submodules
+git submodule add <repo-url>
+git submodule update --init --recursive
+git submodule status
+
+
+# Check differences
+git diff
+git diff --staged
+
+
+# Show file commit history
+git blame <file>
+
+
+# Show commit details
+git show
+
+
+# Git Flow
+Working Directory → Staging Area → Repository
+
+# Important Concepts
+HEAD  → Points to current commit
+Branch → Pointer to commits
+Remote → GitHub/GitLab repository
+
+---
+### 1 What is Git?
+**Answer:**
+Git is a **distributed version control system** used to track code changes, collaborate with teams, and manage source code history.
+---
+### 2️⃣ What is the difference between Git and GitHub?
+**Answer:**
+* **Git** → Version control tool
+* **GitHub** → Remote hosting platform for Git repositories
+---
+### 3️⃣ What is a repository?
+**Answer:**
+A repository is a place where **project files and their version history** are stored.
+---
+### 4️⃣ What are the three states of Git?
+**Answer:**
+1. Working Directory
+2. Staging Area
+3. Repository (Local)
+---
+### 5️⃣ What is the staging area?
+**Answer:**
+It is an intermediate area where changes are prepared before committing.
+---
+### 6️⃣ What is the difference between `git fetch` and `git pull`?
+**Answer:**
+* `git fetch` → Downloads changes without merging
+* `git pull` → Downloads and merges changes
+---
+### 7️⃣ What is a branch?
+**Answer:**
+A branch is a **separate line of development** that allows parallel work.
+---
+### 8️⃣ Difference between `git merge` and `git rebase`?
+**Answer:**
+* **Merge** keeps history and creates a merge commit
+* **Rebase** rewrites history and creates a linear commit history
+---
+### 9What is a merge conflict?
+**Answer:**
+A merge conflict occurs when Git cannot automatically combine changes from different branches.
+---
+### 🔟 How do you resolve a merge conflict?
+**Answer:**
+1. Open the conflicted file
+2. Fix the conflicting code
+3. `git add <file>`
+4. `git commit`
+---
+### 1️⃣1️⃣ What is `HEAD` in Git?
+**Answer:**
+HEAD is a pointer to the **current commit or branch**.
+---
+### 1️⃣2️⃣ What is `git stash`?
+**Answer:**
+It temporarily saves uncommitted changes so you can work on something else.
+---
+### 1️⃣3️⃣ Difference between `git reset` and `git revert`?
+**Answer:**
+* `git reset` → Removes commits (history rewrite)
+* `git revert` → Creates a new commit to undo changes (safe)
+---
+### 1️⃣4️hat is `git cherry-pick`?
+**Answer:**
+It applies a **specific commit** from one branch to another.
+---
+### 1️⃣5️⃣ What is a detached HEAD?
+**Answer:**
+When HEAD points to a commit instead of a branch.
+---
+### 1️⃣6️⃣ How do you undo a commit?
+**Answer:**
+```bash
+git reset --soft HEAD~1   # keep changes
+git reset --hard HEAD~1   # delete changes
+```
+---
+### 1️⃣7️⃣ What is `git tag`?
+**Answer:**
+Tags are used to **mark releases** (e.g., v1.0).
+---
+### 1️⃣8️⃣ What is a submodule?
+**Answer:**
+A submodule is a Git repository inside another Git repository.
+---
+### 1️⃣9️⃣ What is `git clean`?
+**Answer:**
+It removes **untracked files and folders**.
+---
+### 2️⃣0️⃣ What happens during `git push`?
+**Answer:**
+Local commits are sent to the **remote repository**.
+
+----
+
+Command	What It Does	Result
+git merge	  Combines the histories of two branches by creating a new “merge commit.”	Keeps the original branch history intact.
+git rebase	  Rewrites commit history so that your commits appear on top of another branch.	Produces a cleaner, linear history.
+
+Command	What    It Does	Does It Update Local Files?
+git fetch	    Downloads new commits, branches, and tags from the remote repository into your local .git database.	❌ No — it only updates remote tracking branches (like origin/main).
+git pull	   Does a git fetch + git merge (or git rebase, depending on config).	Yes — it updates your working directory to match the remote branch.
+
+
+
+Git branch types
+
+Sure! Git has several types of branches, each serving a different purpose in development workflows. Let’s break them down clearly.
+________________________________________
+1. Main/Primary Branch
+•	Name: Usually main or master
+•	Purpose: The primary, stable branch representing the production-ready code.
+•	Characteristics:
+o	All major releases eventually get merged here.
+o	Typically protected in shared repositories to avoid accidental changes.
+________________________________________
+2. Feature Branches
+•	Purpose: Used to develop new features or improvements.
+•	Naming convention: Often feature/<feature-name> (e.g., feature/login-page)
+•	Characteristics:
+o	Branched off from main or develop.
+o	Merged back when the feature is complete.
+o	Keeps development isolated until ready.
+Example:
+git checkout -b feature/user-auth
+________________________________________
+3. Release Branches
+•	Purpose: Prepares code for an upcoming release.
+•	Naming convention: release/<version> (e.g., release/1.0.0)
+•	Characteristics:
+o	Allows for final testing, bug fixes, and documentation before release.
+o	Merged into main and often back into develop (or feature branches) after release.
+Example:
+git checkout -b release/1.0.0
+________________________________________
+4. Hotfix Branches
+•	Purpose: Quickly fix critical bugs in production.
+•	Naming convention: hotfix/<issue> (e.g., hotfix/login-bug)
+•	Characteristics:
+o	Branched from main (or production branch).
+o	Changes merged back into both main and develop to keep history consistent.
+Example:
+git checkout -b hotfix/critical-bug
+________________________________________
+5. Develop/Integration Branch (Optional)
+•	Purpose: Serves as an integration branch for features before merging into main.
+•	Naming convention: Usually develop
+•	Characteristics:
+o	Common in Git Flow workflow.
+o	Acts as a pre-production branch where QA/testing happens.
+________________________________________
+6. Remote Branches
+•	Purpose: Represent branches on a remote repository.
+•	Naming convention: origin/<branch-name>
+•	Characteristics:
+o	Cannot be directly checked out; must be tracked locally first.
+o	Example: origin/main, origin/feature/login-page
+________________________________________
+7. Tracking Branches
+•	Purpose: Local branches that track a remote branch.
+•	Characteristics:
+o	Syncs changes with the remote.
+o	Example: You create a local branch main that tracks origin/main.
+git checkout -b main origin/main
+________________________________________
+8. Experimental/Topic Branches
+•	Purpose: Short-lived branches for experiments or testing ideas.
+•	Characteristics:
+o	Usually not merged into main or develop.
+o	Helps keep main history clean while experimenting.
+________________________________________
+Visual Summary of Git Branch Types
+main/master      -> production-ready branch
+develop          -> integration/testing branch (optional)
+feature/*        -> new feature branch
+release/*        -> prepare for release
+hotfix/*         -> urgent fixes to production
+origin/*         -> remote-tracking branches
+topic/experiment -> short-lived experimental branches

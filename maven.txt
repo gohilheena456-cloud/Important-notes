@@ -1,0 +1,198 @@
+# Maven in DevOps CI/CD: Where and Why Do We Use It?
+
+Maven is a build automation and dependency management tool mainly used for Java applications.
+
+In a DevOps CI/CD pipeline, Maven is used to compile code, download dependencies, run tests, package the application and prepare it for deployment.
+
+## 1. Why do we use Maven?
+
+| Task | Why Maven is used |
+|---|---|
+| Dependency management | Downloads required libraries automatically |
+| Compile | Converts Java source code into bytecode |
+| Testing | Executes unit tests |
+| Packaging | Creates JAR or WAR files |
+| Build automation | Automates the application build process |
+| Consistency | Ensures builds follow the same configuration |
+
+## 2. Where do we use Maven in CI/CD?
+
+Maven is typically used in the Build stage of a CI/CD pipeline.
+
+Typical flow:
+1. Developer writes Java code and pushes it to Git.
+2. Jenkins triggers the CI pipeline.
+3. Maven downloads dependencies, compiles source code, runs unit tests and generates a JAR/WAR.
+4. SonarQube can analyze code quality.
+5. Docker can create a container image using the artifact.
+6. The image or artifact is deployed to Kubernetes, a VM or cloud.
+
+## 3. How does Maven work practically?
+
+Example project structure:
+
+```text
+my-java-app/
+├── src/
+│   ├── main/java/
+│   └── test/java/
+├── pom.xml
+└── Jenkinsfile
+```
+
+### pom.xml
+
+Maven uses `pom.xml` (Project Object Model) to understand project details, dependencies and build configuration.
+
+Example:
+
+```xml
+<project>
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>my-app</artifactId>
+    <version>1.0</version>
+
+    <dependencies>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
+```
+
+What `pom.xml` does:
+- Defines project details.
+- Defines required libraries.
+- Defines build configuration.
+- Defines plugins for building, testing and packaging.
+
+## 4. Common Maven commands
+
+| Command | Purpose |
+|---|---|
+| `mvn clean` | Removes previous build output |
+| `mvn compile` | Compiles source code |
+| `mvn test` | Executes unit tests |
+| `mvn package` | Creates JAR/WAR package |
+| `mvn install` | Stores the packaged artifact in the local Maven repository |
+| `mvn deploy` | Publishes the artifact to a configured remote repository |
+
+Most common CI build command:
+
+```bash
+mvn clean package
+```
+
+It removes old build output, compiles, tests and packages the application.
+
+## 5. Maven in Jenkins
+
+Example Jenkins pipeline:
+
+```groovy
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/example/my-java-app.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t my-java-app .'
+            }
+        }
+    }
+}
+```
+
+What happens in each stage:
+- Checkout: Jenkins downloads the source code from Git.
+- Build: Maven compiles the Java code.
+- Test: Maven executes unit tests.
+- Package: Maven generates the JAR/WAR file.
+- Docker Build: Docker uses the packaged application to build a container image.
+
+## 6. Where is the JAR file generated?
+
+After running:
+
+```bash
+mvn clean package
+```
+
+The output is generally generated inside the `target` directory:
+
+```text
+my-java-app/
+└── target/
+    └── my-app-1.0.jar
+```
+
+This JAR file is the build artifact. It can be:
+- Stored in Nexus or Artifactory.
+- Used to create a Docker image.
+- Deployed on a Java application server or VM.
+- Used in a Kubernetes deployment.
+
+## 7. How Maven and Docker work together
+
+- Maven builds the Java application and generates the JAR.
+- Docker uses the JAR to build a container image.
+- Kubernetes runs the container image (usually pulled from a container registry).
+
+Example Dockerfile:
+
+```dockerfile
+FROM eclipse-temurin:17-jre
+
+WORKDIR /app
+
+COPY target/my-app-1.0.jar app.jar
+
+CMD ["java", "-jar", "app.jar"]
+```
+
+Maven generates the JAR; Docker copies that JAR into the container image.
+
+## 8. Interview answer: Why and where do you use Maven?
+
+In our CI/CD pipeline, we use Maven as a build automation and dependency management tool for Java applications. Maven is integrated with Jenkins and is used after the source code is checked out from Git.
+
+We use Maven to download the required dependencies, compile the source code, execute unit tests and package the application into a JAR or WAR file using commands like `mvn clean package`.
+
+Once the build is successful, the generated artifact can be uploaded to Nexus or Artifactory, or used to build a Docker image. That Docker image is then deployed to the target environment, such as Kubernetes or a cloud platform.
+
+Maven helps automate the build process and ensures consistent and repeatable builds across environments.
+
+## 9. Remember this CI/CD sequence
+
+**Git → Jenkins → Maven → SonarQube → Nexus → Docker → Kubernetes**
+
+Topics to learn next: Maven lifecycle, plugins, dependencies, `settings.xml`, local repository and configuring Maven in Jenkins.

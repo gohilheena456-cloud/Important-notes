@@ -1,0 +1,60 @@
+FROM docker-repo-iot.jio.com:5000/ubuntutest12
+
+# LABEL about the custom image
+LABEL maintainer="admin@howtoforge.com"
+LABEL version="0.1"
+LABEL description="This is a custom Docker Image for PHP-FPM and Nginx."
+
+RUN echo 'we are running some # of cool things'
+RUN echo hello \
+world
+
+WORKDIR /home
+COPY new2.txt /home
+
+ENV abc=hello
+
+#ENTRYPOINT ["/bin/bash", "-c", "echo hello"]
+EXPOSE 80
+RUN mkdir /myvol
+VOLUME /myvol
+USER root
+ARG user1
+SHELL ["sleep", "infinity"]
+
+
+docker multi stage
+
+# -----------------------------
+# Stage 1 — Build the frontend
+# -----------------------------
+FROM node:20 AS builder
+
+WORKDIR /app
+
+# Copy dependency files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy all source files
+COPY . .
+
+# Build the production version
+RUN npm run build
+
+
+# -----------------------------
+# Stage 2 — Run the app
+# -----------------------------
+FROM nginx:stable-alpine
+
+# Copy build output from the previous stage
+COPY --from=builder /app/build /usr/share/nginx/html
+
+# Expose port 80 for the web server
+EXPOSE 80
+
+# Start Nginx
+CMD ["nginx", "-g", "daemon off;"]

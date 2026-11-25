@@ -1,0 +1,137 @@
+# SonarQube in DevOps CI/CD
+
+SonarQube is a code quality and security analysis tool used to inspect source code and identify bugs, vulnerabilities, code smells and maintainability issues.
+
+## 1. Why do we use SonarQube?
+
+| Purpose | What it does |
+|---|---|
+| Bug detection | Identifies coding errors that may cause application problems |
+| Vulnerability detection | Flags security weaknesses in code |
+| Code smells | Highlights code that may be difficult to maintain |
+| Code coverage | Shows how much code is covered by tests (coverage data is typically produced by a test tool and imported) |
+| Quality Gate | Evaluates code against configured quality criteria and can fail the pipeline |
+| Code review support | Helps teams identify issues before merging or releasing code |
+
+## 2. Where is SonarQube used in CI/CD?
+
+It is commonly used after code compilation and tests in the CI pipeline, before the application is packaged, published or deployed. The exact ordering can vary.
+
+Typical pipeline:
+
+1. Developer pushes code to Git.
+2. Jenkins checks out the code.
+3. Maven compiles and runs tests.
+4. SonarQube analyzes the code.
+5. Jenkins checks the SonarQube Quality Gate.
+6. If the gate passes, the pipeline continues to packaging, publishing and deployment.
+
+**Flow:** Git → Jenkins → Maven build/tests → SonarQube analysis → Quality Gate → Artifact repository → Docker → Deployment
+
+## 3. How does SonarQube work?
+
+- SonarQube Server: Hosts analysis results, rules, dashboards and Quality Gates.
+- Scanner: Runs analysis and sends results to SonarQube Server. For Maven projects, the Maven Sonar plugin can perform the scan.
+- Quality Gate: Conditions that determine whether analyzed code meets the configured quality criteria.
+- Dashboard: Displays findings, trends and project quality metrics.
+
+## 4. Maven commands for SonarQube
+
+A common Maven command to build, test and analyze a Java project:
+
+```bash
+mvn clean verify sonar:sonar \
+  -Dsonar.projectKey=my-java-app \
+  -Dsonar.host.url=http://sonarqube-server:9000 \
+  -Dsonar.token=$SONAR_TOKEN
+```
+
+Replace `sonarqube-server:9000` with your SonarQube server URL and configure the token securely. Avoid putting tokens directly in source code or committing them to Git.
+
+## 5. Jenkins pipeline example
+
+```groovy
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/example/my-java-app.git'
+            }
+        }
+
+        stage('Build and Test') {
+            steps {
+                sh 'mvn clean verify'
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn sonar:sonar'
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+    }
+}
+```
+
+This example assumes SonarQube is configured in Jenkins under the name `SonarQube`, the Jenkins SonarQube integration is installed/configured, credentials are set up, and the Maven project is configured for analysis. `waitForQualityGate` typically requires webhook configuration from SonarQube to Jenkins.
+
+## 6. What is a Quality Gate?
+
+A Quality Gate is a set of conditions used to decide whether code quality meets the team's standards.
+
+Example conditions may include:
+- No new critical issues.
+- No new blocker bugs.
+- Security review requirements.
+- Minimum test coverage on new code.
+- Maximum allowed duplication on new code.
+
+The actual conditions depend on the team's Quality Gate configuration and SonarQube edition/features.
+
+If the Quality Gate fails, Jenkins can stop the pipeline and prevent the next deployment stages from running.
+
+## 7. How to configure SonarQube with Jenkins (high level)
+
+1. Install or provision SonarQube Server.
+2. Create a project in SonarQube.
+3. Generate a project analysis token.
+4. In Jenkins, install/configure the SonarQube Scanner integration as needed.
+5. Configure the SonarQube Server URL and authentication token in Jenkins credentials.
+6. Configure the SonarQube server name in Jenkins system configuration.
+7. Add the analysis stage to the Jenkinsfile.
+8. Configure a SonarQube webhook to Jenkins for Quality Gate status (commonly `/sonarqube-webhook/`).
+9. Run the pipeline and review the analysis dashboard.
+
+## 8. Interview answer
+
+We use SonarQube in our CI/CD pipeline for static code analysis and code quality checks. After the application is checked out from Git and built and tested using Maven, Jenkins triggers SonarQube analysis. SonarQube identifies bugs, vulnerabilities, code smells and other code quality issues.
+
+We configure a Quality Gate with criteria agreed by the team. Jenkins waits for the Quality Gate result, and if it fails, we can stop the pipeline from proceeding to artifact publishing or deployment. This helps us identify code-quality and security issues earlier in the development lifecycle.
+
+## 9. Important interview questions
+
+- What is SonarQube and why is it used?
+- What are bugs, vulnerabilities and code smells?
+- What is a Quality Gate?
+- How do you integrate SonarQube with Jenkins?
+- What is the SonarQube Scanner?
+- How does SonarQube analyze a Maven project?
+- What happens if the Quality Gate fails?
+- How do you securely store the SonarQube token?
+- What is code coverage, and how is coverage data provided to SonarQube?
+- How is SonarQube different from a dependency vulnerability scanner?
+
+**Remember:** SonarQube analyzes code quality and security-related code issues. It is not a replacement for testing or dedicated dependency/container scanning.
