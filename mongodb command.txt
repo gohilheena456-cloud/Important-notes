@@ -1,0 +1,350 @@
+commands 
+
+# MongoDB Upgrade Process Using Commands
+
+Below is a step-by-step MongoDB database upgrade procedure using `mongosh` commands.
+
+There are two different upgrade scenarios:
+
+1. MongoDB server version upgrade.
+2. MongoDB database data/schema upgrade using MongoDB commands.
+
+## 1. Check current MongoDB version
+
+Connect to MongoDB:
+
+bash
+
+```bash
+mongosh
+```
+
+Check MongoDB version:
+
+javascript
+
+```javascript
+db.version()
+```
+
+Check databases:
+
+javascript
+
+```javascript
+show dbs
+```
+
+Check collections:
+
+javascript
+
+```javascript
+use mydb
+show collections
+```
+
+## 2. Take MongoDB backup
+
+Run from the Linux terminal:
+
+bash
+
+```bash
+mongodump --host localhost --port 27017 \
+  --out /backup/mongodb
+```
+
+Backup a specific database:
+
+bash
+
+```bash
+mongodump --db mydb --out /backup/mongodb
+```
+
+Verify backup files:
+
+bash
+
+```bash
+ls -lh /backup/mongodb/mydb/
+```
+
+## 3. Check database and collection details
+
+Connect to MongoDB:
+
+bash
+
+```bash
+mongosh
+```
+
+Select database:
+
+javascript
+
+```javascript
+use mydb
+```
+
+Check collection names:
+
+javascript
+
+```javascript
+show collections
+```
+
+Check document count:
+
+javascript
+
+```javascript
+db.users.countDocuments()
+```
+
+Check sample documents:
+
+javascript
+
+```javascript
+db.users.find().limit(5)
+```
+
+## 4. MongoDB data upgrade commands
+
+These commands are useful when upgrading an application database schema.
+
+A. Add a new field
+
+javascript
+
+```javascript
+db.users.updateMany(
+  {},
+  {
+    $set: {
+      status: "ACTIVE"
+    }
+  }
+)
+```
+
+B. Rename an existing field
+
+javascript
+
+```javascript
+db.users.updateMany(
+  {},
+  {
+    $rename: {
+      "oldName": "newName"
+    }
+  }
+)
+```
+
+C. Remove an old field
+
+javascript
+
+```javascript
+db.users.updateMany(
+  {},
+  {
+    $unset: {
+      oldField: ""
+    }
+  }
+)
+```
+
+D. Update a field value
+
+javascript
+
+```javascript
+db.users.updateMany(
+  { status: "OLD" },
+  {
+    $set: {
+      status: "ACTIVE"
+    }
+  }
+)
+```
+
+E. Create an index
+
+javascript
+
+```javascript
+db.users.createIndex(
+  { email: 1 },
+  { unique: true }
+)
+```
+
+Note: Check for duplicate email values before creating a unique index.
+
+## 5. Verify upgraded data
+
+Check document count:
+
+javascript
+
+```javascript
+db.users.countDocuments()
+```
+
+Check updated documents:
+
+javascript
+
+```javascript
+db.users.find(
+  { status: "ACTIVE" }
+)
+```
+
+Check indexes:
+
+javascript
+
+```javascript
+db.users.getIndexes()
+```
+
+Check collection statistics:
+
+javascript
+
+```javascript
+db.users.stats()
+```
+
+## 6. Restore backup if required
+
+From Linux terminal:
+
+bash
+
+```bash
+mongorestore --host localhost --port 27017 \
+  /backup/mongodb
+```
+
+For a specific database:
+
+bash
+
+```bash
+mongorestore --db mydb /backup/mongodb/mydb
+```
+
+Be careful: restore options and existing collection behavior matter. Test recovery in a separate environment before using it in production.
+
+## 7. MongoDB server version upgrade using commands
+
+For a server version upgrade, the process is different from schema migration.
+
+Example: MongoDB 6.0 to 7.0.
+
+1. Check current version:
+
+bash
+
+```bash
+mongod --version
+```
+
+2. Take a backup:
+
+bash
+
+```bash
+mongodump --out /backup/mongodb
+```
+
+3. Stop MongoDB before replacing packages, following the deployment's upgrade procedure:
+
+bash
+
+```bash
+sudo systemctl stop mongod
+```
+
+4. Upgrade MongoDB packages using the official repository for your operating system.
+5. Start MongoDB:
+
+bash
+
+```bash
+sudo systemctl start mongod
+```
+
+6. Verify version:
+
+javascript
+
+```javascript
+db.version()
+```
+
+7. Check Feature Compatibility Version:
+
+javascript
+
+```javascript
+db.adminCommand({
+  getParameter: 1,
+  featureCompatibilityVersion: 1
+})
+```
+
+8\. After confirming the upgrade is successful, update FCV:
+
+javascript
+
+```javascript
+db.adminCommand({
+  setFeatureCompatibilityVersion: "7.0"
+})
+```
+
+Only use the target FCV after confirming the supported upgrade path and completing the required validation.
+
+## 8\. Which MongoDB upgrade process do you need?
+
+Upgrade type
+
+server MongoDB server version upgrade
+
+MongoDB database data migration
+
+Both server and database upgrade
+
+Current version
+
+6.0
+
+Target version
+
+7.0
+
+MongoDB deployment
+
+Standalone MongoDB
+
+replica Replica Set
+
+Sharded Cluster
+
+MongoDB Atlas
+
+ Show complete MongoDB upgrade commands
+
+Important: MongoDB 6.0 to 7.0 is an example, not a universal upgrade path. Check the official compatibility requirements and intermediate version requirements before upgrading production.

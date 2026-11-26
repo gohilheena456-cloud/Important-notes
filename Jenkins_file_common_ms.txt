@@ -1,0 +1,101 @@
+pipeline {
+    agent { label 'slave1' }
+    parameters{
+  choice(name: 'ProjectPath',choices: ['com/jio/commonservices/eventroutingmanager','com/jio/commonservices/identityandaccessmanager','com/jio/commonservices/oam', 'com/jio/commonservices/edgeloadbalancer'], description: 'Select microservice full name artifactory path')
+     string(name: 'artifcatoryVersionNumber', defaultValue: '4.0.0', description: 'Mention Microservice Tag Version', trim: true)
+     choice(name: 'RepoName',choices: ['jenkinsiot', 'jenkinsprod', 'jenkinsreplica'], description: 'select environment IOT or PRO or REPLICA')
+   choice(name: 'MSShortForm',choices: ['ERM','IAM','OAM','ELB_A','ELB_B','ELB_C','ELB_D','ELB_E','ELB_F','ELB_G','ELB_H','ELB_I','ELB_J'], description: 'select one MS which needs to be deploy')
+     choice(name: 'MSinstance',choices: ['ERM_10.63.80.4','ERM_10.63.80.7','IAM_10.63.80.6','IAM_10.63.80.8','OAM_10.63.80.6','OAM_10.63.80.8','ELB_A_10.63.80.2','ELB_B_10.63.80.2','ELB_C_10.63.80.2','ELB_D_10.63.80.2','ELB_E_10.63.80.2','ELB_F_10.63.80.2','ELB_G_10.63.80.2','ELB_H_10.63.80.2','ELB_I_10.63.80.2','ELB_J_10.63.80.2','ELB_A_10.63.80.3','ELB_B_10.63.80.3','ELB_C_10.63.80.3','ELB_D_10.63.80.3','ELB_E_10.63.80.3','ELB_F_10.63.80.3','ELB_G_10.63.80.3','ELB_H_10.63.80.3','ELB_I_10.63.80.3','ELB_J_10.63.80.3'], description: 'Select MS Instance')
+     string(name: 'NFVSDNMSImageName', defaultValue: 'nfvsdn_<<MSName>>_r_4_0_0', description: 'Enter your image name with their version', trim: true)
+   string(name: 'MSfoldername', defaultValue: '', description: 'please enter artifactory folder name', trim: true) 
+     string(name: 'zipname', description: 'please enter artifactory ZIP file name without ".zip" extension', trim: true)
+     choice(name: 'ServerIP',choices: ['10.63.80.2', '10.63.80.3', '10.63.80.4' , '10.63.80.5', '10.63.80.6', '10.63.80.7', '10.63.80.8', '10.63.80.9'], description: """10.63.80.2-ELB-A,ELB-B,ELB-C,ELB-D,ELB-E,ELB-F,ELB-G,ELB-H,ELB-I,ELB-J\n10.63.80.3-ELB-A,ELB-B,ELB-C,ELB-D,ELB-E,ELB-F,ELB-G,ELB-H,ELB-I,ELB-J\n10.63.80.4-ERM\n10.63.80.6-IAM,OAM\n10.63.80.7-ERM\n10.63.80.8-OAM,IAM""")
+    }
+    stages {
+    stage('Downloading Ms Zip files') {
+            steps {
+       sh ''' set +x
+          printf "###########################################################################\n#                       STAGE-1 STARTED                                   #\n###########################################################################\n" 
+       ''' 
+            buildName "$MSShortForm-$artifcatoryVersionNumber"    
+            sh 'rm -rf  ${WORKSPACE}/*' 
+            rtDownload (
+            serverId: 'http://10.64.217.191:8081/artifactory/',
+            spec: '''{
+              "files": [
+                {
+                    "pattern": "$RepoName/$ProjectPath/$artifcatoryVersionNumber/$zipname.zip",
+                    "target": "$RepoName/"
+                }
+              ]
+            }'''
+          )
+          sh '''       
+        cd ${WORKSPACE}/$RepoName/$ProjectPath/$artifcatoryVersionNumber
+        mv $zipname.zip $MSShortForm.zip
+        rm -rf /Docker_Automation/$MSShortForm
+        mv $MSShortForm.zip /Docker_Automation
+      ''' 
+          }
+      }
+    stage('Docker Build') {
+            steps {
+        sh ''' set +x
+          printf "###########################################################################\n#                       STAGE-2 STARTED                                   #\n###########################################################################\n" 
+          '''
+        sh '''       
+        unzip /Docker_Automation/$MSShortForm.zip -d /Docker_Automation/$MSShortForm 
+        rm -rf /Docker_Automation/$MSShortForm.zip
+        rm -rf /Docker_Automation/$MSShortForm/dist/$MSfoldername/configuration
+        rm -rf /Docker_Automation/$MSShortForm/dist/$MSfoldername/logs 
+        rm -rf /Docker_Automation/$MSShortForm/dist/$MSfoldername/bin/*.sh
+        rm -rf /Docker_Automation/$MSShortForm/dist/Dockerfile 
+        cp -r /Docker_Automation_IOT_config/$MSShortForm/*.sh /Docker_Automation/$MSShortForm/dist/$MSfoldername/bin/ 
+  rm -f /Docker_Automation/$MSShortForm/dist/$MSfoldername/bin/jmx*
+  cp -r /Docker_Automation_IOT_config/JMX/jmx* /Docker_Automation/$MSShortForm/dist/$MSfoldername/bin/ 
+  cp -r /Docker_Automation_IOT_config/$MSShortForm/Dockerfile /Docker_Automation/$MSShortForm/dist/ 
+        sed -i "s/FolderName/$MSfoldername/g" /Docker_Automation/$MSShortForm/dist/Dockerfile 
+        cp -r /Docker_Automation_IOT_config/$MSShortForm/$MSinstance/configuration /Docker_Automation/$MSShortForm/dist/$MSfoldername/
+        cd /Docker_Automation/$MSShortForm/dist/ 
+        docker build -t ${NFVSDNMSImageName} -f /Docker_Automation/$MSShortForm/dist/Dockerfile . 
+        docker save -o ${NFVSDNMSImageName}.tar ${NFVSDNMSImageName} 
+        docker tag ${NFVSDNMSImageName} docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName} 
+        docker push docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName}
+        ''' 
+      }
+        }
+    stage('Microservice Deploy') {
+        steps {
+          sh ''' set +x
+          printf "###########################################################################\n#                       STAGE-3 STARTED                                   #\n###########################################################################\n" 
+          '''
+          sshPublisher(continueOnError: false, failOnError: true, publishers: [sshPublisherDesc(configName: "${env.ServerIP}", transfers: [sshTransfer(cleanRemote: false, excludes: '', execCommand: 'sudo docker run --init --restart always -dit --mount source=${MSShortForm}_${artifcatoryVersionNumber},dst=/${MSfoldername}/logs --mount source=${MSShortForm}_configuration,dst=/${MSfoldername}/configuration --network host docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName}', execTimeout: 120000, flatten: false, makeEmptyDirs: false, noDefaultExcludes: false, patternSeparator: '[, ]+', remoteDirectory: '', remoteDirectorySDF: false, removePrefix: '', sourceFiles: '')], usePromotionTimestamp: false, useWorkspaceInPromotion: false, verbose: false)])      
+        }
+    }
+    }
+  post{ 
+    success {
+        sh '''
+        set +x
+        source /home/count_file.txt
+        sed -i "/$MSShortForm/s/.*/$MSShortForm=$(($MSShortForm+1))/" /home/count_file.txt
+        set +x
+        source /home/count_file.txt
+        echo "######################################"
+        echo "Current version of $MSShortForm: $MSShortForm-$artifcatoryVersionNumber" 
+        echo "deployment count for $MSShortForm: $((MSShortForm))"
+        echo "######################################"
+      '''
+          cleanWs()
+      dir("${workspace}@tmp") {
+          deleteDir()
+         }
+       }
+    always {
+         cleanWs()
+     dir("${workspace}@tmp") {
+          deleteDir()
+         }
+    }
+  }
+ }

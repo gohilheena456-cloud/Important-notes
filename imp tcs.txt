@@ -1,0 +1,1099 @@
+
+
+# 1. Different environments used to deploy applications (Dev, SIT, UAT, Pre-Prod, Prod)
+
+Interview answer:
+
+In my project, we maintain multiple environments to ensure the application is properly tested before reaching production.
+
+Typical environments are:
+
+| Environment | Purpose |
+| --- | --- |
+| DEV | Developers integrate and test new code |
+| SIT | System Integration Testing between services |
+| QA | Functional and regression testing |
+| UAT | Business users validate application functionality |
+| Pre-Prod | Production-like environment for final validation |
+| PROD | Live production environment |
+
+Deployment flow:
+
+Developer commits code
+
+Jenkins CI Pipeline
+
+Build → Test → Docker Image → JFrog
+
+DEV
+
+SIT / QA
+
+UAT
+
+Pre-Production validation
+
+Production deployment with approval
+
+I prefer promoting the same Docker image across environments instead of rebuilding it separately for each environment. Environment-specific configurations and secrets are injected during deployment.
+
+# 2. Which branching strategies have you used in Git?
+
+Interview answer:
+
+I have worked with GitFlow and feature-branch-based strategies.
+
+A typical GitFlow strategy includes:
+
+- `main` – Production-ready code.
+- `develop` – Integration branch.
+- `feature/*` – New feature development.
+- `release/*` – Release preparation.
+- `hotfix/*` – Emergency production fixes.
+
+Example:
+
+bash
+
+```bash
+git checkout develop
+git checkout -b feature/payment-service
+
+git add .
+git commit -m "Added payment functionality"
+
+git push origin feature/payment-service
+```
+
+After development, we create a Pull Request, perform code reviews, and merge into the develop branch.
+
+For production releases, we merge approved release changes into main.
+
+# 3. Artifactory – Which JFrog product have you used?
+
+Interview answer:
+
+We use JFrog Artifactory as a centralized artifact repository to store and manage build artifacts and Docker images.
+
+It supports different repository types:
+
+- Local repository – Stores internally generated artifacts.
+- Remote repository – Caches artifacts from external repositories.
+- Virtual repository – Combines multiple repositories under one endpoint.
+
+For example:
+
+- Maven artifacts: `libs-release-local`
+- Maven snapshots: `libs-snapshot-local`
+- Docker images: Docker local repository.
+- npm packages: npm local repository.
+
+JFrog helps us maintain artifact versioning, traceability, access control, and artifact promotion across environments.
+
+# 4. How many versions of microservices are maintained in JFrog, and how do you configure them in Jenkins?
+
+Interview answer:
+
+There is no fixed number of versions. It depends on the organization's retention policy and release strategy.
+
+For example, we may maintain:
+
+text
+
+```text
+payment-service/
+    1.0.0/
+    1.0.1/
+    1.0.2/
+    1.1.0/
+    2.0.0/
+```
+
+We follow semantic versioning:
+
+- MAJOR – Breaking changes.
+- MINOR – New backward-compatible features.
+- PATCH – Bug fixes.
+
+In Jenkins, we configure JFrog credentials securely and use the JFrog CLI or Jenkins JFrog plugin.
+
+Example:
+
+groovy
+
+```groovy
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'payment-service'
+        VERSION = '1.0.2'
+    }
+
+    stages {
+        stage('Build') {
+            steps {
+                sh 'docker build -t payment-service:${VERSION} .'
+            }
+        }
+
+        stage('Push to JFrog') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'jfrog-creds',
+                        usernameVariable: 'JF_USER',
+                        passwordVariable: 'JF_PASS'
+                    )
+                ]) {
+                    sh '''
+                      echo "$JF_PASS" | docker login \
+                        mycompany.jfrog.io \
+                        -u "$JF_USER" --password-stdin
+
+                      docker tag payment-service:${VERSION} \
+                        mycompany.jfrog.io/docker-local/payment-service:${VERSION}
+
+                      docker push \
+                        mycompany.jfrog.io/docker-local/payment-service:${VERSION}
+                    '''
+                }
+            }
+        }
+    }
+}
+```
+
+In real projects, we generally avoid hardcoding versions and generate them from build numbers, Git tags, or release metadata.
+
+# 5. Webhook is not triggering. What could be the reason?
+
+Interview answer:
+
+If a Jenkins webhook is not triggering, I check the integration between Git and Jenkins step by step.
+
+Possible reasons:
+
+1. Incorrect Jenkins webhook URL.
+2. Git webhook configuration is incorrect.
+3. Jenkins server is not reachable from the Git server.
+4. Firewall or security group blocking traffic.
+5. Incorrect webhook secret.
+6. Jenkins GitHub/GitLab plugin issue.
+7. Branch filtering or webhook event configuration issue.
+8. Jenkins job is disabled or incorrectly configured.
+
+Troubleshooting:
+
+- Check webhook delivery history in GitHub/GitLab.
+- Check Jenkins system logs.
+- Verify webhook endpoint.
+- Verify network connectivity.
+- Check Jenkins job trigger configuration.
+
+For GitHub, the webhook URL commonly looks like:
+
+text
+
+```text
+https://jenkins.example.com/github-webhook/
+```
+
+I first identify whether the request is reaching Jenkins or failing at the source/network level.
+
+# 6. Explain the Jenkins pipeline you have worked on.
+
+Interview answer:
+
+In my project, I worked on a Jenkins Declarative Pipeline to automate the complete CI/CD process for microservices.
+
+Our pipeline contains the following stages:
+
+1. Checkout – Pull source code from Git.
+2. Build – Compile the application using Maven.
+3. Unit Testing – Execute unit tests.
+4. Code Quality – Perform SonarQube analysis.
+5. Build Docker Image – Create the container image.
+6. Security Scan – Scan the image for vulnerabilities.
+7. Push Image – Upload the image to JFrog.
+8. Deploy – Deploy the image to Kubernetes.
+9. Validation – Verify deployment and application health.
+
+Example Jenkins pipeline:
+
+groovy
+
+```groovy
+pipeline {
+    agent any
+
+    environment {
+        APP_NAME = 'payment-service'
+        VERSION = "${BUILD_NUMBER}"
+        IMAGE = "mycompany.jfrog.io/docker-local/${APP_NAME}:${VERSION}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'develop',
+                    url: 'https://git.example.com/payment.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('SonarQube') {
+            steps {
+                echo 'Running code quality analysis'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t ${IMAGE} .'
+            }
+        }
+
+        stage('Push to JFrog') {
+            steps {
+                echo 'Push image to JFrog repository'
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                  kubectl set image deployment/payment-service \
+                  payment-service=${IMAGE} -n dev
+
+                  kubectl rollout status deployment/payment-service -n dev
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check logs.'
+        }
+
+        always {
+            cleanWs()
+        }
+    }
+}
+```
+
+In production, we also use approval gates before production deployment and keep rollback procedures available.
+
+# 7. Where do you secure passwords in Jenkins?
+
+Interview answer:
+
+We store passwords, API tokens, SSH keys, and other sensitive information in Jenkins Credentials.
+
+Jenkins provides a Credentials Manager.
+
+Credential types include:
+
+- Username and password.
+- Secret text.
+- SSH username with private key.
+- Secret file.
+- Certificates.
+
+Example:
+
+groovy
+
+```groovy
+withCredentials([
+    usernamePassword(
+        credentialsId: 'docker-credentials',
+        usernameVariable: 'USERNAME',
+        passwordVariable: 'PASSWORD'
+    )
+]) {
+    sh '''
+      echo "$PASSWORD" | docker login \
+      -u "$USERNAME" --password-stdin
+    '''
+}
+```
+
+We never hardcode credentials in Jenkinsfiles or Git repositories.
+
+In enterprise environments, we can also integrate Jenkins with HashiCorp Vault or cloud secret managers.
+
+# 8. Jenkins is slow. How will you troubleshoot?
+
+Interview answer:
+
+First, I identify where the slowness is occurring: Jenkins UI, job scheduling, pipeline execution, or a particular build stage.
+
+I check:
+
+1. CPU and memory utilization.
+2. Disk utilization and available disk space.
+3. Jenkins controller logs.
+4. Number of queued jobs.
+5. Number of executors.
+6. Agent connectivity and availability.
+7. Slow plugins or plugin compatibility.
+8. Workspace size and old build history.
+9. Network connectivity to Git, JFrog, and other services.
+
+Linux commands:
+
+bash
+
+```bash
+top
+free -h
+df -h
+iostat -xz 1
+```
+
+Check Jenkins logs:
+
+bash
+
+```bash
+journalctl -u jenkins -f
+```
+
+If the controller is overloaded, I distribute workloads to Jenkins agents rather than executing every build on the controller.
+
+I also clean old workspaces and build history according to retention policies.
+
+# 9. What rollback have you used in Jenkins Pipeline?
+
+Interview answer:
+
+We use Kubernetes deployment rollout rollback when a new deployment causes issues.
+
+For example, if version 1.0.5 is deployed and the application starts failing, we can roll back to the previous stable deployment revision.
+
+Commands:
+
+bash
+
+```bash
+kubectl rollout history deployment/payment-service -n prod
+```
+
+Rollback:
+
+bash
+
+```bash
+kubectl rollout undo deployment/payment-service -n prod
+```
+
+Check status:
+
+bash
+
+```bash
+kubectl rollout status deployment/payment-service -n prod
+```
+
+In Jenkins, we can create a separate rollback stage or a manual rollback job.
+
+We also maintain immutable Docker image tags so we can identify and redeploy the exact previous stable image.
+
+Important: A Kubernetes rollback does not automatically reverse database schema changes. Database rollback needs a separate strategy.
+
+# 10. If a Git branch is deleted, how will you debug it?
+
+Interview answer:
+
+First, I check whether the branch was deleted locally or remotely.
+
+Check local branches:
+
+bash
+
+```bash
+git branch
+```
+
+Check remote branches:
+
+bash
+
+```bash
+git branch -r
+```
+
+Check all references:
+
+bash
+
+```bash
+git branch -a
+```
+
+If the branch was deleted remotely, I check whether it can be recovered from another developer's local repository or from the reflog.
+
+bash
+
+```bash
+git reflog
+```
+
+If I find the required commit SHA, I can recreate the branch:
+
+bash
+
+```bash
+git checkout -b feature/recovered <commit-sha>
+```
+
+Then push it:
+
+bash
+
+```bash
+git push origin feature/recovered
+```
+
+I also check the Git repository audit logs to identify who deleted the branch and when.
+
+# 11. What is Git cherry-pick?
+
+Interview answer:
+
+Git cherry-pick is used to apply a specific commit from one branch to another branch without merging the entire source branch.
+
+Example:
+
+Suppose a developer fixed a production bug in the develop branch, and we need only that fix in the main branch.
+
+bash
+
+```bash
+git checkout main
+
+git cherry-pick abc1234
+```
+
+Here, `abc1234` is the commit ID.
+
+If there is a conflict:
+
+bash
+
+```bash
+git status
+```
+
+Resolve the conflicts and then:
+
+bash
+
+```bash
+git add .
+git cherry-pick --continue
+```
+
+To cancel:
+
+bash
+
+```bash
+git cherry-pick --abort
+```
+
+It is commonly used for hotfixes and selective code promotion.
+
+# 12. Explain Dockerfile.
+
+Interview answer:
+
+A Dockerfile is a text file containing instructions to build a Docker image.
+
+Example:
+
+dockerfile
+
+```dockerfile
+FROM eclipse-temurin:17-jre
+
+WORKDIR /app
+
+COPY target/payment.jar app.jar
+
+EXPOSE 8080
+
+CMD ["java", "-jar", "app.jar"]
+```
+
+Explanation:
+
+- `FROM` – Defines the base image.
+- `WORKDIR` – Sets the working directory.
+- `COPY` – Copies application files.
+- `EXPOSE` – Documents the application port.
+- `CMD` – Defines the default command when the container starts.
+
+Build the image:
+
+bash
+
+```bash
+docker build -t payment-service:1.0 .
+```
+
+Run the container:
+
+bash
+
+```bash
+docker run -d -p 8080:8080 payment-service:1.0
+```
+
+# 13. What is a multi-stage Docker build? Where have you used it?
+
+Interview answer:
+
+Multi-stage Docker builds allow us to use multiple stages in a single Dockerfile.
+
+We use one stage for building the application and another stage for running it.
+
+The main benefit is reducing the final image size and avoiding unnecessary build tools in production.
+
+Example:
+
+dockerfile
+
+```dockerfile
+# Build stage
+FROM maven:3.9-eclipse-temurin-17 AS build
+
+WORKDIR /app
+
+COPY pom.xml .
+COPY src ./src
+
+RUN mvn clean package -DskipTests
+
+# Runtime stage
+FROM eclipse-temurin:17-jre
+
+WORKDIR /app
+
+COPY --from=build /app/target/*.jar app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+
+Here, Maven and source code are available in the build stage, but only the generated JAR is copied into the runtime image.
+
+This helps create smaller and more secure images.
+
+# 14. Do you use volumes in multi-stage Docker builds?
+
+Interview answer:
+
+Yes, volumes can be used with Docker containers, but they serve a different purpose from multi-stage builds.
+
+Multi-stage builds are used to reduce image size, whereas volumes are used for persistent data storage and sharing data between containers.
+
+For example:
+
+- Build stage: Generates application JAR.
+- Runtime stage: Runs the application.
+- Docker volume: Stores persistent application data or logs when required.
+
+Example:
+
+bash
+
+```bash
+docker volume create app-data
+
+docker run -d \
+  -v app-data:/app/data \
+  payment-service:1.0
+```
+
+We can also use Kubernetes PersistentVolumes and PersistentVolumeClaims for persistent storage.
+
+Important interview point: We don't normally need a volume just to transfer build artifacts between Docker stages. We use `COPY --from=build`.
+
+# 15. If EXPOSE is not mentioned in Dockerfile, what happens? Will the container get stuck?
+
+Interview answer:
+
+No. The container will not get stuck just because we haven't mentioned EXPOSE in the Dockerfile.
+
+`EXPOSE` is only documentation that indicates which port the application is expected to use.
+
+For example:
+
+dockerfile
+
+```dockerfile
+FROM nginx
+EXPOSE 80
+```
+
+Even without EXPOSE, the application can listen on port 80.
+
+We can publish the port using:
+
+bash
+
+```bash
+docker run -d -p 8080:80 nginx
+```
+
+Here:
+
+- 8080 is the host port.
+- 80 is the container port.
+
+If the application is running but the port is not published, external clients may not be able to access it through the host.
+
+Remember: EXPOSE does not actually publish a port. `-p` or `--publish` does that.
+
+# 16. Which Kubernetes network controllers have you used?
+
+Interview answer:
+
+In Kubernetes, I understand networking through CNI plugins and Ingress Controllers.
+
+There are different components:
+
+1. CNI plugins (Container Network Interface)
+
+They provide networking between Kubernetes pods.
+
+Examples:
+
+- Calico
+- Cilium
+- Flannel
+- Weave Net
+
+2. Ingress Controllers
+
+They manage external HTTP/HTTPS traffic entering the Kubernetes cluster.
+
+Examples:
+
+- NGINX Ingress Controller
+- Traefik
+- HAProxy
+- AWS Load Balancer Controller
+
+3. kube-proxy
+
+It manages Service networking and traffic forwarding using mechanisms such as iptables or IPVS, depending on configuration.
+
+Example commands:
+
+bash
+
+```bash
+kubectl get pods -n kube-system
+```
+
+bash
+
+```bash
+kubectl get daemonset -n kube-system
+```
+
+bash
+
+```bash
+kubectl get svc -A
+```
+
+Good interview statement: CNI handles pod networking, while an Ingress Controller handles external HTTP/HTTPS routing. They have different responsibilities.
+
+# 17. What is Kubernetes Gateway API?
+
+Interview answer:
+
+Gateway API is a Kubernetes networking API used to manage traffic entering the cluster.
+
+It is a more expressive and extensible approach to managing ingress traffic.
+
+Important resources:
+
+- GatewayClass – Defines the gateway implementation.
+- Gateway – Defines the entry point for traffic.
+- HTTPRoute – Defines HTTP routing rules.
+- GRPCRoute – Defines gRPC routing rules.
+- TCPRoute – Defines TCP routing rules.
+
+Example architecture:
+
+External User / Client
+
+Gateway
+
+HTTPRoute
+
+Payment Service
+
+Order Service
+
+For example, we can configure:
+
+- `/payment` to route to payment-service.
+- `/orders` to route to order-service.
+
+The Gateway API provides more advanced traffic management, routing, and separation of responsibilities between infrastructure teams and application developers.
+
+# 18. Pod is restarting. How will you debug it?
+
+Interview answer:
+
+If a pod is restarting continuously, I first check the pod status and identify the restart reason.
+
+Step 1: Check pods.
+
+bash
+
+```bash
+kubectl get pods -n dev
+```
+
+Step 2: Describe the pod.
+
+bash
+
+```bash
+kubectl describe pod <pod-name> -n dev
+```
+
+I check:
+
+- Events
+- Restart count
+- Container state
+- Last termination reason
+- Liveness and readiness probe failures
+- Resource limits
+
+Step 3: Check current logs.
+
+bash
+
+```bash
+kubectl logs <pod-name> -n dev
+```
+
+Step 4: Check previous container logs.
+
+bash
+
+```bash
+kubectl logs <pod-name> -n dev --previous
+```
+
+Step 5: Check resource utilization.
+
+bash
+
+```bash
+kubectl top pod -n dev
+```
+
+Common reasons for restarting:
+
+| Reason | What I investigate |
+| --- | --- |
+| OOMKilled | Memory limits and memory consumption |
+| CrashLoopBackOff | Application startup errors |
+| Liveness probe failure | Health endpoint and probe settings |
+| ImagePullBackOff | Image name and registry credentials |
+| Configuration issue | ConfigMap and Secret |
+| Application error | Previous container logs |
+
+If it is OOMKilled, I investigate memory usage and adjust resources based on actual consumption.
+
+If it is CrashLoopBackOff, I check application logs and configuration before making changes.
+
+# 19. Pod is running fine, but the application is not accessible. What will you do?
+
+Interview answer:
+
+If the pod status is Running but the application is not accessible, I troubleshoot the complete Kubernetes networking path.
+
+I follow this sequence:
+
+1
+
+Pod
+
+Check application process and listening port.
+
+2
+
+Readiness
+
+Check readiness probe and pod readiness.
+
+3
+
+Service
+
+Check service port, targetPort and selectors.
+
+4
+
+Endpoints
+
+Verify service endpoints point to the correct pods.
+
+5
+
+Ingress / Gateway
+
+Check routing rules, DNS and TLS.
+
+6
+
+Network
+
+Check NetworkPolicy, firewall and CNI connectivity.
+
+Commands I use:
+
+Check pod status:
+
+bash
+
+```bash
+kubectl get pods -o wide -n dev
+```
+
+Check service:
+
+bash
+
+```bash
+kubectl get svc -n dev
+kubectl describe svc payment-service -n dev
+```
+
+Check endpoints:
+
+bash
+
+```bash
+kubectl get endpoints payment-service -n dev
+```
+
+Or, with newer EndpointSlice resources:
+
+bash
+
+```bash
+kubectl get endpointslices -n dev
+```
+
+Check ingress:
+
+bash
+
+```bash
+kubectl get ingress -n dev
+kubectl describe ingress -n dev
+```
+
+Test connectivity inside the cluster:
+
+bash
+
+```bash
+kubectl run test-pod \
+  --image=curlimages/curl \
+  -it --rm -- sh
+```
+
+Then:
+
+bash
+
+```bash
+curl http://payment-service:8080
+```
+
+I also verify that the application is listening on the correct port and binding to `0.0.0.0` rather than only `127.0.0.1`.
+
+Important: Running does not necessarily mean Ready. I always check `READY` status as well.
+
+# 20. How do you perform Kubernetes cluster upgrades? What if the upgrade gets stuck?
+
+Interview answer:
+
+We perform Kubernetes upgrades based on the cluster setup and the organization's upgrade strategy.
+
+There are two common approaches.
+
+1. Managed Kubernetes
+
+For cloud-managed Kubernetes, we use the cloud provider's upgrade mechanism.
+
+Examples:
+
+- AWS EKS
+- Azure AKS
+- Google GKE
+
+2. Self-managed Kubernetes
+
+For self-managed clusters, we can use `kubeadm` to upgrade the control plane and worker nodes.
+
+### Kubernetes upgrade using kubeadm
+
+Typical steps:
+
+1. Check the current Kubernetes version.
+2. Check version compatibility and upgrade path.
+3. Take an etcd backup.
+4. Upgrade the control plane.
+5. Upgrade kubelet and kubectl.
+6. Upgrade worker nodes one by one.
+7. Validate all nodes and workloads.
+
+Commands:
+
+bash
+
+```bash
+kubectl get nodes
+kubectl version
+```
+
+Check the kubeadm version:
+
+bash
+
+```bash
+kubeadm version
+```
+
+Check cluster health:
+
+bash
+
+```bash
+kubectl get pods -A
+kubectl get nodes -o wide
+```
+
+For a kubeadm-based control plane upgrade, the general sequence is:
+
+bash
+
+```bash
+sudo kubeadm upgrade plan
+sudo kubeadm upgrade apply v1.xx.x
+```
+
+Then upgrade kubelet and kubectl packages according to the supported version and operating system instructions, restart kubelet, and repeat the required worker-node procedure.
+
+### What if the Kubernetes upgrade gets stuck?
+
+Interview answer:
+
+If the upgrade gets stuck, I first identify whether the issue is with the control plane or worker nodes.
+
+I check:
+
+bash
+
+```bash
+kubectl get nodes
+kubectl get pods -A
+kubectl get events -A
+```
+
+On the affected node:
+
+bash
+
+```bash
+systemctl status kubelet
+journalctl -u kubelet -f
+```
+
+I investigate:
+
+- Node NotReady status.
+- Kubelet service failures.
+- etcd health and quorum.
+- Control-plane component failures.
+- CNI plugin compatibility.
+- Container runtime issues.
+- Insufficient disk space or memory.
+- Version compatibility problems.
+
+If a worker node upgrade is stuck, I investigate that node separately and avoid upgrading additional nodes until the problem is understood.
+
+If the control plane is affected, I prioritize restoring control-plane and etcd health before proceeding.
+
+I also ensure that backups and the documented recovery procedure are available before attempting recovery.
+
+Important: Kubernetes upgrades should be done sequentially, following supported version-skew and upgrade-path rules. Never blindly downgrade a control plane or restore an etcd backup without understanding the recovery implications.
+
+# Quick revision: Most important commands for your interview
+
+These are the commands you should be comfortable explaining and using.
+
+| Technology | Important commands |
+| --- | --- |
+| Git | `git branch -a`, `git reflog`, `git cherry-pick` |
+| Jenkins | `journalctl -u jenkins -f` |
+| Docker | `docker ps`, `docker logs`, `docker inspect` |
+| Docker | `docker images`, `docker volume ls` |
+| Kubernetes | `kubectl get pods -A` |
+| Kubernetes | `kubectl describe pod` |
+| Kubernetes | `kubectl logs --previous` |
+| Kubernetes | `kubectl get svc,endpoints -A` |
+| Kubernetes | `kubectl get events -A` |
+| Kubernetes | `kubectl rollout history deployment` |
+| Kubernetes | `kubectl rollout undo deployment` |
+| Kubernetes | `kubectl top nodes`, `kubectl top pods` |
+| Kubernetes | `kubectl get nodes -o wide` |
+| JFrog | JFrog CLI, Docker push/pull |
+
+# My recommendation for your interview preparation
+
+Your questions suggest the interviewer is evaluating someone who can independently manage a DevOps CI/CD pipeline and troubleshoot production issues.
+
+Focus particularly on these five areas:
+
+1. Jenkins: Be able to explain an end-to-end Jenkinsfile, credentials, webhooks, agents, rollback and performance troubleshooting.
+2. JFrog: Understand repositories, artifact versioning, Docker image tagging, pushing and pulling images.
+3. Git: Know branching strategies, cherry-pick, merge conflicts, deleted branches and revert.
+4. Docker: Be confident with Dockerfiles, multi-stage builds, volumes, networking and image optimization.
+5. Kubernetes: Spend extra time on pod troubleshooting, services, ingress, Gateway API, networking and cluster upgrades.
+
+One important interview tip: Don't claim that you personally implemented a tool or process if you have only theoretical knowledge. Explain what you actually worked on and then describe how you would handle the scenario.
+
+Next step: I can conduct a realistic DevOps mock interview using these 20 questions, asking you one question at a time and correcting your answers as an interviewer would.

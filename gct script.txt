@@ -1,0 +1,128 @@
+#!/bin/bash
+
+# Author: 
+# Version: 1.0
+# Date: 2023-07-30
+
+#!/bin/bash
+
+# Check if the correct number of arguments is provided
+# if [ $# -ne 3 ]; then
+#     echo "Usage: $0 <hosts_file> <group_name> <output_dir>"
+#     exit 1
+# fi
+
+echo -e "\033[31mPlease read the Docker_GCT_steps.docx present in /root/auto_gct_validation/refferance/ for steps.\033[0m"
+# Assign the first argument (hosts file) to a variable
+echo "Enter host file name or full path"
+read hosts_file
+#hosts_file="$1"
+
+# Check if the hosts file exists
+if [ ! -f "$hosts_file" ]; then
+    echo "Hosts file not found: $hosts_file"
+    exit 1
+fi 
+
+# check if hostnames given in hostfile
+if ! grep -q "hostname" "$hosts_file"; then
+   echo "Hostnames are not given in hostfile pls provide hostname for each host for validation"
+   exit 1
+fi
+   
+
+if [ -n "$unreachable_hosts" ]; then
+   echo "The following hosts are unreachable:"
+   echo "$unreachable_hosts" 
+   echo "$msg_unreachable_hosts"
+   echo "Script will not run the Docker_GCT playbook as the above host/s are not reachable" 
+   exit 1
+fi
+
+# Assign the second argument (group_name) to a variable
+echo "Enter Group name (all for all servers)"
+read group_name
+#group_name="$2"
+
+# Check if the group exists
+if [ "$group_name" != "all" ] && ! grep -q "$group_name" "$hosts_file"; then
+    echo "group not found in $hosts_file"
+    exit 1
+fi
+
+# Assign the third argument (output directory) to a variable
+echo "Enter output dir name"
+read output_dir
+#output_dir="$3"
+
+pwd=$(pwd)
+# Check if the default output directory exists, if not, create it
+if [ ! -d outputs ]; then
+    mkdir -p "$pwd/outputs"
+fi
+
+
+# Check if the output directory exists, if not, create it
+if [ ! -d "$pwd/outputs/$output_dir" ]; then
+    mkdir -p "$pwd/outputs/$output_dir"
+fi
+
+# Check if the output directory was created successfully or already existed
+if [ ! -d "$pwd/outputs/$output_dir" ]; then
+    echo "Failed to create the output directory: $output_dir"
+    exit 1
+fi
+
+# Run the ping module to check host reachability
+#ping_output=$(ansible -i "$hosts_file" -l "$group_name" -m ping)
+ping_output=$(ansible -i "$hosts_file" all -m ping)
+# Check for unreachable hosts in the ping output
+unreachable_hosts=$(echo "$ping_output" | awk '/UNREACHABLE/{print $1}')
+msg_unreachable_hosts=$(echo "$ping_output" | grep msg)
+
+echo "Running the Ansible playbook with the following parameters:"
+echo "Hosts file: $hosts_file"
+echo "group name: $group_name"
+echo "Output directory: $pwd/outputs/$output_dir"
+
+# Capture the start time
+start_time=$(date +%s)
+
+# Run the Ansible playbook command with the variable file and hosts
+ansible-playbook -i "$hosts_file" -l "$group_name" Docker_GCT_check.yml > "$pwd/outputs/${output_dir}/Docker_GCT_output.txt"
+#ansible-playbook -i "$hosts_file" -l "$group_name" New_Docker_GCT1.yaml -e "@$Variable_file_name" -vvv | tee "${output_dir}/output"
+time ansible-playbook -i "$hosts_file" Docker_GCT_check.yml >> "$pwd/outputs/${output_dir}/output"
+# Check the exit code of the Ansible playbook command
+exit_code=$?
+
+
+# Capture the end time
+end_time=$(date +%s)
+
+
+# Calculate the execution time
+execution_time=$((end_time - start_time))
+
+# Print the result based on the exit code
+if [ $exit_code -eq 0 ]; then
+    echo "Ansible playbook completed successfully in $execution_time seconds."
+else
+    echo "Ansible playbook failed. Check the output in: $pwd/outputs/${output_dir}/output"
+fi
+
+# Extract relevant messages from the output.txt and store them in separate files
+cat "$pwd/outputs/${output_dir}/output" | grep "msg" | sed '/fatal:/d' | sed '/failed:/d' > "$pwd/outputs/${output_dir}/output_all_msg"
+cat "$pwd/outputs/${output_dir}/output" | grep "msg" | sed '/fatal:/d' | sed '/failed:/d' | grep PASS > "$pwd/outputs/${output_dir}/output_PASS"
+cat "$pwd/outputs/${output_dir}/output" | grep "msg" | sed '/fatal:/d' | sed '/failed:/d' | grep FAILED > "$pwd/outputs/${output_dir}/output_FAILED"
+cp $hosts_file "$pwd/outputs/${output_dir}/"
+# Check if output_FAILED.txt is empty and display a message
+if [ ! -s "$pwd/outputs/${output_dir}/output_FAILED" ]; then
+    echo "No FAILED messages found in the output."
+fi
+
+# Display the content of output_FAILED.txt
+echo "Content of $pwd/outputs/${output_dir}/output_FAILED:"
+cat "$pwd/outputs/${output_dir}/output_FAILED"
+
+exit $exit_code
+

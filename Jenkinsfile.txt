@@ -1,0 +1,323 @@
+Phabricator
+//Author Shubham Kadam 
+pipeline {
+    agent { label 'slave1' }
+    parameters{
+    choice(name: 'ProjectPath',choices: ['com/jio/nfvsdn/assurancemanager', 'com/jio/nfvsdn/capacitymanager', 'com/jio/nfvsdn/centralloggingmanagementsystem', 'com/jio/nfvsdn/cnflifecyclemanager', 'com/jio/nfvsdn/configurationmanagerandgct', 'com/jio/nfvsdn/dockerserviceadapter', 'com/jio/nfvsdn/genericcsvdecoderandindexor', 'com/jio/nfvsdn/microserviceauditor', 'com/jio/nfvsdn/networkservicecatelog', 'com/jio/nfvsdn/nfvgateway', 'com/jio/nfvsdn/nfvinfrastructuremonitoring', 'com/jio/nfvsdn/nfvplatformdecisionanalytics', 'com/jio/nfvsdn/openstackadaptor', 'com/jio/nfvsdn/performancemanager', 'com/jio/nfvsdn/physicalandvirtualinventorymanager', 'com/jio/nfvsdn/platformschedulerandcron', 'com/jio/nfvsdn/policyexecutionengine', 'com/jio/nfvsdn/releasemanagementrepository', 'com/jio/nfvsdn/servicechainingmanager', 'com/jio/nfvsdn/vnfbackupandrestormanager', 'com/jio/nfvsdn/vnfcatelogue', 'com/jio/nfvsdn/vnflifecyclemanager', 'com/jio/nfvsdn/rtjioucse'], description: 'Select microservice full name artifactory path')
+    string(name: 'artifcatoryVersionNumber', defaultValue: '4.0.0', description: 'Mention Microservice Tag Version', trim: true)
+    choice(name: 'RepoName',choices: ['jenkinsiot', 'jenkinsprod', 'jenkinsreplica'], description: 'select environment IOT or PROD or REPLICA')
+    choice(name: 'MSShortForm',choices: ['AM','CDI','CLMS','CMG','CMP','CNFLM','DSA','MAUD','NFVGW','NFVIM','NPDA','NSC','NSCM','OSA','PEEGN','PM','PSC','PVIM','RMR','VBRM','VLM','VNFC', 'UCSE'], description: 'select one MS which needs to be deploy')
+    choice(name: 'MSinstance',choices: ['AM_10.63.80.4','AM_10.63.80.9','CDI_10.63.80.7','CDI_10.63.80.9','CLMS_10.63.80.4','CLMS_10.63.80.7','CMG_10.63.80.8','CMG_10.63.80.9','CMP_10.63.80.6','CMP_10.63.80.8','CNFLM_10.63.80.6','CNFLM_10.63.80.9','DSA_10.63.80.6','DSA_10.63.80.8','MAUD_10.63.80.5','MAUD_10.63.80.9','NFVGW_10.63.80.5','NFVGW_10.63.80.7','NFVIM_10.63.80.5','NFVIM_10.63.80.7','NPDA_10.63.80.5','NPDA_10.63.80.8','NSC_10.63.80.4','NSC_10.63.80.5','NSCM_10.63.80.4','NSCM_10.63.80.9','OSA_10.63.80.6','OSA_10.63.80.7','PEEGN_10.63.80.5','PEEGN_10.63.80.7','PM_10.63.80.7','PM_10.63.80.9','PSC_10.63.80.4','PSC_10.63.80.8','PVIM_10.63.80.7','PVIM_10.63.80.8','RMR_10.63.80.4','RMR_10.63.80.7','VBRM_10.63.80.5','VBRM_10.63.80.6','VLM_10.63.80.4','VLM_10.63.80.9','VNFC_10.63.80.4','VNFC_10.63.80.9','UCSE_10.63.80.6','UCSE_10.63.80.9'], description: 'Select MS Instance')
+    string(name: 'NFVSDNMSImageName', defaultValue: 'nfvsdn_<<MSName>>_r_4_0_0', description: 'Enter your image name with their version', trim: true)
+    string(name: 'MSfoldername', defaultValue: '', description: 'please enter artifactory folder name without any whitespace', trim: true)
+    choice(name: 'ServerIP',choices: ['10.63.80.2', '10.63.80.3', '10.63.80.4' , '10.63.80.5', '10.63.80.6', '10.63.80.7', '10.63.80.8', '10.63.80.9'], description: """10.63.80.4-VNFC,VLM,SCM,PSC,AM,CLMS,ERM,NSC,RMR\n10.63.80.5-NSC,NFVIM,NPDA,PEEGN,VBRM,MAUD,NFVGW\n10.63.80.6-OSA,CMP,IAM,CNFLM,VBRM,OAM,UCSE,DSA\n10.63.80.7-RMR,CDI,PVIM,PM,NFVGW,OSA,ERM,NFVIM,CLMS,PEEGN\n10.63.80.8-OAM,IAM,CMP,PSC,DSA,NPDA,CMG,PVIM\n10.63.80.9-VNFC,VLM,SCM,CNFLM,AM,CMG,PM,CDI,MAUD,UCSE""")
+    }
+    stages {
+       stage('Downloading Ms Zip files') {
+            steps {
+        sh ''' set +x
+          printf "###########################################################################\n#                       STAGE-1 STARTED                                   #\n###########################################################################\n" 
+          '''
+        buildName "$MSShortForm-$artifcatoryVersionNumber"
+        rtDownload (
+        serverId: 'http://10.64.217.191:8081/artifactory/',
+        spec: '''{
+          "files": [
+          {
+            "pattern": "$RepoName/$ProjectPath/$artifcatoryVersionNumber/*.zip",
+            "target": "$RepoName/"
+          }
+          ]
+        }'''
+        )
+        sh '''       
+          cd ${WORKSPACE}/$RepoName/$ProjectPath/$artifcatoryVersionNumber
+          mv *.zip $MSShortForm.zip
+          rm -rf /Docker_Automation/$MSShortForm
+          mv $MSShortForm.zip /Docker_Automation  
+        ''' 
+      }
+    }
+  
+    stage('Docker Build') {
+            steps {
+        sh ''' set +x
+          printf "###########################################################################\n#                       STAGE-2 STARTED                                   #\n###########################################################################\n" 
+          '''
+     script { 
+      switch(params.MSShortForm) {
+          case "AM": 
+       sh '''       
+      unzip /Docker_Automation/$MSShortForm.zip -d /Docker_Automation/$MSShortForm 
+      rm -rf /Docker_Automation/$MSShortForm.zip
+      rm -rf /Docker_Automation/$MSShortForm/dist/rtJIO_AM/$MSfoldername/configuration
+      rm -rf /Docker_Automation/$MSShortForm/dist/rtJIO_AM/$MSfoldername/logs 
+      rm -rf /Docker_Automation/$MSShortForm/dist/rtJIO_AM/$MSfoldername/bin/*.sh
+      rm -rf /Docker_Automation/$MSShortForm/dist/rtJIO_AM/Dockerfile 
+      cp -r /Docker_Automation_IOT_config/$MSShortForm/*.sh /Docker_Automation/$MSShortForm/dist/rtJIO_AM/$MSfoldername/bin/
+      cp -r /Docker_Automation_IOT_config/JMX/jmx* /Docker_Automation/$MSShortForm/dist/rtJIO_AM/$MSfoldername/bin/
+      cp -r /Docker_Automation_IOT_config/$MSShortForm/Dockerfile /Docker_Automation/$MSShortForm/dist/rtJIO_AM 
+      sed -i "s/FolderName/$MSfoldername/g" /Docker_Automation/$MSShortForm/dist/rtJIO_AM/Dockerfile 
+      cp -r /Docker_Automation_IOT_config/$MSShortForm/$MSinstance/configuration /Docker_Automation/$MSShortForm/dist/rtJIO_AM/$MSfoldername/
+      cd /Docker_Automation/$MSShortForm/dist/rtJIO_AM 
+      docker build -t ${NFVSDNMSImageName} -f /Docker_Automation/$MSShortForm/dist/rtJIO_AM/Dockerfile . 
+      docker save -o ${NFVSDNMSImageName}.tar ${NFVSDNMSImageName} 
+      docker tag ${NFVSDNMSImageName} docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName} 
+      docker push docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName}
+      ''' ; break
+           
+          case "NFVIM": 
+       sh '''       
+      unzip /Docker_Automation/$MSShortForm.zip -d /Docker_Automation/$MSShortForm 
+      rm -rf /Docker_Automation/$MSShortForm.zip
+      rm -rf /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM/$MSfoldername/configuration
+      rm -rf /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM/$MSfoldername/logs 
+      rm -rf /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM/$MSfoldername/bin/*.sh
+      rm -rf /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM/Dockerfile 
+      cp -r /Docker_Automation_IOT_config/$MSShortForm/*.sh /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM/$MSfoldername/bin/ 
+      cp -r /Docker_Automation_IOT_config/JMX/jmx* /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM/$MSfoldername/bin/ 
+      cp -r /Docker_Automation_IOT_config/$MSShortForm/Dockerfile /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM 
+      sed -i "s/FolderName/$MSfoldername/g" /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM/Dockerfile 
+      cp -r /Docker_Automation_IOT_config/$MSShortForm/$MSinstance/configuration /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM/$MSfoldername/
+      cd /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM 
+      docker build -t ${NFVSDNMSImageName} -f /Docker_Automation/$MSShortForm/dist/rtJIO_NFVIM/Dockerfile . 
+      docker save -o ${NFVSDNMSImageName}.tar ${NFVSDNMSImageName} 
+      docker tag ${NFVSDNMSImageName} docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName} 
+      docker push docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName}
+      '''   ; break
+
+          default: 
+       sh '''       
+      unzip /Docker_Automation/$MSShortForm.zip -d /Docker_Automation/$MSShortForm 
+      rm -rf /Docker_Automation/$MSShortForm.zip
+      rm -rf /Docker_Automation/$MSShortForm/dist/$MSfoldername/configuration
+      rm -rf /Docker_Automation/$MSShortForm/dist/$MSfoldername/logs 
+      rm -rf /Docker_Automation/$MSShortForm/dist/$MSfoldername/bin/*.sh
+      rm -rf /Docker_Automation/$MSShortForm/dist/Dockerfile 
+      cp -r /Docker_Automation_IOT_config/$MSShortForm/*.sh /Docker_Automation/$MSShortForm/dist/$MSfoldername/bin/
+      rm -f /Docker_Automation/$MSShortForm/dist/$MSfoldername/bin/jmx*
+      cp -r /Docker_Automation_IOT_config/JMX/jmx* /Docker_Automation/$MSShortForm/dist/$MSfoldername/bin/
+      cp -r /Docker_Automation_IOT_config/$MSShortForm/Dockerfile /Docker_Automation/$MSShortForm/dist/ 
+      sed -i "s/FolderName/$MSfoldername/g" /Docker_Automation/$MSShortForm/dist/Dockerfile 
+      cp -r /Docker_Automation_IOT_config/$MSShortForm/$MSinstance/configuration /Docker_Automation/$MSShortForm/dist/$MSfoldername/
+      cd /Docker_Automation/$MSShortForm/dist/ 
+      docker build -t ${NFVSDNMSImageName} -f /Docker_Automation/$MSShortForm/dist/Dockerfile . 
+      docker save -o ${NFVSDNMSImageName}.tar ${NFVSDNMSImageName} 
+      docker tag ${NFVSDNMSImageName} docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName} 
+      docker push docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName}
+          ''' ; break
+           }
+          }
+        }
+  }
+  stage('Stop Microservice and container') {
+            steps {
+                script {
+                   // Alternatively, use SSH key authentication
+                    
+                    // SSH command to execute on remote server
+                    def sshCommand = '''
+                        vardr=${MSShortForm}
+                        ssh -T healthcheck@${ServerIP} bash -s "$vardr" <<-'HEREDOC'
+                        # Commands to execute on remote server
+                        export $1
+                        echo $1
+                        echo "Executing commands on remote server"
+                        dsdata=$(sudo docker ps | grep -i "NFVSDN_${1}" | cut -d' ' -f1)
+                        echo "ContainerID: $dsdata"
+                        while true; do
+                        dfall=$(sudo docker exec "$dsdata" /bin/bash -c "jps | grep -i "bootstrap" | cut -d' ' -f1")
+                        dfall1=$(sudo docker exec "$dsdata" /bin/bash -c "jps | grep -i "RTJioStartup" | cut -d' ' -f1")
+                        echo "ProcessID: $dfall"
+                        echo "ProcessID: $dfall1"
+                            if [ -n "$dfall" ]; then
+                                echo "Process is running"
+                                echo "killing the process inside container...."
+                                sudo docker exec "$dsdata" /bin/bash -c "jps | grep -i "bootstrap" | cut -d' ' -f1 | xargs kill -9"
+                                sleep 5s
+                            elif [ -n "$dfall1" ]; then
+                                echo "Process is running"
+                                echo "killing the process inside container....."
+                                sudo docker exec "$dsdata" /bin/bash -c "jps | grep -i "RTJioStartup" | cut -d' ' -f1 | xargs kill -9"
+                                sleep 5s
+                            else
+                                echo "Stopping the Container..."
+                                sudo docker stop "$dsdata"
+                                echo "Container Stopped Successfully"
+                                break
+                            fi
+                        done
+                        
+HEREDOC
+'''
+                    sh '''
+                        
+                        ''' + sshCommand
+                 
+                    
+                }
+            }
+        }
+  
+  stage('MS-Configuration_Backup') {
+        steps {
+            script {
+            
+                sshPublisher(
+                continueOnError: false, 
+                failOnError: true, 
+                publishers: [
+                    sshPublisherDesc(
+                        configName: "${env.ServerIP}", 
+                        transfers: [
+                            sshTransfer(
+                                cleanRemote: false, 
+                                excludes: '', 
+                                execCommand: '''sudo mkdir -p /opt/Configuration_BKP/${MSShortForm}/${MSShortForm}_Conf && sudo cp -r $(docker info --format '{{.DockerRootDir}}')/volumes/${MSShortForm}_configuration/_data/* /opt/Configuration_BKP/${MSShortForm}/${MSShortForm}_Conf && sudo mv /opt/Configuration_BKP/${MSShortForm}/${MSShortForm}_Conf /opt/Configuration_BKP/${MSShortForm}/${MSShortForm}_$(date +%Y-%m-%d_%H_%M) && sudo rm -rf $(ls -t /opt/Configuration_BKP/${MSShortForm}| awk \'NR>3\')''', 
+                                execTimeout: 120000, 
+                                flatten: false, 
+                                makeEmptyDirs: false, 
+                                noDefaultExcludes: false, 
+                                patternSeparator: '[, ]+', 
+                                remoteDirectory: '', 
+                                remoteDirectorySDF: false, 
+                                removePrefix: '', 
+                                sourceFiles: ''
+                            )
+                        ], 
+                        usePromotionTimestamp: false, 
+                        useWorkspaceInPromotion: false, 
+                        verbose: true
+                    )
+                ]
+            )
+                sh "sleep 5s"
+            }
+        }
+    }
+    stage('Microservice Deploy') {
+            steps {
+        input message: 'Do you approve?', submitter: 'healthcheck'
+          sh ''' set +x
+          printf "###########################################################################\n#                       STAGE-3 STARTED                                   #\n###########################################################################\n" 
+          '''
+        script { 
+      switch(params.MSShortForm) {
+        case "RMR":
+          sshPublisher(continueOnError: false, failOnError: true, publishers: [sshPublisherDesc(configName: "${env.ServerIP}",
+            transfers: [sshTransfer(
+            cleanRemote: false,
+            excludes: '',
+            execCommand: '''
+            sudo docker run --name editexcel1 --privileged --mount src=${MSShortForm}_configuration,dst=/app1/ -dit docker-nfvsdn.iot-repo.jio.com:5000/product-version-automation-project
+            sudo docker exec editexcel1 bash -c "python xlsxtocsv.py /app1/*.xlsx /app1/"
+            sudo docker exec editexcel1 bash -c "./editcsv.sh $artifcatoryVersionNumber"
+            sudo docker exec editexcel1 bash -c "python csvtoxlsx.py"
+            sudo docker rm -f editexcel1
+            sudo docker run --init --restart always -dit --mount source=${MSShortForm}_${artifcatoryVersionNumber},dst=/${MSfoldername}/logs --mount source=${MSShortForm}_configuration,dst=/${MSfoldername}/configuration --mount source=NFVSDN,dst=/${MSfoldername}/NFVSDN --mount source=CNF_FCAPS,dst=/${MSfoldername}/CNF_FCAPS --mount source=FCAPS,dst=/${MSfoldername}/FCAPS --mount source=ENV_VAR,dst=/${MSfoldername}/ENV_VAR --network host docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName}
+            ''',
+            execTimeout: 120000,
+            flatten: false,
+            makeEmptyDirs: false,
+            noDefaultExcludes: false,
+            patternSeparator: '[, ]+',
+            remoteDirectory: '',
+            remoteDirectorySDF: false,
+            removePrefix: '',
+            sourceFiles: ''
+          )],
+          usePromotionTimestamp: false,
+          useWorkspaceInPromotion: false,
+          verbose: true
+        )]);
+        break
+
+        case "PVIM":
+          sshPublisher(continueOnError: false, failOnError: true, publishers: [sshPublisherDesc(configName: "${env.ServerIP}",
+            transfers: [sshTransfer(
+            cleanRemote: false,
+            excludes: '',
+            execCommand: '''
+            sudo docker run --name editexcel1 --privileged --mount src=${MSShortForm}_configuration,dst=/app1/ -dit docker-nfvsdn.iot-repo.jio.com:5000/product-version-automation-project
+            sudo docker exec editexcel1 bash -c "python xlsxtocsv.py /app1/*.xlsx /app1/"
+            sudo docker exec editexcel1 bash -c "./editcsv.sh $artifcatoryVersionNumber"
+            sudo docker exec editexcel1 bash -c "python csvtoxlsx.py"
+            sudo docker rm -f editexcel1
+            sudo docker run --init --restart always -dit --mount source=${MSShortForm}_${artifcatoryVersionNumber},dst=/${MSfoldername}/logs --mount source=${MSShortForm}_configuration,dst=/${MSfoldername}/configuration --mount source=Neo4jGraphDB,dst=/${MSfoldername}/bin/Neo4jGraphDB --mount source=${MSShortForm}_NodeLevelResources,dst=/${MSfoldername}/NodeResourceDetails --network host docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName}
+            ''',
+            execTimeout: 120000,
+            flatten: false,
+            makeEmptyDirs: false,
+            noDefaultExcludes: false,
+            patternSeparator: '[, ]+',
+            remoteDirectory: '',
+            remoteDirectorySDF: false,
+            removePrefix: '',
+            sourceFiles: ''
+          )],
+          usePromotionTimestamp: false,
+          useWorkspaceInPromotion: false,
+          verbose: true
+        )]);
+        break
+          
+        default:
+          sshPublisher(continueOnError: false, failOnError: true, publishers: [sshPublisherDesc(configName: "${env.ServerIP}",
+            transfers: [sshTransfer(
+            cleanRemote: false,
+            excludes: '',
+            execCommand: '''
+            sudo docker run --name editexcel1 --privileged --mount src=${MSShortForm}_configuration,dst=/app1/ -dit docker-nfvsdn.iot-repo.jio.com:5000/product-version-automation-project
+            sudo docker exec editexcel1 bash -c "python xlsxtocsv.py /app1/*.xlsx /app1/"
+            sudo docker exec editexcel1 bash -c "./editcsv.sh $artifcatoryVersionNumber"
+            sudo docker exec editexcel1 bash -c "python csvtoxlsx.py"
+            sudo docker rm -f editexcel1
+            sudo docker run --init --restart always -dit --mount source=${MSShortForm}_${artifcatoryVersionNumber},dst=/${MSfoldername}/logs --mount source=${MSShortForm}_configuration,dst=/${MSfoldername}/configuration --network host docker-nfvsdn.iot-repo.jio.com:5000/${NFVSDNMSImageName}
+            ''',
+            execTimeout: 120000,
+            flatten: false,
+            makeEmptyDirs: false,
+            noDefaultExcludes: false,
+            patternSeparator: '[, ]+',
+            remoteDirectory: '',
+            remoteDirectorySDF: false,
+            removePrefix: '',
+            sourceFiles: ''
+          )],
+          usePromotionTimestamp: false,
+          useWorkspaceInPromotion: false,
+          verbose: true
+        )]);
+        break
+        }
+      }
+         
+        }
+     }
+   }
+  post{ 
+    success {
+        sh '''
+        set +x
+        source /home/count_file.txt
+        sudo sed -i "/$MSShortForm/s/.*/$MSShortForm=$(($MSShortForm+1))/" /home/count_file.txt
+        set +x
+        source /home/count_file.txt
+        echo "######################################"
+        echo "Current version of $MSShortForm: $MSShortForm-$artifcatoryVersionNumber" 
+        echo "deployment count for $MSShortForm: $((MSShortForm))"
+        echo "######################################"
+      '''
+          cleanWs()
+      dir("${workspace}@tmp") {
+          deleteDir()
+         }
+    }
+    always {
+         cleanWs()
+     dir("${workspace}@tmp") {
+          deleteDir()
+        }
+    }
+  }
+ }

@@ -1,27 +1,133 @@
-Jenkins
-Stages{
 
-stage("Code")
-              steps{
-                             echo "This is cloning the code"
-                             git url: "https:// ", branch:"main"
-}
-}
-stage("Build"){
-              steps{
-                             echo "This is building the code"
-                             sh "whoami"
-                             sh "docker build -t notes-app:latest ."
-              }
-}
-stage("Test"){
-              steps{
-                             echo "This is testing the code"
-              }
-}
-stage("Deploy"){
-              steps{
-                             echo "This is deploying the code"
-                             sh "docker run -d -p 8000:8000 notes-app:latest"
-              }
+pipeline {
+    agent any
+
+    tools {
+        maven 'Maven3'
+        jdk 'JDK21'
+    }
+
+    environment {
+        DOCKER_IMAGE = 'yourdockerhubusername/java-app'
+        DOCKER_TAG = "${BUILD_NUMBER}"
+        DOCKER_CREDENTIALS = 'dockerhub-credentials'
+        SONAR_SERVER = 'SonarQube'
+        SONAR_PROJECT = 'java-springboot'
+    }
+
+    stages {
+
+        stage('Git Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/username/java-project.git'
+            }
+        }
+
+        stage('Maven Build') {
+            steps {
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+
+        stage('Unit Testing') {
+            steps {
+                sh 'mvn test'
+            }
+            post {
+                always {
+                    junit 'target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv("${SONAR_SERVER}") {
+                    sh '''
+                        mvn sonar:sonar \
+                        -Dsonar.projectKey=${SONAR_PROJECT}
+                    '''
+                }
+            }
+        }
+
+        stage('Trivy Filesystem Scan') {
+            steps {
+                sh '''
+                    trivy fs \
+                    --scanners vuln,secret \
+                    --severity HIGH,CRITICAL \
+                    --exit-code 1 \
+                    .
+                '''
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh """
+                    docker build -t ${DOCKER_IMAGE}:${DOCKER_TAG} .
+                """
+            }
+        }
+
+        stage('Trivy Docker Image Scan') {
+            steps {
+                sh """
+                    trivy image \
+                    --severity HIGH,CRITICAL \
+                    --exit-code 1 \
+                    ${DOCKER_IMAGE}:${DOCKER_TAG}
+                """
+            }
+        }
+
+        stage('Docker Login and Push') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: "${DOCKER_CREDENTIALS}",
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login \
+                        -u "$DOCKER_USER" --password-stdin
+
+                        docker push ${DOCKER_IMAGE}:${BUILD_NUMBER}
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy using Ansible') {
+            steps {
+                sh """
+                    ansible-playbook \
+                    -i inventory.ini \
+                    deploy.yml \
+                    -e image_name=${DOCKER_IMAGE} \
+                    -e image_tag=${DOCKER_TAG}
+                """
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check Jenkins console output.'
+        }
+
+        always {
+            echo 'Jenkins pipeline execution completed.'
+        }
+    }
 }

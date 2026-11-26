@@ -1,3 +1,448 @@
+
+
+K8
+
+# Kubernetes Cluster Upgrade Steps Using kubeadm
+
+Upgrading a Kubernetes cluster using `kubeadm` generally involves upgrading the control plane first, followed by worker nodes.
+
+For example, upgrading a cluster from Kubernetes v1.28 to v1.29.
+
+Recommended upgrade sequence
+
+1. Check cluster health and current version
+2. Backup etcd and Kubernetes configuration
+3. Upgrade kubeadm on the first control-plane node
+4. Run `kubeadm upgrade plan`
+5. Apply the control-plane upgrade
+6. Upgrade kubelet and kubectl
+7. Upgrade additional control-plane nodes
+8. Drain and upgrade worker nodes one by one
+9. Validate cluster health and workloads
+
+
+Q) How to upgarde the k8s cluster in production (k8s v:1.30 --> v1.31)
+
+Pre-checks:
+
+1. We can have multiple environment in the organizations like unit,stage,pre and Prod
+2. Before upgrading the k8s cluster below pre-requisites we need to follow
+a) cordon nodes (Cordon nodes means marking a node as unschedulable, so no new workloads are placed on it, while existing workloads keep running.) so inform team regarding the same.
+b) Read new release notes 
+c) Make sure that you are sure about the new k8s release upgrade as if you upgrade the cluster you cannot downgrade it back , you need to do then fresh deployment of cluster. So before procceding for upgrade in production make sure to test the release in other environments (unit,stage,pre) before going on production.
+d) Control plain and nodes should be on same version
+e) Cluster auto scaller version should be same as control plain and nodes
+f) Alleast 5 availabile Ip address (subnet) ,during k8s cluster creation
+g) kubelet should match version of control plain
+
+
+
+## 1. Pre-upgrade checks
+
+Check the Kubernetes version:
+
+bash
+
+```bash
+kubectl get nodes -o wide
+kubectl version
+kubeadm version
+kubelet --version
+```
+
+Check cluster health:
+
+bash
+
+```bash
+kubectl get nodes
+kubectl get pods -A
+kubectl get componentstatuses
+```
+
+Check workloads and available resources:
+
+bash
+
+```bash
+kubectl get deployments -A
+kubectl get statefulsets -A
+kubectl get pvc -A
+kubectl get pdb -A
+```
+
+Check etcd health if using stacked etcd.
+
+## 2. Backup etcd
+
+For a stacked etcd cluster, take an etcd snapshot before upgrading.
+
+Example:
+
+bash
+
+```bash
+ETCDCTL_API=3 etcdctl snapshot save \
+  /backup/etcd-snapshot.db \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key
+```
+
+Verify the snapshot:
+
+bash
+
+```bash
+ETCDCTL_API=3 etcdctl snapshot status \
+  /backup/etcd-snapshot.db
+```
+
+Also back up `/etc/kubernetes`, kubeadm configuration, and relevant certificates.
+
+## 3. Upgrade the first control-plane node
+
+### Step 1: Upgrade kubeadm
+
+For Ubuntu/Debian-based systems, first check the available Kubernetes package versions.
+
+bash
+
+```bash
+sudo apt-get update
+apt-cache madison kubeadm
+```
+
+Install the desired version:
+
+bash
+
+```bash
+sudo apt-mark unhold kubeadm
+sudo apt-get install -y kubeadm=<TARGET_PACKAGE_VERSION>
+sudo apt-mark hold kubeadm
+```
+
+### Step 2: Check upgrade plan
+
+bash
+
+```bash
+sudo kubeadm upgrade plan
+```
+
+This shows available Kubernetes upgrade versions and component upgrade information.
+
+### Step 3: Apply the upgrade
+
+bash
+
+```bash
+sudo kubeadm upgrade apply v1.29.x
+```
+
+Replace `v1.29.x` with the exact supported patch version.
+
+### Step 4: Upgrade kubelet and kubectl
+
+bash
+
+```bash
+sudo apt-mark unhold kubelet kubectl
+
+sudo apt-get install -y \
+  kubelet=<TARGET_PACKAGE_VERSION> \
+  kubectl=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubelet kubectl
+```
+
+Restart kubelet:
+
+bash
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+## 4. Upgrade additional control-plane nodes
+
+For HA clusters with multiple control-plane nodes, perform the upgrade one node at a time.
+
+On each additional control-plane node:
+
+bash
+
+```bash
+sudo apt-mark unhold kubeadm
+
+sudo apt-get update
+sudo apt-get install -y kubeadm=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubeadm
+```
+
+Run:
+
+bash
+
+```bash
+sudo kubeadm upgrade node
+```
+
+Then drain the node from a machine with working cluster access:
+
+bash
+
+```bash
+kubectl drain <control-plane-node> \
+  --ignore-daemonsets
+```
+
+Upgrade kubelet and kubectl:
+
+bash
+
+```bash
+sudo apt-mark unhold kubelet kubectl
+
+sudo apt-get install -y \
+  kubelet=<TARGET_PACKAGE_VERSION> \
+  kubectl=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubelet kubectl
+
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+Bring the node back:
+
+bash
+
+```bash
+kubectl uncordon <control-plane-node>
+```
+
+Repeat for remaining control-plane nodes.
+
+## 5. Upgrade worker nodes
+
+Perform these steps on each worker node individually.
+
+Step 1: Drain the worker node
+
+Run from a control-plane node:
+
+bash
+
+```bash
+kubectl drain <worker-node> --ignore-daemonsets
+```
+
+Step 2: Upgrade kubeadm
+
+On the worker:
+
+bash
+
+```bash
+sudo apt-mark unhold kubeadm
+
+sudo apt-get update
+sudo apt-get install -y kubeadm=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubeadm
+```
+
+Step 3: Upgrade node configuration
+
+bash
+
+```bash
+sudo kubeadm upgrade node
+```
+
+Step 4: Upgrade kubelet and kubectl
+
+bash
+
+```bash
+sudo apt-mark unhold kubelet kubectl
+
+sudo apt-get install -y \
+  kubelet=<TARGET_PACKAGE_VERSION> \
+  kubectl=<TARGET_PACKAGE_VERSION>
+
+sudo apt-mark hold kubelet kubectl
+```
+
+Step 5: Restart kubelet
+
+bash
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
+
+Step 6: Uncordon worker
+
+From the control-plane node:
+
+bash
+
+```bash
+kubectl uncordon <worker-node>
+```
+
+Repeat for all worker nodes.
+
+## 6. Validate the cluster after upgrade
+
+Check node versions:
+
+bash
+
+```bash
+kubectl get nodes -o wide
+```
+
+Check all pods:
+
+bash
+
+```bash
+kubectl get pods -A
+```
+
+Check deployments:
+
+bash
+
+```bash
+kubectl get deployments -A
+```
+
+Check system components:
+
+bash
+
+```bash
+kubectl get pods -n kube-system
+```
+
+Check kubelet:
+
+bash
+
+```bash
+sudo systemctl status kubelet
+```
+
+Check cluster events:
+
+bash
+
+```bash
+kubectl get events -A --sort-by=.metadata.creationTimestamp
+```
+
+Expected result- All nodes should show `Ready`.
+- All nodes should run the intended Kubernetes version.
+- CoreDNS and kube-proxy should be healthy.
+- Applications should be running.
+- No unexpected pod restarts or scheduling failures.
+
+## 7. Important upgrade considerations
+
+| Area | Recommendation |
+| --- | --- |
+| Version upgrade | Never skip minor versions |
+| etcd | Take a verified snapshot |
+| Control plane | Upgrade before workers |
+| Worker nodes | Upgrade one at a time |
+| CNI plugin | Follow vendor upgrade procedure |
+| Container runtime | Verify compatibility |
+| PDB | Check before draining |
+| Applications | Validate after each node |
+| Rollback | Prepare recovery procedure before starting |
+
+Important: Kubernetes minor-version upgrades must be sequential. For example:
+
+text
+
+```text
+1.28 → 1.29 → 1.30 → 1.31
+```
+
+Do not jump directly from 1.28 to 1.31. Also, `kubeadm upgrade` does not automatically upgrade your CNI plugin.
+
+Kubernetes
+
++1
+
+## 8. Official Kubernetes documentation
+
+- [Kubeadm cluster upgrade documentation](<https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/?utm_source=chatgpt.com>)
+- [kubeadm upgrade command reference](<https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-upgrade/?utm_source=chatgpt.com>)
+- [Kubeadm administration guide](<https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/?utm_source=chatgpt.com>)
+
+## 9. Let me prepare your exact cluster upgrade procedure
+
+To give you production-ready commands, I need your current cluster details.
+
+Operating system
+
+Ubuntu 22.04 Ubuntu 22.04
+
+Ubuntu 24.04
+
+RHEL / Rocky Linux
+
+Other Linux
+
+Current Kubernetes version
+
+1.28
+
+Target Kubernetes version
+
+1.29
+
+Cluster topology
+
+Single control plane
+
+HA - 3 control planes HA - 3 control planes
+
+HA - 2 control planes
+
+Container runtime
+
+containerd containerd
+
+CRI-O
+
+Docker with cri-dockerd
+
+CNI plugin
+
+Calico Calico
+
+Flannel
+
+Cilium
+
+Weave
+
+Other / Unknown
+
+ Generate my upgrade runbook
+
+
 Recommended versions
 Technology
 
@@ -72,6 +517,61 @@ Monitor errors and query performance.
 
 
 
+K8 cluster upgrade steps
+Before upgrading a Kubernetes cluster, I check the current version, compatibility, workloads, add-ons, and backup strategy. I prefer a controlled upgrade with proper validation rather than upgrading everything at once."
+Step-by-step EKS upgrade
+Step 1: Check current version
+bash
+kubectl version
+
+kubectl get nodes
+
+aws eks describe-cluster \
+  --name production-cluster \
+  --query 'cluster.version'
+Step 2: Pre-upgrade checks
+•	Check Kubernetes version compatibility.
+•	Check deprecated APIs.
+•	Check EKS add-on compatibility.
+•	Check CoreDNS, kube-proxy and VPC CNI.
+•	Check Helm charts and ingress controllers.
+•	Check PodDisruptionBudgets.
+•	Check available node capacity.
+•	Back up critical Kubernetes configurations and persistent data.
+Step 3: Upgrade control plane
+bash
+aws eks update-cluster-version \
+  --name production-cluster \
+  --kubernetes-version <target-version>
+Wait until the control plane upgrade completes.
+Step 4: Upgrade add-ons
+Upgrade compatible versions of:
+•	VPC CNI.
+•	CoreDNS.
+•	kube-proxy.
+•	EBS CSI driver, if applicable.
+Step 5: Upgrade worker nodes
+For managed node groups, I generally prefer creating or upgrading to a compatible node group, validating new nodes, and gradually draining old nodes.
+Step 6: Validate
+bash
+kubectl get nodes
+
+kubectl get pods -A
+
+kubectl get deployments -A
+
+kubectl get events -A
+Check:
+•	Application availability.
+•	Pod restarts.
+•	Networking.
+•	Storage mounts.
+•	Ingress and load balancer.
+•	Monitoring and logs.
+Strong closing statement:
+"I perform upgrades in a lower environment first, follow Kubernetes version-skew policies, maintain sufficient capacity, and upgrade production using a controlled rollout with a rollback or recovery plan."
+
+Or 
 
 K8
 
@@ -497,5 +997,3 @@ Weave
 Other / Unknown
 
  Generate my upgrade runbook
-
-
